@@ -19,7 +19,7 @@ alongside S-02 to S-05 (different files).
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| S-02 | **Stage 2: base character.** Proportions, head and face structure, silhouette; untextured. Design per DEC-0004 (characters/shadow.md section 7) | Blender Artist | In progress | `art/characters/shadow/**`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Front, side, rear, three-quarter and game-camera previews inspected; **approved by the user** |
+| S-02 | **Stage 2: base character.** Proportions, head and face structure, silhouette; untextured. Design per DEC-0004 (characters/shadow.md section 7). Review counts are 110k triangles after smoothing: Stage 3 must bring it down to the 31k budget | Blender Artist | Waiting for approval | `art/characters/shadow/**`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Front, side, rear, three-quarter and game-camera previews inspected; **approved by the user** |
 | S-03 | **Stage 3: detailed modelling.** Face, hair, coat and armour, accessories, weapons, chest emblem as its own part | Blender Artist | Backlog | `art/characters/shadow/**` | Previews from all views inspected; counts reported |
 | S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Backlog | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
@@ -30,6 +30,22 @@ alongside S-02 to S-05 (different files).
 
 Animations (idle, run, the four combo hits, dash, casts, hit, death) are listed
 in characters/shadow.md section 6. Making them is a later task after S-06.
+
+## Starter room: the blossom pond
+
+The user's concept (`art/environment/blossom_pond/reference/concept_stitch.webp`,
+drawn as a boss room) becomes the starter room now, with the training dummies.
+Runs alongside S-02 (no shared files).
+
+| ID | Task | Owner | Status | Claims | Done when |
+|---|---|---|---|---|---|
+| L-2 | **Room polish, after the user has played it.** Known list from L-1: moss on the rim too bright, trunk too pink, clouds read as snow, cliff drop unclear, prop outlines faint at game distance, hollow-looking step sides, canopy needs blossom texture, dummies dark on the pink side, rain splashes. Plus the user's notes | Level Designer | Backlog | `game/levels/**`, `assets/environment/**` | The user's notes addressed; screenshots inspected |
+| L-3 | Proposal: move `game/levels/mesh_kit.gd` (generic mesh helpers) to `core/levels/` | Director | Needs the user's approval (new `core/` folder) | | |
+| Q-1 | Tests: the rim wall keeps the player in; room API constants | QA Engineer | Backlog | `tools/**` | Smoke test covers it and passes |
+| E-1 | Blossom pond props as real models (tree, lantern, pillar, rocks, steps) | Blender Artist | Backlog: after the shadow model's Stage 4 | `art/environment/blossom_pond/**`, `assets/environment/blossom_pond/models/**` | Grey-box props replaced, previews inspected |
+
+Room-specific ambient particles (rain, petals, mist) are built by the Level
+Designer inside `game/levels/`; reusable effects stay with the VFX Artist.
 
 ## Other work
 
@@ -49,6 +65,7 @@ in characters/shadow.md section 6. Making them is a later task after S-06.
 | T-0 | Team structure, workflow and shared docs | 2026-12-19 |
 | T-1 | Git repository with LFS (DEC-0002) | 2026-12-19 |
 | S-01 | Shadow champion Stage 1: reference analysis, approved as Option B (DEC-0004) | 2026-12-19 |
+| L-1 | Blossom pond starter room, playable (room API in the header of `game/levels/blossom_pond/blossom_pond.gd`; previews in `assets/environment/blossom_pond/previews/`) | 2026-12-19 |
 
 ## Bugs
 

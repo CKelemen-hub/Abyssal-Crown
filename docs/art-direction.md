@@ -49,8 +49,10 @@ secondary silver and muted bronze or gold (Antique Gold `#F59E0B`, muted),
 accents bright cyan and electric blue (Turquoise Wind `#22D3EE`, Electric Blue
 `#3B82F6`), emissive turquoise for supernatural energy.
 
-**Environment (Training Gate today):** deep indigo and violet stone, cyan magic
-circles, violet crystal lights.
+**Environment (the blossom pond, the starter room today):** deep teal-green
+stone and moss, near-black silhouettes, a softly glowing pink blossom tree,
+cyan and violet lanterns, cool moonlight from behind, mist and rain. Reference:
+`art/environment/blossom_pond/reference/concept_stitch.webp`.
 
 ## Effect colour language
 

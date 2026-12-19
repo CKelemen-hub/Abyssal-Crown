@@ -10,6 +10,10 @@
 *.blend@
 quit.blend
 
+# Python's compiled cache from the Blender scripts.
+__pycache__/
+*.pyc
+
 # Personal Claude Code settings (team settings in .claude/ are committed).
 .claude/settings.local.json
 

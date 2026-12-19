@@ -24,8 +24,9 @@ Target: pick a champion → enter the dungeon → clear rooms one at a time → 
 upgrade after each room → fight a boss → die or win → keep some progress →
 go again.
 
-Today: the champion select screen and one Training Gate room with respawning
-dummies and a "break 5 dummies" quest.
+Today: the champion select screen and one starter room, the blossom pond (a
+shallow pool arena on a cliff-top shrine), with respawning dummies and a
+"break 5 dummies" quest.
 
 ## Scope of the first game
 

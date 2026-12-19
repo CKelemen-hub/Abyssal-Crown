@@ -73,7 +73,8 @@ no remote: nothing is pushed anywhere without the user's yes.
   accepted. Specialists never commit, branch, reset or rewrite history.
 - **One commit per accepted task.** Subject line: `<task ID>: <what changed>`,
   for example `S-02: Shadow champion base character`. Body: what and why, if
-  it isn't obvious.
+  it isn't obvious. Write the message to a file and use `git commit -F <file>`:
+  Windows PowerShell 5.1 breaks `-m` messages that contain double quotes.
 - **Large binary files** (`.blend`, `.glb`, images, fonts, audio) go through Git
   LFS automatically, by the rules in `.gitattributes`. New binary types get a
   rule there first.
