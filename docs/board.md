@@ -65,7 +65,7 @@ puts the effects into the abilities afterwards.
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Done (`core/enemies/`, `game/enemies/hollow_abyss_roster.gd`, `Player.State.DEAD` + restart in `main.gd`, covered in smoke test) |
-| B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (user's choice 2026-12-19; rooms pulled in R-7 under `art/environment/hollow_abyss/reference/`, enemies/boss in R-3 & R-5) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | Ready (B-1 done) |
+| B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (Sunken Obsidian Sanctum playable in `game/hollow_abyss.tscn` with 4 waves: T1 -> T2 -> T3 -> The Hollow Sovereign; press `H` from Blossom Pond; covered by 28-step smoke test) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | First room & 4-wave boss loop **playable** (grey-box enemies; real enemy models & additional Hollow Abyss rooms next) |
 | ST | Storm champion & Spirit companion (Seren) models, Stages 2 to 6 (Stage 1 is ST-1; Stage 2 base models done: `storm_v007.blend` 18.1k tris + `spirit_v005.blend` 9.9k tris, previews inspected) | Blender Artist | Stage 2 done; ready for Stage 3 detailed modelling | `art/characters/storm/**` except `reference/`, `docs/characters/storm-tech.md` | Previews inspected; within budgets (storm ≤31k, spirit ≤16k) |
 
 ## Done
@@ -95,6 +95,7 @@ puts the effects into the abilities afterwards.
 | S-03b | Shadow detailed armour (`shadow_v023.blend`, 6,268 tris): segmented cuirass, separate violet star emblem, 3-tier spiked pauldrons, arm guards, bladed bracers, gauntlets | 2026-12-19 |
 | ST-2 | Storm (`storm_v007.blend`, 18,134 eval tris) & Spirit Seren (`spirit_v005.blend`, 9,914 eval tris) Stage 2 base models, previews inspected | 2026-12-19 |
 | S-03c | Shadow Stage 3 complete (`shadow_v028.blend`, 20,740 total tris, zero modifiers): collar, under-suit, belt/tassets, jagged coat, leg greaves, sabaton boots, curved daggers & katana/scabbard | 2026-12-19 |
+| B-2a | Playable Hollow Abyss Sunken Obsidian Sanctum (`game/hollow_abyss.tscn`) with 4 escalating waves (T1 -> T2 -> T3 -> The Hollow Sovereign) & `H` shortcut from Blossom Pond; 28-step smoke test passing | 2026-12-19 |
 
 ## Bugs
 

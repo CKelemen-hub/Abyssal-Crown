@@ -65,6 +65,7 @@ func _ready() -> void:
 		await _run_step(String(id), _test_champion.bind(id))
 	await _run_step("camera steady on leap", _test_camera_steady_on_leap)
 	await _run_step("enemy framework and player death", _test_enemy_framework_and_death)
+	await _run_step("hollow abyss run waves", _test_hollow_abyss_run)
 	_finish()
 
 
@@ -638,6 +639,23 @@ func _test_enemy_framework_and_death() -> bool:
 	_check(player_died[0] and player.state == Player.State.DEAD, "fatal damage should put player in State.DEAD and emit Player.died")
 
 	main.queue_free()
+	await _physics_frames(3)
+	return true
+
+
+func _test_hollow_abyss_run() -> bool:
+	print("-- hollow abyss sanctum & waves (B-2) --")
+	GameState.select(&"shadow")
+	var run: Node3D = load("res://game/hollow_abyss.tscn").instantiate()
+	add_child(run)
+	await _physics_frames(5)
+	_check(run.wave == 1 and run.alive_enemies.size() == 3, "Hollow Abyss Wave 1 should spawn 3 enemies (wave %d, alive %d)" % [run.wave, run.alive_enemies.size()])
+	var wave1: Array = run.alive_enemies.duplicate()
+	for e in wave1:
+		Hits.deal(e, DamageInfo.new(999.0, Vector3.ZERO, run.player))
+	var reached_w2 := await _wait_until(func() -> bool: return run.wave == 2 and run.alive_enemies.size() == 3, 180)
+	_check(reached_w2, "clearing Wave 1 should advance to Wave 2 with 3 enemies (wave %d, alive %d)" % [run.wave, run.alive_enemies.size()])
+	run.queue_free()
 	await _physics_frames(3)
 	return true
 
