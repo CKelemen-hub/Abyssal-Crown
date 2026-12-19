@@ -20,7 +20,7 @@ alongside S-02 to S-05 (different files).
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair (Done: user accepted dark black spiky hair in `shadow_v015.blend`, no further hair tweaks needed); **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | Ready for **3b** (3a accepted by the user on 2026-12-19) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
+| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair (Done); **3b** armour — chest & emblem, shoulders, arms, forearm guards, gauntlets (Done: `shadow_v023.blend`, 6,268 new tris, previews inspected); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. By the end of 3c the model must fit the 31k budget (~17.2k tris headroom left) | Blender Artist | Ready for **3c** (3a + 3b done) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
 | S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Backlog | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
 | S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Backlog | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
@@ -92,6 +92,7 @@ puts the effects into the abilities afterwards.
 | R-7 | Pulled the 4 Hollow Abyss room concepts (`art/environment/hollow_abyss/reference/stitch_*.jpg`); set Hollow Abyss as the first dungeon map | 2026-12-19 |
 | C-1 | `FollowCamera.follow_y = false` keeps arena steady during Twin Dragon Ascension leap | 2026-12-19 |
 | B-1 | Reusable enemy framework (`core/enemies/`), Hollow Abyss roster stand-ins, fighting AI + telegraphs, player death & restart flow | 2026-12-19 |
+| S-03b | Shadow detailed armour (`shadow_v023.blend`, 6,268 tris): segmented cuirass, separate violet star emblem, 3-tier spiked pauldrons, arm guards, bladed bracers, gauntlets | 2026-12-19 |
 
 ## Bugs
 

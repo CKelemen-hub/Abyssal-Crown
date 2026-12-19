@@ -9,7 +9,7 @@ counts, bones, sockets and animation clips. The design brief is
 |---|---|
 | 1 Reference analysis | Approved 2026-12-19 with Option B (DEC-0004). **Design superseded by DEC-0005 (2026-12-19): the model follows the Stitch model picture exactly.** Sections 1.4, 1.12 and the Option B choices are history; the description of the picture in 1.1 (the same design) is what we build. Proportions, budgets, rig and pipeline plans (1.5 to 1.10) still apply |
 | 2 Base character | **Approved by the user, 2026-12-19** (`shadow_v012.blend`, kept as `shadow_stage2_approved.blend`; see "Stage 2: base character" below) |
-| 3 Detailed modelling | In progress, in three parts. **3a face and hair: done, `shadow_v015.blend`** (section "Stage 3a" below). 3b armour (chest and emblem, shoulders, arms, forearm guards, gauntlets) and 3c (collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts) not started; what they follow is listed in "Stage 3a", "Notes for 3b and 3c" |
+| 3 Detailed modelling | In progress, in three parts. **3a face and hair: done, `shadow_v015.blend`** (section "Stage 3a" below). **3b armour: done, `shadow_v023.blend`** (chest & back cuirass, separate 4-point star chest emblem, layered spiked pauldrons, upper-arm guards, forearm bracers & fins, armoured gauntlets; section "Stage 3b" below). 3c (collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts) next |
 | 4 to 6 | Not started |
 
 ## Words used in this file
@@ -968,6 +968,89 @@ All in `art/characters/shadow/previews/`:
 - `stage3a_front/side/rear/tq.png`: full views.
 - `stage3a_game.png`, `stage3a_game_small.png`, `stage3a_game_small_x4.png`:
   game camera, enlarged and at real size (101 px tall).
+
+---
+
+## Stage 3b: detailed armour
+
+Status: done, not a gate (Stage 4 is the next approval). File:
+`art/characters/shadow/blender/shadow_v023.blend`. Design reference:
+`art/characters/shadow/reference/stitch_shadow_turnaround.jpg` (primary,
+DEC-0005) and `stitch_shadow_front/back/left/right.jpg`. Stage 3a face and hair
+(`shadow_v015.blend`) were left untouched.
+
+### Steps
+
+| Step | Script | Versions | What |
+|---|---|---|---|
+| 09 | `09_chest_emblem.py` | v016–v018, v021 | `shadow_chest_armour` (fitted inner cuirass, upper chest yoke & clavicle plates, 4-tier front central chevron spine, 4-tier oblique rib scales, side-flank scales, back scapular carapace, 4-tier lumbar chevrons) and separate `shadow_chest_emblem` (faceted 4-point star). Outward torso raycast via `BVHTree` eliminates arm hits and clipping |
+| 10 | `10_shoulders.py` | v019, v022 | `shadow_pauldron_L/R` replacing Stage 2 `shadow_pauldron_*` and `shadow_pauldron_spike_*` blocks: 3 overlapping curved sculpted lames with dorsal crest, pointed rims, bold swept-upward outer wing-spike (`\|x\| ≈ 0.308, z ≈ 1.660`), and stepped Lame 2 winglet |
+| 11 | `11_arms_gauntlets.py` | v020, v023 | `shadow_upper_arm_L/R` (fitted under-sleeve + 3 overlapping chevron bicep plates), `shadow_forearm_L/R` (tapered vambrace + 2 layered chevron plates + 3 swept-back saw-tooth dorsal blade fins), and `shadow_gauntlet_L/R` (symmetric neutral A-pose armoured gauntlets replacing Stage 2 `shadow_hand_L/R`: wrist cuff, palm, sculpted dorsal metacarpal & knuckle-guard plate, articulated thumb + 4 fingers with 3 overlapping dorsal segment plates each) |
+
+### Construction & sockets
+
+- **Zero modifiers on all S-03b meshes:** every new armour object is built as a
+  closed, low-to-mid-poly mesh directly (`cage == evaluated`), with smooth
+  shading on curved plates and flat faceted crystal shading on
+  `shadow_chest_emblem`.
+- **Body fit:** torso plates and arm guards are projected outward from the
+  spine/arm centrelines onto the evaluated `shadow_body` mesh via `BVHTree`,
+  leaving zero clipping and zero floating gaps, while keeping back plates clear
+  of `shadow_scabbard` (`y ≥ 0.137`).
+- **Separate emissive emblem:** `shadow_chest_emblem` is its own mesh object in
+  `ARMOUR` (`outline_scale = 0.35`, custom property `socket_chest_emblem` at
+  the star core, pointing `-Y`) so Stage 4 materials and Godot VFX can pulse
+  and flare it independently.
+- **Gauntlet sockets:** `shadow_gauntlet_L/R` are modelled symmetrically in
+  neutral A-pose (palms facing down/in, fingers relaxed) and carry
+  `socket_hand` and `socket_palm` custom properties (plus `grip_center`,
+  `grip_axis`, `blade_dir`, `blade_up` on `shadow_gauntlet_R`) for Stage 3c/5.
+
+### Counts (`report.py`, v023; all S-03b parts have no modifiers, so stored = exported)
+
+| Part | Triangles | Budget (1.7) |
+|---|---|---|
+| `shadow_chest_armour` | 1,848 | 3,000 |
+| `shadow_chest_emblem` | 96 | 200 |
+| `shadow_pauldron_L/R` | 2 × 644 = **1,288** | 2,000 |
+| `shadow_upper_arm_L/R` | 2 × 300 = 600 | |
+| `shadow_forearm_L/R` | 2 × 526 = 1,052 | |
+| **Upper-arm + forearm guards & fins** | **1,652** | 2,200 |
+| `shadow_gauntlet_L/R` | 2 × 692 = **1,384** | 2,000 |
+| **Total S-03b new armour** | **6,268** | **9,400** |
+| **HEAD + S-03b ARMOUR combined** | **13,678** | **17,000** |
+
+Whole model in `shadow_v023.blend`: **19,811 cage / 66,196 evaluated**
+triangles (down from 84,424 in v015). The remaining evaluated weight is in the
+Stage 2 blocks (`shadow_body` 22,208, `shadow_coat` 18,624, `shadow_collar`
+8,192, `shadow_boot_L/R` 1,760, `shadow_belt` 528), which S-03c replaces and
+brings inside the 31k total budget. Full table:
+`art/characters/shadow/previews/stage3b_counts.txt`.
+
+### Notes for S-03c
+
+- `shadow_dagger_R` still sits at its Stage 2 fist display position (it now
+  passes near the neutral A-pose `shadow_gauntlet_R`); S-03c rebuilds and
+  places the curved daggers and sword/scabbard cleanly.
+- `shadow_belt`, `shadow_collar`, `shadow_coat`, `shadow_boot_L/R`, and
+  `shadow_body` (converting visible cloth gaps into low-poly `under-suit` and
+  deleting faces hidden under armour) remain Stage 2 blocks to be finalised in
+  S-03c alongside thigh plates, knee guards, and greaves.
+- With HEAD (7,410) + S-03b ARMOUR (6,268) = **13,678 tris**, S-03c has
+  **~17,200 tris** of headroom remaining to hit the ~30.9k LOD0 target.
+
+### Previews
+
+All in `art/characters/shadow/previews/`:
+
+- `stage3b_front.png`, `stage3b_side.png`, `stage3b_rear.png`,
+  `stage3b_tq.png`, `stage3b_tq_l.png`: full-body turnaround views.
+- `stage3b_armour_front.png`, `stage3b_armour_tq.png`,
+  `stage3b_armour_rear.png`: close-ups of the chest cuirass, star emblem, and
+  layered pauldrons.
+- `stage3b_game.png`, `stage3b_game_small.png`, `stage3b_game_small_x4.png`:
+  game camera (55° down, 17 m away), enlarged and at real size (101 px tall).
+- `stage3b_counts.txt`: full per-object triangle count report.
 
 ---
 

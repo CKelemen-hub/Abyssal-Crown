@@ -13,3 +13,11 @@ shadow_v012.blend  2026-12-19 03:30  06d_weapons.py  weapon blocks: sword, scabb
 shadow_v013.blend  2026-12-19 04:01  07_face.py  clean low-poly face: eye and mouth loops, lens eyes, lashes, ears
 shadow_v014.blend  2026-12-19 14:51  07_face.py  clean low-poly face: eye and mouth loops, lens eyes, lashes, ears
 shadow_v015.blend  2026-12-19 18:57  08_hair.py  Stitch hair: scalp cap, 9-spike crown, bangs, sides, back, long lock
+shadow_v016.blend  2026-12-19 21:52  09_chest_emblem.py  detailed chest & back scale cuirass and separate 4-point star chest emblem
+shadow_v017.blend  2026-12-19 21:52  09_chest_emblem.py  detailed chest & back scale cuirass and separate 4-point star chest emblem
+shadow_v018.blend  2026-12-19 21:54  09_chest_emblem.py  detailed chest & back scale cuirass and separate 4-point star chest emblem
+shadow_v019.blend  2026-12-19 21:54  10_shoulders.py  detailed layered spiked shoulder pauldrons replacing Stage 2 blocks
+shadow_v020.blend  2026-12-19 21:55  11_arms_gauntlets.py  upper-arm guards, forearm bracers with fins, and armoured gauntlets
+shadow_v021.blend  2026-12-19 21:56  09_chest_emblem.py  detailed chest & back scale cuirass and separate 4-point star chest emblem
+shadow_v022.blend  2026-12-19 21:56  10_shoulders.py  detailed layered spiked shoulder pauldrons replacing Stage 2 blocks
+shadow_v023.blend  2026-12-19 21:56  11_arms_gauntlets.py  upper-arm guards, forearm bracers with fins, and armoured gauntlets

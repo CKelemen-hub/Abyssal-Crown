@@ -81,7 +81,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 - **Repo moved to:** `C:\Users\Raiki\Projects\ShadowStorm` (permanent folder, branch `main`, Git LFS active).
 - **Approvals settled (`DEC-0006`):** `ultimate` on R / gamepad LB; storm + spirit Stage 1 gate approved (ready for Stage 2); canonical champion/ability names applied.
 - **VFX (`VX-1` + `VX-1b`):** All 10 champion ability VFX are built, upgraded against `art/reference/vfx/*.mp4`, wired in, rendered in `core/feel/gallery/vfx_gallery.tscn`, and verified by the 25-step smoke test.
-- **Models:** Shadow Stage 3a (face & spiky black hair in `shadow_v015.blend`) accepted by the user; **S-03b (armour)** is next. Storm Stage 2 (`ST`) is Ready.
+- **Models:** Shadow Stage 3a (face & hair) and **3b (detailed armour, `shadow_v023.blend`, 6,268 tris)** done; **S-03c (collar, coat, boots, weapons, budget cleanup)** is next. Storm Stage 2 (`ST`) is in progress.
 - **First dungeon map:** **Hollow Abyss** (user's choice 2026-12-19; 4 room concepts pulled in R-7 under `art/environment/hollow_abyss/reference/`).
 - **Enemy framework (`B-1`) & Camera (`C-1`):** Done (`core/enemies/`, `game/enemies/hollow_abyss_roster.gd`, `Player.State.DEAD` + restart, `FollowCamera.follow_y = false`; all covered by the 27-step smoke test).
 - **Next ready tasks:** see `docs/board.md` (`B-2`, `S-03b`, `ST`, `S-0V`, `Q-1`, `L-2`).
