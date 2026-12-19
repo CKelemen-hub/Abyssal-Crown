@@ -72,6 +72,8 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Date |
 |---|---|---|
+| B-2c | Hollow Abyss enemy and boss models (juggernaut, revenant, wraith, the Hollow Sovereign) exported and auto-loaded; enemy animations, 3D health bars, floor attack warnings; upgrade picker after the gauntlet; boss health bar. Done in a Gemini session, committed by the Director after a passing smoke test (28 steps). Upgrade names and room names are not in Stitch yet (rule 9) | 2026-12-19 |
+| UI-B1 | Storm select card text readable over the glow (darker backing) | 2026-12-19 |
 | A1 | Two champions playable, select screen, toon look | 2026-12-19 |
 | F-1 | Design-system fonts installed | 2026-12-19 |
 | T-0 | Team structure, workflow and shared docs | 2026-12-19 |
@@ -110,4 +112,3 @@ puts the effects into the abilities afterwards.
 | ID | Steps · expected · actual | Severity | Owner | Status |
 |---|---|---|---|---|
 | VX-B1 | The training dummies' white hit flash covers the slash and claw effects at impact | Low | VFX Artist | Open |
-| UI-B1 | Storm select card: the description text sits over the body's bright glow and is hard to read (`select_storm_1600.png` in the A2-U report) | Low | UI/UX Designer | Open |

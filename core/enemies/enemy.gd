@@ -35,10 +35,15 @@ var _active_slot := -1
 var _active_ability: AbilityData
 var _knockback := Vector3.ZERO
 var _visual: Node3D
+var _anim: AnimationPlayer
 var _material: ShaderMaterial
 var _flash_tween: Tween
 var _squash_tween: Tween
-var _telegraph: MeshInstance3D
+var _telegraph: Node3D
+var _telegraph_fill: MeshInstance3D
+var _hp_bar_root: Node3D
+var _hp_bar_fill: MeshInstance3D
+var _hp_bar_width := 1.15
 
 
 static func from_archetype(p_archetype: EnemyArchetype, p_tier: int = 1, p_target: Node3D = null) -> Enemy:
@@ -68,6 +73,8 @@ func _ready() -> void:
 	var body_color := Color(0.24, 0.28, 0.32)
 	var rim_color := Color(0.35, 0.85, 0.78)
 	var body_scale := 1.0
+	var model_scene: PackedScene = null
+	var model_yaw := 180.0
 
 	if boss != null:
 		display_name = boss.display_name
@@ -81,6 +88,8 @@ func _ready() -> void:
 		body_height = boss.body_height
 		body_color = boss.body_color
 		rim_color = boss.rim_color
+		model_scene = boss.model_scene
+		model_yaw = boss.model_yaw_degrees
 	elif archetype != null:
 		display_name = archetype.display_name
 		max_hp = archetype.health_for_tier(tier)
@@ -94,6 +103,8 @@ func _ready() -> void:
 		body_color = archetype.body_color
 		rim_color = archetype.rim_color
 		body_scale = archetype.scale_for_tier(tier)
+		model_scene = archetype.model_scene
+		model_yaw = archetype.model_yaw_degrees
 
 	health = Health.new()
 	health.name = "Health"
@@ -113,7 +124,9 @@ func _ready() -> void:
 	caster.target_mask = PhysicsLayers.PLAYER
 	add_child(caster)
 
-	_build_body(body_radius * body_scale, body_height * body_scale, body_color, rim_color)
+	_build_body(body_radius * body_scale, body_height * body_scale, body_color, rim_color, model_scene, model_yaw, body_scale)
+	if boss == null:
+		_build_hp_bar(body_height * body_scale + 0.42)
 
 
 func _physics_process(delta: float) -> void:
@@ -142,6 +155,7 @@ func _physics_process(delta: float) -> void:
 	if _visual:
 		var yaw := atan2(-facing.x, -facing.z)
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, yaw, 1.0 - exp(-14.0 * delta))
+	_update_anim()
 
 
 func _has_living_target() -> bool:
@@ -213,8 +227,14 @@ func _process_windup() -> void:
 		if to_t.length() > 0.05:
 			facing = to_t.normalized()
 	var windup := maxf(_active_ability.cast_time, 0.25) if _active_ability else 0.35
+	if _telegraph_fill and is_instance_valid(_telegraph_fill):
+		var prog := clampf(_state_time / windup, 0.05, 1.0)
+		_telegraph_fill.scale = Vector3(prog, 1.0, prog)
 	if _state_time >= windup:
 		_hide_telegraph()
+		if _anim != null and _anim.has_animation("attack"):
+			_anim.stop()
+			_anim.play("attack", 0.06)
 		_fire_active_ability()
 		state = State.RECOVER
 		_state_time = 0.0
@@ -248,6 +268,7 @@ func _on_damaged(info: DamageInfo) -> void:
 	var big := info.amount >= 20.0
 	var color := Color(1.0, 0.85, 0.4) if big else Color.WHITE
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * 2.2, info.amount, color, big)
+	_update_hp_bar()
 	_flash()
 	_squash(Vector3(1.18, 0.84, 1.18))
 
@@ -267,6 +288,8 @@ func _on_died(_info: DamageInfo) -> void:
 
 
 func _flash() -> void:
+	if _material == null:
+		return
 	if _flash_tween:
 		_flash_tween.kill()
 	_flash_tween = create_tween()
@@ -283,26 +306,97 @@ func _squash(amount: Vector3) -> void:
 
 func _show_telegraph(radius: float) -> void:
 	_hide_telegraph()
-	var torus := TorusMesh.new()
-	torus.inner_radius = maxf(radius * 0.82, 0.4)
-	torus.outer_radius = maxf(radius, 0.55)
-	torus.rings = 32
-	_telegraph = MeshInstance3D.new()
-	_telegraph.mesh = torus
-	_telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_telegraph.material_override = Glow.material(TELEGRAPH_COLOR, 2.2, 0.65)
-	_telegraph.scale = Vector3(1.0, 0.06, 1.0)
+	var r := maxf(radius, 0.9)
+	_telegraph = Node3D.new()
 	_telegraph.position.y = FxKit.FLOOR_LIFT + 0.02
 	add_child(_telegraph)
+
+	var torus := TorusMesh.new()
+	torus.inner_radius = r * 0.9
+	torus.outer_radius = r
+	torus.rings = 32
+	var rim := MeshInstance3D.new()
+	rim.mesh = torus
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rim.material_override = Glow.material(TELEGRAPH_COLOR, 2.4, 0.78)
+	rim.scale = Vector3(1.0, 0.05, 1.0)
+	_telegraph.add_child(rim)
+
+	var disc := CylinderMesh.new()
+	disc.top_radius = r * 0.94
+	disc.bottom_radius = r * 0.94
+	disc.height = 0.015
+	disc.radial_segments = 28
+	_telegraph_fill = MeshInstance3D.new()
+	_telegraph_fill.mesh = disc
+	_telegraph_fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_telegraph_fill.material_override = Glow.material(TELEGRAPH_COLOR, 1.4, 0.24)
+	_telegraph_fill.scale = Vector3(0.05, 1.0, 0.05)
+	_telegraph.add_child(_telegraph_fill)
 
 
 func _hide_telegraph() -> void:
 	if _telegraph and is_instance_valid(_telegraph):
 		_telegraph.queue_free()
 	_telegraph = null
+	_telegraph_fill = null
 
 
-func _build_body(radius: float, height: float, color: Color, rim: Color) -> void:
+func _update_anim() -> void:
+	if _anim == null:
+		return
+	if state == State.RECOVER and _anim.is_playing() and _anim.current_animation == "attack":
+		return
+	var moving := state == State.CHASE and Vector2(velocity.x, velocity.z).length() > 0.4
+	var want := "run" if moving else "idle"
+	if _anim.has_animation(want) and _anim.current_animation != want:
+		_anim.play(want, 0.14)
+
+
+func _build_hp_bar(height: float) -> void:
+	_hp_bar_root = Node3D.new()
+	_hp_bar_root.position.y = height
+	_hp_bar_root.visible = false
+	add_child(_hp_bar_root)
+
+	var bg := QuadMesh.new()
+	bg.size = Vector2(_hp_bar_width + 0.08, 0.16)
+	var bg_mat := StandardMaterial3D.new()
+	bg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bg_mat.albedo_color = Color(0.04, 0.05, 0.08, 0.85)
+	bg_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bg_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	bg_mat.disable_fog = true
+	var bg_mi := MeshInstance3D.new()
+	bg_mi.mesh = bg
+	bg_mi.material_override = bg_mat
+	bg_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_hp_bar_root.add_child(bg_mi)
+
+	var fg := QuadMesh.new()
+	fg.size = Vector2(_hp_bar_width, 0.1)
+	var fg_mat := StandardMaterial3D.new()
+	fg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fg_mat.albedo_color = Color(0.95, 0.72, 0.22) if tier == EnemyArchetype.TIER_BOSS else Color(0.92, 0.2, 0.28)
+	fg_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fg_mat.disable_fog = true
+	fg_mat.render_priority = 1
+	_hp_bar_fill = MeshInstance3D.new()
+	_hp_bar_fill.mesh = fg
+	_hp_bar_fill.material_override = fg_mat
+	_hp_bar_fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_hp_bar_root.add_child(_hp_bar_fill)
+
+
+func _update_hp_bar() -> void:
+	if _hp_bar_root == null or _hp_bar_fill == null:
+		return
+	var frac := clampf(health.current / maxf(health.max_health, 1.0), 0.0, 1.0)
+	_hp_bar_root.visible = frac > 0.0 and frac < 0.999
+	_hp_bar_fill.scale.x = maxf(frac, 0.01)
+
+
+func _build_body(radius: float, height: float, color: Color, rim: Color, model_scene: PackedScene, model_yaw: float, body_scale: float) -> void:
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = radius
@@ -311,30 +405,40 @@ func _build_body(radius: float, height: float, color: Color, rim: Color) -> void
 	shape.position.y = height * 0.5
 	add_child(shape)
 
-	_material = Toon.glowing(color, Color.WHITE, 0.0, rim)
-	_material.set_shader_parameter("rim_strength", 0.55)
-
 	_visual = Node3D.new()
 	_visual.name = "Visual"
 	add_child(_visual)
 
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = radius * 0.85
-	body_mesh.height = height * 0.72
-	var torso := MeshInstance3D.new()
-	torso.mesh = body_mesh
-	torso.position.y = height * 0.42
-	torso.material_override = _material
-	_visual.add_child(torso)
+	if model_scene != null:
+		var inst := model_scene.instantiate()
+		if inst is Node3D:
+			var m := inst as Node3D
+			m.rotation_degrees.y = model_yaw
+			m.scale = Vector3.ONE * body_scale
+			_visual.add_child(m)
+			_anim = _find_anim(m)
+			if _anim != null and _anim.has_animation("idle"):
+				_anim.play("idle")
+	else:
+		_material = Toon.glowing(color, Color.WHITE, 0.0, rim)
+		_material.set_shader_parameter("rim_strength", 0.55)
+		var body_mesh := CapsuleMesh.new()
+		body_mesh.radius = radius * 0.85
+		body_mesh.height = height * 0.72
+		var torso := MeshInstance3D.new()
+		torso.mesh = body_mesh
+		torso.position.y = height * 0.42
+		torso.material_override = _material
+		_visual.add_child(torso)
 
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = radius * 0.58
-	head_mesh.height = radius * 1.16
-	var head := MeshInstance3D.new()
-	head.mesh = head_mesh
-	head.position.y = height * 0.86
-	head.material_override = _material
-	_visual.add_child(head)
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = radius * 0.58
+		head_mesh.height = radius * 1.16
+		var head := MeshInstance3D.new()
+		head.mesh = head_mesh
+		head.position.y = height * 0.86
+		head.material_override = _material
+		_visual.add_child(head)
 
 	# Tier ring on the floor for T2 (Epic), T3 (Mini-boss), and Boss readability.
 	if tier >= EnemyArchetype.TIER_EPIC or boss != null:
@@ -350,3 +454,13 @@ func _build_body(radius: float, height: float, color: Color, rim: Color) -> void
 		var badge_color := Color(0.95, 0.25, 0.4) if boss != null else (Color(0.95, 0.72, 0.2) if tier == EnemyArchetype.TIER_BOSS else rim)
 		badge.material_override = Glow.material(badge_color, 2.0, 0.8)
 		_visual.add_child(badge)
+
+
+static func _find_anim(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for c in node.get_children():
+		var f := _find_anim(c)
+		if f != null:
+			return f
+	return null

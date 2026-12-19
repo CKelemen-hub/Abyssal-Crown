@@ -32,7 +32,10 @@ const TIER_BOSS := 3
 @export var skill_1: AbilityData
 @export var skill_2: AbilityData
 
-@export_group("Grey-box Look")
+@export_group("Look")
+## Optional real 3D model (.glb / .tscn). Null uses the grey-box capsule stand-in.
+@export var model_scene: PackedScene
+@export var model_yaw_degrees: float = 180.0
 @export var body_radius: float = 0.42
 @export var body_height: float = 1.85
 @export var body_color: Color = Color(0.24, 0.28, 0.32)

@@ -115,7 +115,9 @@ func _spawn_gauntlet_wave(num: int) -> void:
 func _start_boss_encounter() -> void:
 	boss_started = true
 	map.set_boss_sealed(true)
-	_boss_enemy = _spawn_enemy(Enemy.from_boss(HollowAbyssRoster.make_hollow_sovereign(), player), HollowAbyssMap.BOSS_SPAWN, true)
+	var boss_data := HollowAbyssRoster.make_hollow_sovereign()
+	_boss_enemy = _spawn_enemy(Enemy.from_boss(boss_data, player), HollowAbyssMap.BOSS_SPAWN, true)
+	hud.bind_boss(_boss_enemy, boss_data.title)
 	hud.show_message("Region Boss", "THE HOLLOW SOVEREIGN\nDefeat him to unlock the Frozen Alps.", 4.5)
 	_update_quest()
 
@@ -150,11 +152,13 @@ func _on_enemy_died(enemy: Enemy) -> void:
 			map.set_archive_sealed(false)
 			var heal := player.health.max_health * 0.35
 			player.health.heal(heal)
-			hud.show_message("Seal Broken!", "The Sunken Archive is cleared!  +%.0f HP\nProceed north into the Spectral Cathedral." % heal, 3.8)
+			hud.show_message("Seal Broken!", "The Sunken Archive is cleared!  +%.0f HP\nChoose a System Upgrade, then proceed north." % heal, 3.8)
+			UpgradePicker.show_for(self, player)
 
 	if boss_started and enemy == _boss_enemy:
 		run_over = true
 		victory = true
+		hud.clear_boss()
 		map.set_boss_sealed(false)
 		map.show_region_portal()
 		hud.set_quest("Hollow Abyss Conquered!   Frozen Alps Gate Open")

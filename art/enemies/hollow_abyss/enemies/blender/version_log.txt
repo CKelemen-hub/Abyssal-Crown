@@ -1,0 +1,11 @@
+Hollow Abyss Enemy Archetypes — Blender Version Log
+====================================================
+
+juggernaut_v001.blend  | 01_build_juggernaut.py | Initial build, painterly textures, 20-bone rig, 3 NLA clips (idle, run, attack), glTF export.
+juggernaut_v002.blend  | 01_build_juggernaut.py | Visual polish: sculpted contoured breastplate, wrapped chest strap, cleared front neck flames for helm eye-slit, rest A-pose EEVEE previews.
+
+revenant_v001.blend    | 02_build_revenant.py   | Initial build, painterly textures, 20-bone rig, 3 NLA clips (idle, run, attack), glTF export.
+revenant_v002.blend    | 02_build_revenant.py   | Visual polish: menacing angled skull eye sockets & grinning teeth bars, rest A-pose EEVEE previews.
+
+wraith_v001.blend      | 03_build_wraith.py     | Initial build, painterly textures, 20-bone rig, 3 NLA clips (idle, run, attack), glTF export.
+wraith_v002.blend      | 03_build_wraith.py     | Visual polish: raised raven-helm brow to reveal glowing cyan eyes, armored hip belt/pelvis, deltoid caps, arcane branched chest rune, tighter staff grip alignment.

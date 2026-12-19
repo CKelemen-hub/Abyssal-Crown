@@ -9,6 +9,14 @@ const ABYSS_STONE := Color(0.18, 0.22, 0.25)
 const ABYSS_TEAL := Color(0.22, 0.92, 0.78)
 const ABYSS_VIOLET := Color(0.58, 0.32, 0.95)
 const ABYSS_MIASMA := Color(0.18, 0.85, 0.58)
+const JUGGERNAUT_GLB := "res://assets/characters/abyss_juggernaut/juggernaut.glb"
+const REVENANT_GLB := "res://assets/characters/abyss_revenant/revenant.glb"
+const WRAITH_GLB := "res://assets/characters/abyss_wraith/wraith.glb"
+const SOVEREIGN_GLB := "res://assets/characters/sovereign/sovereign.glb"
+
+
+static func _load_model(path: String) -> PackedScene:
+	return load(path) as PackedScene if ResourceLoader.exists(path) else null
 
 
 static func make_juggernaut() -> EnemyArchetype:
@@ -23,6 +31,7 @@ static func make_juggernaut() -> EnemyArchetype:
 	a.body_height = 2.1
 	a.body_color = ABYSS_STONE
 	a.rim_color = ABYSS_TEAL
+	a.model_scene = _load_model(JUGGERNAUT_GLB)
 	a.basic_attack = _area_ability("Heavy Slam", 12.0, 2.4, 0.5, 0.4, 1.4, ABYSS_TEAL)
 	a.skill_1 = _area_ability("Abyssal Quake", 18.0, 3.6, 0.65, 0.5, 4.5, ABYSS_MIASMA)
 	a.skill_2 = _vortex_ability("Gravity Crush", 3.8, 2.2, 5.0, 0.7, 0.5, 7.5, ABYSS_VIOLET)
@@ -41,6 +50,7 @@ static func make_revenant() -> EnemyArchetype:
 	a.body_height = 1.85
 	a.body_color = Color(0.14, 0.18, 0.24)
 	a.rim_color = ABYSS_VIOLET
+	a.model_scene = _load_model(REVENANT_GLB)
 	a.basic_attack = _area_ability("Spectral Slash", 10.0, 2.2, 0.35, 0.3, 1.1, ABYSS_TEAL)
 	a.skill_1 = _bolt_ability("Rift Wave", 14.0, 18.0, 10.0, 0.45, 0.35, 4.0, ABYSS_VIOLET)
 	a.skill_2 = _area_ability("Soul Cleave", 20.0, 3.2, 0.55, 0.4, 6.5, ABYSS_MIASMA)
@@ -59,6 +69,7 @@ static func make_wraith() -> EnemyArchetype:
 	a.body_height = 1.75
 	a.body_color = Color(0.12, 0.16, 0.22)
 	a.rim_color = ABYSS_MIASMA
+	a.model_scene = _load_model(WRAITH_GLB)
 	a.basic_attack = _bolt_ability("Miasma Bolt", 9.0, 16.0, 13.0, 0.4, 0.35, 1.3, ABYSS_MIASMA)
 	a.skill_1 = _bolt_ability("Soul Lance", 15.0, 22.0, 15.0, 0.55, 0.4, 4.5, ABYSS_TEAL)
 	a.skill_2 = _vortex_ability("Miasma Pool", 3.0, 2.5, 4.0, 0.6, 0.4, 7.0, ABYSS_MIASMA)
@@ -78,6 +89,7 @@ static func make_hollow_sovereign() -> BossData:
 	b.attack_cooldown = 0.95
 	b.body_color = Color(0.12, 0.16, 0.2)
 	b.rim_color = ABYSS_MIASMA
+	b.model_scene = _load_model(SOVEREIGN_GLB)
 	b.archetypes = [make_juggernaut(), make_revenant(), make_wraith()]
 	return b
 

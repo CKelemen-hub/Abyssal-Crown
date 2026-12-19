@@ -1,0 +1,4 @@
+sovereign_v001.blend | 01_build_body_head.py | Base muscular body (2.45m), head, mask, eyes, pale hair + bun, spectral crown
+sovereign_v002.blend | 02_build_armour_cloak_weapon.py | Cropped jacket, high collar, spine crest, chest runes, pauldrons, gauntlets, pelvis/belt/tasset, tattered cloak, wisps, greaves, spectral greatsword
+sovereign_v003.blend | 03_uv_textures_materials.py | Detail subsurf, Smart UV unwrap, 6 painterly PNG textures, 11 PBR/emissive materials
+sovereign_v004.blend | 04_rig_animate_export.py | sovereign_rig (34 bones, max 4 weights/vert), 3 NLA clips (idle/run/attack @ 30fps), exported sovereign.glb (13764 tris)

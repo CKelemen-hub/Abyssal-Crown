@@ -280,9 +280,9 @@ func _build_overlay() -> void:
 	_overlay.add_child(tint)
 	tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	# Extra shade behind the ability list, which only shows while awake.
+	# Extra shade behind the ability list and description (UI-B1 readability over Storm's glow).
 	var text_scrim := TextureRect.new()
-	text_scrim.texture = _vertical_gradient([[0.0, Color(UiTheme.SURFACE_LOWEST, 0.0)], [0.4, Color(UiTheme.SURFACE_LOWEST, 0.0)], [0.62, Color(UiTheme.SURFACE_LOWEST, 0.7)], [1.0, Color(UiTheme.SURFACE_LOWEST, 0.85)]])
+	text_scrim.texture = _vertical_gradient([[0.0, Color(UiTheme.SURFACE_LOWEST, 0.0)], [0.32, Color(UiTheme.SURFACE_LOWEST, 0.12)], [0.56, Color(UiTheme.SURFACE_LOWEST, 0.82)], [1.0, Color(UiTheme.SURFACE_LOWEST, 0.94)]])
 	text_scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	text_scrim.stretch_mode = TextureRect.STRETCH_SCALE
 	text_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE

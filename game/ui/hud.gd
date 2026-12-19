@@ -36,6 +36,10 @@ var _slots: Array[Dictionary] = []
 var _ultimate: Dictionary = {}
 var _ultimate_glow: Tween
 var _player: Player
+var _boss_box: VBoxContainer
+var _boss_name: Label
+var _boss_bar: ProgressBar
+var _boss_health: Health
 
 
 func _ready() -> void:
@@ -64,6 +68,20 @@ func _ready() -> void:
 	_system_window = SystemWindow.new()
 	_system_window.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	top.add_child(_system_window)
+
+	# Boss health bar, top centre (hidden until bind_boss is called).
+	_boss_box = VBoxContainer.new()
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_boss_box.add_theme_constant_override("separation", 4)
+	_boss_box.visible = false
+	_boss_name = _shadowed(UiTheme.label("BOSS", UiTheme.display_font(), 22, Color(0.95, 0.96, 0.98)))
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_box.add_child(_boss_name)
+	_boss_bar = _make_bar(Color(0.18, 0.9, 0.72))
+	_boss_bar.custom_minimum_size = Vector2(520.0, 22.0)
+	_boss_box.add_child(_boss_bar)
+	top.add_child(_boss_box)
 
 	# Quest, top right.
 	_quest_label = _shadowed(UiTheme.label(" ", UiTheme.body_font(true), 18, UiTheme.ON_SURFACE))
@@ -407,6 +425,34 @@ func _bar_label(bar: ProgressBar) -> Label:
 	bar.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return label
+
+
+## Shows a top-centre Boss HP bar bound to `boss_enemy.health`.
+func bind_boss(boss_enemy: Enemy, subtitle: String = "") -> void:
+	clear_boss()
+	if boss_enemy == null or boss_enemy.health == null:
+		return
+	_boss_health = boss_enemy.health
+	_boss_name.text = "%s — %s" % [boss_enemy.display_name.to_upper(), subtitle] if not subtitle.is_empty() else boss_enemy.display_name.to_upper()
+	_boss_bar.max_value = _boss_health.max_health
+	_boss_bar.value = _boss_health.current
+	_boss_health.changed.connect(_on_boss_health_changed)
+	_boss_box.visible = true
+
+
+func clear_boss() -> void:
+	if _boss_health and is_instance_valid(_boss_health) and _boss_health.changed.is_connected(_on_boss_health_changed):
+		_boss_health.changed.disconnect(_on_boss_health_changed)
+	_boss_health = null
+	if _boss_box:
+		_boss_box.visible = false
+
+
+func _on_boss_health_changed(current: float, max_value: float) -> void:
+	_boss_bar.max_value = max_value
+	_boss_bar.value = current
+	if current <= 0.0:
+		_boss_box.visible = false
 
 
 ## Adds a dark outline so text stays readable over the bright 3D scene.

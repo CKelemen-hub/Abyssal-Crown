@@ -19,7 +19,10 @@ extends Resource
 @export var archetypes: Array[EnemyArchetype] = []
 @export var extra_abilities: Array[AbilityData] = []
 
-@export_group("Grey-box Look")
+@export_group("Look")
+## Optional real 3D boss model (.glb / .tscn). Null uses the grey-box capsule stand-in.
+@export var model_scene: PackedScene
+@export var model_yaw_degrees: float = 180.0
 @export var body_radius: float = 0.62
 @export var body_height: float = 2.6
 @export var body_color: Color = Color(0.16, 0.22, 0.26)
