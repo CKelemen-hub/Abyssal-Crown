@@ -10,3 +10,10 @@ spirit_v002.blend  2026-12-19 21:57  11_spirit_body_head.py  Seren base floating
 spirit_v003.blend  2026-12-19 21:57  12_spirit_hair.py  Seren silver-white hair, soft bangs, and voluminous sweeping high ponytail
 spirit_v004.blend  2026-12-19 21:58  13_spirit_outfit_ribbons.py  Seren bodice, back wing mark, bracers, belt/skirt/coat-tails, glowing spirit tail, wind ribbons
 spirit_v005.blend  2026-12-19 21:59  14_spirit_polish.py  polish: bodice clearance, pointed flaring coat-tails, clean skirt-rooted ribbons
+storm_v008.blend  2026-12-19 22:20  08_s3_head_hair_blindfold.py  S3: refined head/face SDF, layered blindfold+knot, lush hair, 3 silver neck chains
+storm_v009.blend  2026-12-19 22:20  09_s3_dragon_arm.py  S3: sculpted dragon-scale plates, shoulder crest, pec coil, and triple dorsal fins on storm_arm_shell
+storm_v010.blend  2026-12-19 22:21  10_s3_armour_outfit_detail.py  S3: beveled pauldron, vambrace+gauntlet, shin guards, beads+spacers+cord, folded sash, detailed shoes
+storm_v011.blend  2026-12-19 22:21  11_s3_storm_finalize.py  S3 finalize: applied all modifiers (cage == evaluated), cleaned normals
+spirit_v006.blend  2026-12-19 22:23  15_s3_spirit_head_ears_hair.py  S3: refined Seren face/lashes, sculpted fox ears + ear ornament, enriched flowing ponytail
+spirit_v007.blend  2026-12-19 22:23  16_s3_spirit_outfit_tail_ribbons.py  S3: detailed Seren bodice+brooch, bracer straps, ornate belt/skirt/coat-tails, fluted spirit tail, 6 smooth ribbons
+spirit_v008.blend  2026-12-19 22:23  17_s3_spirit_finalize.py  S3 finalize: applied all modifiers (cage == evaluated), cleaned normals

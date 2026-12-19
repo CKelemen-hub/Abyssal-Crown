@@ -17,7 +17,7 @@ from the same picture. Read `CLAUDE.md` first, then the docs your task needs.
 | [asset-pipeline.md](asset-pipeline.md) | Blender to Godot: folders, units, rig, sockets, animation, export, import | Blender Artist drafts, Game Director approves |
 | [characters/shadow.md](characters/shadow.md) | The shadow champion's model brief: what to build | Game Director |
 | [characters/shadow-tech.md](characters/shadow-tech.md) | The shadow champion's analysis and technical report: budgets, counts, bones, sockets, clips (Stage 3 complete: `shadow_v028.blend`, 20,740 tris; Stage 4 ready) | Blender Artist |
-| [characters/storm-tech.md](characters/storm-tech.md) | The storm champion and spirit companion technical report (Stage 2 base models done: `storm_v007.blend` 18.1k tris, `spirit_v005.blend` 9.9k tris; Stage 3 ready) | Blender Artist |
+| [characters/storm-tech.md](characters/storm-tech.md) | The storm champion and spirit companion technical report (Stage 3 complete: `storm_v011.blend` 22,620 tris, `spirit_v008.blend` 11,932 tris; Stage 4 ready) | Blender Artist |
 
 **The newest Stitch pull beats every doc** on looks, descriptions and
 abilities ([stitch.md](stitch.md)). **When docs disagree** otherwise, the more

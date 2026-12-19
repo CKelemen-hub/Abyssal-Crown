@@ -82,7 +82,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 - **Repo moved to:** `C:\Users\Raiki\Projects\ShadowStorm` (permanent folder, branch `main`, Git LFS active).
 - **Approvals settled (`DEC-0006`):** `ultimate` on R / gamepad LB; storm + spirit Stage 1 gate approved (ready for Stage 2); canonical champion/ability names applied.
 - **VFX (`VX-1` + `VX-1b`):** All 10 champion ability VFX are built, upgraded against `art/reference/vfx/*.mp4`, wired in, rendered in `core/feel/gallery/vfx_gallery.tscn`, and verified by the 25-step smoke test.
-- **Models:** Shadow **Stage 3 complete (`shadow_v028.blend`, 20,740 tris, zero modifiers)** — ready for **S-04 (UVs, materials & textures)**. Storm & Spirit Seren **Stage 2 (`storm_v007.blend`, `spirit_v005.blend`)** done — ready for Stage 3.
+- **Models:** Shadow Stage 3 complete (`shadow_v028.blend`, 20,740 tris; **S-04** in progress). Storm & Spirit Seren **Stage 3 complete (`storm_v011.blend` 22,620 tris, `spirit_v008.blend` 11,932 tris, zero modifiers)** — ready for Stage 4.
 - **First dungeon map (`B-2a`):** Playable **Hollow Abyss — Sunken Obsidian Sanctum** (`game/hollow_abyss.tscn`, press `H` from Blossom Pond) with 4 waves (T1 -> T2 -> T3 -> **The Hollow Sovereign**); covered by the 28-step smoke test.
 - **Enemy framework (`B-1`) & Camera (`C-1`):** Done (`core/enemies/`, `game/enemies/hollow_abyss_roster.gd`, `Player.State.DEAD` + restart, `FollowCamera.follow_y = false`).
 - **Next ready tasks:** see `docs/board.md` (`S-04`, `ST Stage 3`, `B-2`, `S-0V`, `Q-1`, `L-2`).

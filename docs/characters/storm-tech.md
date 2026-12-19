@@ -15,8 +15,9 @@ is planned here because she belongs to this champion.
 | Stage | Status |
 |---|---|
 | 1 Reference analysis | **Approved** (DEC-0006, 2026-12-19) |
-| 2 Base character | **Built — awaiting Stage 2 approval** (`storm_v007.blend`, `spirit_v005.blend`) |
-| 3 to 6 | Not started (waits for Stage 2 approval) |
+| 2 Base character | **Approved & committed** (`storm_v007.blend`, `spirit_v005.blend`) |
+| 3 Detailed modelling | **Built — awaiting review** (`storm_v011.blend`, `spirit_v008.blend`; all modifiers applied) |
+| 4 to 6 | Not started |
 
 ---
 
@@ -647,6 +648,90 @@ scale.
 
 ---
 
+## 8. Stage 3 — Detailed modelling (Ryun & Seren)
+
+All modifiers applied (`cage == evaluated`), normals recalculated, zero objects
+with unapplied rotation or scale. Both models stay cleanly under their Stage 1
+triangle targets.
+
+### 8.1 Storm champion (Ryun) — `storm_v011.blend`
+
+- **Version history (`art/characters/storm/blender/version_log.txt`):**
+  - `storm_v008.blend` (`08_s3_head_hair_blindfold.py`): refined head/face SDF (nose bridge/nostrils, lips, firm jawline), layered cloth blindfold with wrap folds, back knot & twin ties, enriched swept bangs/ponytail, 3 layered silver neck chains (`storm_neck_chains`).
+  - `storm_v009.blend` (`09_s3_dragon_arm.py`): detailed `storm_arm_shell` with overlapping sculpted chevron dragon-scale plates, shoulder horn-fin crest, upper-pec energy coil, triple forearm dorsal fins, and wrist flame wisps.
+  - `storm_v010.blend` (`10_s3_armour_outfit_detail.py`): beveled 2-tier left pauldron with center ridge, sculpted forearm vambrace + gauntlet back-of-hand plate, beveled diamond-cap shin guards with vertical ridge, 12 prayer beads + 12 gold spacer discs + connecting cord, layered waist sash folds, detailed martial-arts shoes with sole welt & flared collar.
+  - `storm_v011.blend` (`11_s3_storm_finalize.py`): applied all modifiers (`cage == evaluated`), cleaned normals.
+- **Previews (`art/characters/storm/previews/`):**
+  - `storm_stage3_front.png`, `storm_stage3_side.png`, `storm_stage3_rear.png`, `storm_stage3_tq.png`, `storm_stage3_head_front.png`, `storm_stage3_head_tq.png`, `storm_stage3_game.png` (100 px tall in game cam).
+
+**Measured triangle counts (`storm_v011.blend` — target 28,000, cap 31,000):**
+
+| Object | Collection | Cage tris | Evaluated tris | Verts | Modifiers |
+|---|---|---:|---:|---:|---|
+| `storm_beads` | ACCESSORIES | 2,976 | 2,976 | 1,536 | none (applied) |
+| `storm_blindfold` | ACCESSORIES | 1,312 | 1,312 | 668 | none (applied) |
+| `storm_hair_tie` | ACCESSORIES | 92 | 92 | 48 | none |
+| `storm_neck_chains` | ACCESSORIES | 600 | 600 | 306 | none |
+| `storm_arm_shell` | ARMOUR | 1,144 | 1,144 | 648 | none |
+| `storm_bracer_L` | ARMOUR | 448 | 448 | 226 | none (applied) |
+| `storm_pauldron_L` | ARMOUR | 568 | 568 | 288 | none (applied) |
+| `storm_shin_guards` | ARMOUR | 424 | 424 | 216 | none (applied) |
+| `storm_body` | BODY | 5,552 | 5,552 | 2,780 | none (applied) |
+| `storm_hand_L` | BODY | 316 | 316 | 170 | none |
+| `storm_hand_R` | BODY | 316 | 316 | 170 | none |
+| `storm_ear_L` | HEAD | 100 | 100 | 52 | none |
+| `storm_ear_R` | HEAD | 100 | 100 | 52 | none |
+| `storm_eye_L` | HEAD | 168 | 168 | 86 | none |
+| `storm_eye_R` | HEAD | 168 | 168 | 86 | none |
+| `storm_hair` | HEAD | 2,176 | 2,176 | 1,132 | none |
+| `storm_head` | HEAD | 2,700 | 2,700 | 1,352 | none |
+| `storm_back_capelet` | OUTFIT | 108 | 108 | 56 | none (applied) |
+| `storm_back_streamer` | OUTFIT | 136 | 136 | 70 | none (applied) |
+| `storm_fur_collar` | OUTFIT | 436 | 436 | 220 | none |
+| `storm_gi_lapel` | OUTFIT | 52 | 52 | 28 | none |
+| `storm_gi_top` | OUTFIT | 388 | 388 | 196 | none (applied) |
+| `storm_neck_collar` | OUTFIT | 256 | 256 | 128 | none (applied) |
+| `storm_sash` | OUTFIT | 576 | 576 | 288 | none (applied) |
+| `storm_shoes` | OUTFIT | 440 | 440 | 224 | none |
+| `storm_sleeve_L` | OUTFIT | 192 | 192 | 96 | none (applied) |
+| `storm_tabards` | OUTFIT | 268 | 268 | 140 | none (applied) |
+| `storm_trousers` | OUTFIT | 608 | 608 | 308 | none |
+| **TOTAL** | | **22,620** | **22,620** | | **Within 28k target / 31k cap** |
+
+### 8.2 Spirit companion (Seren) — `spirit_v008.blend`
+
+- **Version history (`art/characters/storm/blender/version_log.txt`):**
+  - `spirit_v006.blend` (`15_s3_spirit_head_ears_hair.py`): refined anime female head/face SDF (`CUBE_N = 14`), sculpted upper-lash arcs (`storm_spirit_lashes`), detailed pointed fox ears + iconic gold ear-ribbon ornament (`storm_spirit_ear_ornament`), enriched flowing bangs & 5-strand high ponytail.
+  - `spirit_v007.blend` (`16_s3_spirit_outfit_tail_ribbons.py`): halter bodice with collar brooch medallion & sweetheart trim, strapped forearm bracers + upper-arm filigree ring, ornate V-buckle belt, pleated skirt & sharp-pointed split coat-tails, wind-fluted S-curve spirit tail, 6 ultra-smooth wind ribbons.
+  - `spirit_v008.blend` (`17_s3_spirit_finalize.py`): applied all modifiers (`cage == evaluated`), cleaned normals.
+- **Previews (`art/characters/storm/previews/`):**
+  - `spirit_stage3_front.png`, `spirit_stage3_side.png`, `spirit_stage3_rear.png`, `spirit_stage3_tq.png`, `spirit_stage3_head_front.png`, `spirit_stage3_head_tq.png`, `spirit_stage3_game.png` (78 px tall in game cam).
+
+**Measured triangle counts (`spirit_v008.blend` — target 14,000, cap 16,000):**
+
+| Object | Collection | Cage tris | Evaluated tris | Verts | Modifiers |
+|---|---|---:|---:|---:|---|
+| `storm_spirit_back_mark` | ACCESSORIES | 136 | 136 | 76 | none |
+| `storm_spirit_ear_ornament` | ACCESSORIES | 120 | 120 | 66 | none |
+| `storm_spirit_hair_tie` | ACCESSORIES | 56 | 56 | 30 | none |
+| `storm_spirit_ribbons` | ACCESSORIES | 852 | 852 | 438 | none |
+| `storm_spirit_bracers` | ARMOUR | 680 | 680 | 340 | none (applied) |
+| `storm_spirit_body` | BODY | 2,992 | 2,992 | 1,500 | none (applied) |
+| `storm_spirit_hand_L` | BODY | 296 | 296 | 160 | none |
+| `storm_spirit_hand_R` | BODY | 296 | 296 | 160 | none |
+| `storm_spirit_ears` | HEAD | 264 | 264 | 140 | none |
+| `storm_spirit_eye_L` | HEAD | 140 | 140 | 72 | none |
+| `storm_spirit_eye_R` | HEAD | 140 | 140 | 72 | none |
+| `storm_spirit_hair` | HEAD | 1,658 | 1,658 | 859 | none |
+| `storm_spirit_head` | HEAD | 2,352 | 2,352 | 1,178 | none |
+| `storm_spirit_lashes` | HEAD | 76 | 76 | 42 | none |
+| `storm_spirit_bodice` | OUTFIT | 660 | 660 | 336 | none (applied) |
+| `storm_spirit_skirt_belt` | OUTFIT | 856 | 856 | 432 | none (applied) |
+| `storm_spirit_tail` | OUTFIT | 358 | 358 | 181 | none |
+| **TOTAL** | | **11,932** | **11,932** | | **Within 14k target / 16k cap** |
+
+---
+
 ## Later stages
 
-Filled in as each stage is done: Stage 3 detailed modelling, Stage 4 UVs/materials/textures, Stage 5 rig/weights/sockets, Stage 6 Godot export.
+Filled in as each stage is done: Stage 4 UVs/materials/textures, Stage 5 rig/weights/sockets, Stage 6 Godot export.
