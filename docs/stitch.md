@@ -37,8 +37,11 @@ Stitch.** Agents turn Stitch designs into the game.
 | UI screens | `art/ui/reference/` |
 | Ability and effect sheets, anything else | `art/reference/stitch/` |
 
-File names: `stitch_<project>_<screen>.png`, lower case with underscores, with
-the screen's HTML beside the image when Stitch has it. A changed design is
+File names: `stitch_<screen>.png` (from R-4 on), lower case with underscores, with
+the screen's HTML beside the image when Stitch has it. Keep `<screen>` short:
+whole paths must stay under Windows' 260-character limit, or Blender can't open
+the file. Files pulled up to R-3 keep the older `stitch_<project>_<screen>`
+names, and some of those paths are already too long. A changed design is
 pulled again under the same name (Git keeps the old one). Each pull is one
 commit, `R-<n>: …`, and a row below.
 
@@ -53,3 +56,4 @@ or changed. Stitch is read only: nothing is changed there.
 | R-1 | 2026-12-19 | Project "Shadow & Storm Dungeon Crawler": character select screen; shadow and storm ability and effect sheets |
 | R-2 | 2026-12-19 | The two ability and effect sheets pulled again, with a painted image per ability (`*_vfx_lmb`, `_rmb`, `_q`, `_r`, `_space`) and two in-game model pictures |
 | R-3 | 2026-12-19 | Enemy and boss sheets: Hollow Abyss enemies (juggernaut, revenant, wraith), Frozen Alps enemies (archer, berserker, relic caller), the Hollow Sovereign and Black-Ice Matriarch bosses, with in-game model pictures (`art/characters/<id>/reference/`) and a painted image per attack (`art/reference/stitch/`) |
+| R-4 | 2026-12-19 | Model sheets, short names: storm turnaround, main turnaround, storm and spirit 6-view, storm skill tree, shadow turnaround, shadow 6-view (sheets in `art/reference/stitch/stitch_*`; model images in `art/characters/<id>/reference/stitch_*`). The two shadow sheets disagree: the turnaround has the violet star and one red and one violet eye, the 6-view a red X and two red eyes. The ability sheet was unchanged; the skill tree's paintings repeat R-2 and were skipped |
