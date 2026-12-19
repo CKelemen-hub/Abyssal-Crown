@@ -84,6 +84,10 @@ ability should mostly be a new list of existing effects.
 ## Testing and checks
 
 - The smoke test must pass before any task is reported done.
+- Smoke test steps run through `_run_step` and must return `true` from their
+  last line; any engine error during the run (script errors in any code,
+  `push_error`) fails it, and a 300 s watchdog fails a stuck run (Q-2). An
+  error from someone else's unfinished work fails it too: say so in the report.
 - New gameplay or loading behaviour gets a test (QA writes it from the owner's
   description).
 - Visual changes are checked with the screenshot tour (`tools/showcase.tscn`) or

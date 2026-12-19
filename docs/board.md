@@ -61,7 +61,6 @@ puts the effects into the abilities afterwards.
 |---|---|---|---|---|---|
 | VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Part done: effects 1, 2, 3, 6, 7, 8 (in `docs/vfx.md`). VX-1b, effects 9, 5, 10, 4: waits for the user's re-pull | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
 | A2-W | Wire the six VX-1 effects into the abilities and the Shadow Mark sigil; the four others stay placeholders until VX-1b | Systems Engineer | In progress | as A2-S, plus `core/combat/vortex.gd` and `core/combat/delayed_trigger.gd` (to hide their old visuals) | Each of the six effects shows in the game, screenshots inspected; smoke test passes |
-| Q-2 | Smoke test: fail when a step stops on a script error (today it still prints PASS); storm step 6 checks the beam; tests for the ultimates and the gauge (specs in the A2-S report, summarised in technical-standards.md) | QA Engineer | In progress | `tools/**` | Smoke test passes for real, and fails on a deliberately broken step |
 | C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Backlog | `core/camera/**` | Screenshot of the leap shows the arena steady |
 
 ## Other work
@@ -82,6 +81,7 @@ puts the effects into the abilities afterwards.
 | T-1 | Git repository with LFS (DEC-0002) | 2026-12-19 |
 | S-01 | Shadow champion Stage 1: reference analysis, approved as Option B (DEC-0004) | 2026-12-19 |
 | S-02 | Shadow champion Stage 2: base character, approved by the user (`shadow_stage2_approved.blend`) | 2026-12-19 |
+| Q-2 | Smoke test fails on any stopped step or engine error; covers the beam, the gauge and both ultimates (25 steps) | 2026-12-19 |
 | A2-U | HUD R slot with the ultimate gauge (charging, ready, refused); R on the controls line and select cards | 2026-12-19 |
 | A2-S | Ultimate gauge, Severance, Dragon's Roar Beam, Twin Dragon Ascension, Stitch ability names (API in technical-standards.md) | 2026-12-19 |
 | ST-1 | Storm Stage 1: reference analysis (`docs/characters/storm-tech.md`, crops in `art/characters/storm/reference/crops/`); stops at the gate in section 6 (N-2) | 2026-12-19 |
