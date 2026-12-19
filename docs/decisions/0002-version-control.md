@@ -38,7 +38,9 @@ A now; B later if the user wants a backup off this PC.
 
 ## How it is set up
 
-- Repository in the project folder, main branch `main`, no remote.
+- Repository in the project folder, main branch `main`, no remote. Update,
+  2026-12-19: the user connected a GitHub remote (`origin`) and had it pushed,
+  so option B is now in use; pushes happen only on the user's word.
 - Git LFS enabled for this repository only (`git lfs install --local`); the
   file types it handles are listed in `.gitattributes`. Text files are stored
   with LF line endings.

@@ -4,6 +4,11 @@ Draft 1, 2026-12-19. Two selectable playable champions, each with its own look,
 elements, combat style and abilities, in one shared painterly 3D dark-fantasy
 anime style. Every number here is a starting point to tune by playing.
 
+> **The Stitch designs come first** (docs/stitch.md). Where the newest Stitch
+> pull describes a champion's look, abilities or effects differently (for now
+> the ability and effect sheets in `art/reference/stitch/`), follow Stitch. This
+> file still holds what is already built and the numbers being tuned.
+
 Names are placeholders until you choose (options in section 0). In code the two
 are called `shadow` and `storm`, so a rename never touches the code.
 

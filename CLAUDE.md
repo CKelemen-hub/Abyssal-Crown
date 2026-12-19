@@ -12,8 +12,9 @@ task needs. Agents start with no memory of earlier work: the docs are the memory
 1. **Our own characters and names.** Nothing from existing works goes into code,
    assets, file or folder names, art prompts or production docs: no names,
    titles, catchphrases, signature designs or likenesses (Solo Leveling, Naruto,
-   League of Legends, Dragon Ball and so on). Briefs may mention them as mood
-   references; we translate them into our own designs. In files the champions
+   League of Legends, Dragon Ball and so on). Briefs and Stitch reference files
+   may mention them as mood references; if a design leans on one, flag it and
+   the user changes it in Stitch (rule 9). In files the champions
    are `shadow` and `storm`; their display names are placeholders until the user
    picks final ones (`docs/champions.md` section 0).
 2. **Stay in your lane.** Write only inside the paths your role owns
@@ -32,10 +33,15 @@ task needs. Agents start with no memory of earlier work: the docs are the memory
 6. **Write down what others need.** Decisions, conventions, bone names,
    attachment points and new APIs go into the docs, not only into a report.
 7. **`core/` never refers to `game/`.** `core/` is the reusable kit.
-8. **Only the Game Director commits.** The project is a local Git repository
-   (branch `main`, large files through Git LFS, no remote). Specialists never
-   commit, branch, reset or push. Rules: `docs/technical-standards.md`,
-   "Version control".
+8. **Only the Game Director commits.** The project is a Git repository (branch
+   `main`, large files through Git LFS, remote `origin` on GitHub; pushing only
+   on the user's word). Specialists never commit, branch, reset or push. Rules:
+   `docs/technical-standards.md`, "Version control".
+9. **Every design comes from Stitch.** Looks, names, descriptions, abilities,
+   enemies, bosses, rooms and effects come from the user's newest Stitch pull,
+   never from an agent's own ideas. Missing from Stitch? Stop that part and list
+   what is missing in your report. Agents decide only how to build things. Rules
+   and folders: `docs/stitch.md`.
 
 ## Commands
 

@@ -11,6 +11,7 @@ Blocked (waiting on something outside the team).
 
 | ID | Item | Needs |
 |---|---|---|
+| R-3 | Enemy and boss designs for the first map: 3 archetypes (basic attack, skill 1, skill 2 each), their T1/T2/T3 looks, and the final boss (game-design.md, "Enemies and bosses") | The user's next Stitch pull |
 
 ## Shadow champion: model and integration
 
@@ -51,9 +52,10 @@ Designer inside `game/levels/`; reusable effects stay with the VFX Artist.
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | A2 | Full kits: Dragon's Roar beam, ultimates and gauge, trails, ability icons (docs/champions.md section 7) | Systems Engineer, VFX Artist, UI/UX Designer | Backlog |
-| B | Enemies that fight back, death and restart | Systems Engineer, Level Designer | Backlog |
-| ST | Storm champion model, same stages. Reference: `art/characters/storm/reference/concept_stitch.png`. Its Stage 1 needs the same originality pass: the concept (blindfold, glowing dragon arm, bare chest) reads as a famous game character, and the placeholder title "Storm Dragon Disciple" echoes one of that game's skin names | Blender Artist | Backlog: not before S-02 is approved |
-| VX | Shadow effects: shadow tears with teal edges and violet cores instead of lightning (DEC-0004) | VFX Artist | Backlog |
+| B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Backlog: can start any time (a new `core/` area needs the user's yes) |
+| B-2 | The first map's enemies, mini-bosses and final boss, built from the Stitch designs | Systems Engineer, Blender Artist, VFX Artist | Waiting for R-3 |
+| ST | Storm champion model, same stages. Reference: `art/characters/storm/reference/concept_stitch.png`. Its Stage 1 must flag, for the user to change in Stitch (CLAUDE.md rule 9), that the concept (blindfold, glowing dragon arm, bare chest) reads as a famous game character, and the placeholder title "Storm Dragon Disciple" echoes one of that game's skin names | Blender Artist | Backlog: not before S-02 is approved |
+| VX | Champion effects built from the Stitch ability and effect sheets (`art/reference/stitch/*_vfx_*`); for shadow, no lightning (DEC-0004) | VFX Artist | Backlog |
 
 ## Done
 

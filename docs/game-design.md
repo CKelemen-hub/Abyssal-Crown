@@ -28,10 +28,37 @@ Today: the champion select screen and one starter room, the blossom pond (a
 shallow pool arena on a cliff-top shrine), with respawning dummies and a
 "break 5 dummies" quest.
 
+## Enemies and bosses
+
+The user's structure (2026-12-19). Every enemy's look, name, basic attack and
+skills come from Stitch ([stitch.md](stitch.md)); files go in
+`art/enemies/<map_id>/reference/`.
+
+- **Each map has 3 enemy archetypes.**
+- **Each archetype has three tiers.** A tier keeps everything the tier below
+  has and adds one skill:
+
+| Tier | Name | Fights with |
+|---|---|---|
+| T1 | Normal | Basic attack only |
+| T2 | Epic | Basic attack + skill 1 |
+| T3 | Boss (mini-boss) | Basic attack + skill 1 + skill 2 |
+
+- **So each map has 3 mini-bosses,** one T3 per archetype.
+- **Each map ends with a final boss** that has every basic attack and every
+  skill of the map's archetypes (3 basic attacks and 6 skills), as its Stitch
+  design describes.
+
+How it is built (agents' choice, CLAUDE.md rule 9): each archetype is data, one
+basic attack and two skills. A tier is simply how many of them an enemy uses,
+and the final boss lists the map's archetypes. The framework is reusable, in
+`core/`; the archetypes themselves are game content, in `game/`.
+
 ## Scope of the first game
 
 - Two champions (`shadow`, `storm`).
-- One dungeon theme, a handful of enemy types, one boss.
+- One dungeon theme (one map): 3 archetypes × 3 tiers, 3 mini-bosses, 1 final
+  boss.
 - Out of scope: multiplayer, open world, crafting, a story campaign.
 
 ## Roadmap
@@ -40,6 +67,6 @@ shallow pool arena on a cliff-top shrine), with respawning dummies and a
 |---|---|---|
 | A1 | Two champions playable, select screen, toon look | Done |
 | A2 | Full kits: beam, ultimates and gauge, trails, ability icons | Next for Systems and VFX |
-| B | Enemies that fight back, death and restart | After A2 |
+| B | Enemies by tier (framework first, then the Stitch designs), mini-bosses and the final boss, death and restart | Framework can start any time; content waits for the user's Stitch pull |
 | C | Art: models, animations, key art replace the placeholders | **Shadow champion model started early** (user priority, 2026-12-19): it runs in parallel because it touches different files |
 | Later | Dungeon rooms and procedural layouts, upgrades between rooms, boss, saving | |

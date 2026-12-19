@@ -1,0 +1,54 @@
+# Stitch: where every design comes from
+
+The user designs the game in Google Stitch: characters, enemies, bosses, rooms,
+abilities, effects, UI and their descriptions. Decided by the user on
+2026-12-19: **no agent creates descriptions or ideas; they always come from
+Stitch.** Agents turn Stitch designs into the game.
+
+## The rules
+
+1. **Stitch is the only source of content.** Looks, names, descriptions,
+   abilities, attack patterns, effects, rooms and screens come from the newest
+   Stitch pull. Don't fill gaps with your own ideas.
+2. **The newest pull wins.** When a Stitch design differs from an older doc
+   (`champions.md`, a character brief, an earlier pull) or from something
+   already built, follow the newest pull and say what changed in your report.
+3. **Missing from Stitch?** Stop that part. In your report, list exactly what
+   is missing (for example "the second skill of archetype 2's elite has no
+   description"), so the user can add it in Stitch. Grey-box placeholders are
+   fine meanwhile if they are clearly temporary and invent nothing (a capsule
+   with a plain attack, no new lore or ability).
+4. **What agents still decide:** how to build it. Code structure, topology,
+   polygon budgets, rigs, shader techniques, file layout, performance work, and
+   tuning numbers that Stitch doesn't give (marked as placeholders until Stitch
+   or the user sets them).
+5. **Borrowed names or likenesses** (CLAUDE.md rule 1): if a Stitch design uses
+   a name, title or signature design from an existing work, flag it in your
+   report. The user changes it in Stitch; agents don't invent the replacement.
+   Reference files keep their original text; game files and docs use our ids.
+
+## Where pulls are filed
+
+| What | Folder |
+|---|---|
+| Character concept art | `art/characters/<id>/reference/` |
+| Enemies and bosses | `art/enemies/<map_id>/reference/` |
+| Rooms and maps | `art/environment/<room_id>/reference/` |
+| UI screens | `art/ui/reference/` |
+| Ability and effect sheets, anything else | `art/reference/stitch/` |
+
+File names: `stitch_<project>_<screen>.png`, lower case with underscores, with
+the screen's HTML beside the image when Stitch has it. A changed design is
+pulled again under the same name (Git keeps the old one). Each pull is one
+commit, `R-<n>: …`, and a row below.
+
+**Pulling:** a session with the Stitch MCP tools (the Game Director's session
+has them) reads the project, saves the files as above and reports what is new
+or changed. Stitch is read only: nothing is changed there.
+
+## Pull log
+
+| Pull | Date | What |
+|---|---|---|
+| R-1 | 2026-12-19 | Project "Shadow & Storm Dungeon Crawler": character select screen; shadow and storm ability and effect sheets |
+| R-2 | 2026-12-19 | The two ability and effect sheets pulled again, with a painted image per ability (`*_vfx_lmb`, `_rmb`, `_q`, `_r`, `_space`) and two in-game model pictures |

@@ -66,8 +66,9 @@ ability should mostly be a new list of existing effects.
 
 ## Version control
 
-Git, local only ([DEC-0002](decisions/0002-version-control.md)). Branch `main`,
-no remote: nothing is pushed anywhere without the user's yes.
+Git ([DEC-0002](decisions/0002-version-control.md)). Branch `main`,
+remote `origin` on GitHub (connected by the user on 2026-12-19). Nothing is
+pushed without the user's word for that push.
 
 - **Only the Game Director commits,** after a task has been reviewed and
   accepted. Specialists never commit, branch, reset or rewrite history.

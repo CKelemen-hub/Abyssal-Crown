@@ -54,8 +54,12 @@ Backlog → Ready → In progress → Review → Done
                        ↘ Waiting for approval ↗
 ```
 
+**Content comes from Stitch** ([stitch.md](stitch.md), CLAUDE.md rule 9). Every
+brief names the Stitch files the task builds from. A task whose design isn't in
+Stitch yet waits on the board under "Waiting for the user".
+
 1. **Plan.** The Director writes the task on the board: ID, goal, owner, files
-   claimed, dependencies, and "done when".
+   claimed, dependencies, the Stitch files it builds from, and "done when".
 2. **Brief.** The Director starts the specialist with a brief (section 5).
 3. **Work.** The specialist works only inside its claimed files and checks its
    own result (tests, renders, screenshots).
