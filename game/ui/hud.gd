@@ -1,11 +1,16 @@
 class_name Hud
 extends CanvasLayer
 ## Everything drawn on top of the game: champion name, System messages, quest,
-## health and mana, charges, active buffs, and the ability slots with their
-## cooldowns. Call bind_player() once.
+## health and mana, charges, active buffs, the ability slots with their
+## cooldowns, and the R slot that fills with the ultimate gauge. Call bind_player() once.
 
 const ABILITY_KEYS := ["RMB", "Q"]
+const ULTIMATE_KEY := "R"
 const SLOT_SIZE := 72.0
+## Gap between a slot's frame and its icon (or the ultimate's fill).
+const SLOT_INSET := 8.0
+## The ultimate's fill is see-through while it charges and solid once ready.
+const ULTIMATE_FILL_ALPHA := 0.6
 const HEALTH_COLOR := Color(0.88, 0.11, 0.28)
 const MANA_COLOR := Color(0.25, 0.5, 1.0)
 
@@ -27,6 +32,9 @@ var _mana_text: Label
 var _bars: VBoxContainer
 var _charge_pips: Array[Panel] = []
 var _slots: Array[Dictionary] = []
+## The R slot's parts (frame, style, fill, amount, color, ready). Empty without an ultimate.
+var _ultimate: Dictionary = {}
+var _ultimate_glow: Tween
 var _player: Player
 
 
@@ -112,6 +120,8 @@ func bind_player(player: Player) -> void:
 	var ability_parts: Array[String] = []
 	for i in mini(champion.abilities.size(), ABILITY_KEYS.size()):
 		ability_parts.append("%s %s" % ["RMB / K" if i == 0 else ABILITY_KEYS[i], champion.abilities[i].display_name])
+	if champion.ultimate:
+		ability_parts.append("%s %s" % [ULTIMATE_KEY, champion.ultimate.display_name])
 	lines.append("   ·   ".join(ability_parts))
 	lines.append("Esc  change champion")
 	_controls_label.text = "\n".join(lines)
@@ -133,6 +143,14 @@ func bind_player(player: Player) -> void:
 	for i in champion.abilities.size():
 		var key: String = ABILITY_KEYS[i] if i < ABILITY_KEYS.size() else ""
 		row.add_child(_make_slot(champion.abilities[i], key))
+	if champion.ultimate:
+		row.add_child(_make_ultimate_slot(champion.ultimate))
+		player.ultimate_changed.connect(_on_ultimate_changed)
+		# The player also reports the gauge once after ready; this covers a late bind.
+		if player.ultimate_gauge:
+			_on_ultimate_changed(player.ultimate_gauge.current, player.ultimate_gauge.max_mana)
+		else:
+			_on_ultimate_changed(0.0, champion.ultimate_gauge_max)
 	_root.add_child(row)
 	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, UiTheme.GUTTER_LG)
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -191,14 +209,57 @@ func _on_charges_changed(current: float, _max_value: float) -> void:
 		style.shadow_size = 8 if filled else 0
 
 
+func _on_ultimate_changed(current: float, max_value: float) -> void:
+	if _ultimate.is_empty():
+		return
+	var ratio := clampf(current / max_value, 0.0, 1.0) if max_value > 0.0 else 0.0
+	var inner := SLOT_SIZE - SLOT_INSET * 2.0
+	var fill: ColorRect = _ultimate["fill"]
+	fill.size = Vector2(inner, inner * ratio)
+	fill.position = Vector2(SLOT_INSET, SLOT_INSET + inner * (1.0 - ratio))
+	var is_ready := max_value > 0.0 and current >= max_value
+	var amount: Label = _ultimate["amount"]
+	amount.text = "READY" if is_ready else str(floori(current))
+	amount.add_theme_font_size_override("font_size", 13 if is_ready else 20)
+	if is_ready != _ultimate["ready"]:
+		_set_ultimate_ready(is_ready)
+
+
+## Ready: the fill turns solid and the frame pulses with a glow. Otherwise the
+## fill is see-through and there is no glow.
+func _set_ultimate_ready(is_ready: bool) -> void:
+	_ultimate["ready"] = is_ready
+	var fill: ColorRect = _ultimate["fill"]
+	var fill_color: Color = _ultimate["color"]
+	fill.color = Color(fill_color, 1.0 if is_ready else ULTIMATE_FILL_ALPHA)
+	var style: StyleBoxFlat = _ultimate["style"]
+	if _ultimate_glow:
+		_ultimate_glow.kill()
+		_ultimate_glow = null
+	style.shadow_size = 0
+	if is_ready:
+		_ultimate_glow = create_tween().set_loops()
+		_ultimate_glow.tween_property(style, "shadow_size", 16, 0.6).from(6).set_trans(Tween.TRANS_SINE)
+		_ultimate_glow.tween_property(style, "shadow_size", 6, 0.6).set_trans(Tween.TRANS_SINE)
+
+
 func _on_cast_failed(slot: int, reason: String) -> void:
-	if slot >= 0 and slot < _slots.size():
-		var style: StyleBoxFlat = _slots[slot]["style"]
-		style.border_color = UiTheme.TERTIARY
-		create_tween().tween_property(style, "border_color", accent, 0.4)
-	var bar := _health_bar if reason.contains("health") else _mana_bar
-	bar.modulate = Color(1.0, 0.45, 0.45)
-	create_tween().tween_property(bar, "modulate", Color.WHITE, 0.4)
+	if _player and _player.ultimate_slot >= 0 and slot == _player.ultimate_slot and not _ultimate.is_empty():
+		# A refused ultimate is about the gauge, so flash its slot, not a bar.
+		var ultimate_style: StyleBoxFlat = _ultimate["style"]
+		ultimate_style.border_color = UiTheme.TERTIARY
+		create_tween().tween_property(ultimate_style, "border_color", accent, 0.4)
+		var frame: Control = _ultimate["frame"]
+		frame.modulate = Color(1.0, 0.45, 0.45)
+		create_tween().tween_property(frame, "modulate", Color.WHITE, 0.4)
+	else:
+		if slot >= 0 and slot < _slots.size():
+			var style: StyleBoxFlat = _slots[slot]["style"]
+			style.border_color = UiTheme.TERTIARY
+			create_tween().tween_property(style, "border_color", accent, 0.4)
+		var bar := _health_bar if reason.contains("health") else _mana_bar
+		bar.modulate = Color(1.0, 0.45, 0.45)
+		create_tween().tween_property(bar, "modulate", Color.WHITE, 0.4)
 	_toast.text = reason
 	if _toast_tween:
 		_toast_tween.kill()
@@ -254,8 +315,8 @@ func _make_slot(ability: AbilityData, key: String) -> Control:
 		var square := ColorRect.new()
 		square.color = ability.color
 		icon = square
-	icon.position = Vector2(8.0, 8.0)
-	icon.size = Vector2(SLOT_SIZE - 16.0, SLOT_SIZE - 16.0)
+	icon.position = Vector2(SLOT_INSET, SLOT_INSET)
+	icon.size = Vector2.ONE * (SLOT_SIZE - SLOT_INSET * 2.0)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(icon)
 
@@ -283,6 +344,49 @@ func _make_slot(ability: AbilityData, key: String) -> Control:
 	column.add_child(name_label)
 
 	_slots.append({"style": style, "icon": icon, "shade": shade, "timer": timer})
+	return column
+
+
+## The R slot: same frame as the ability slots, filled from the bottom by the
+## ultimate gauge, with the gauge as a number (READY at full).
+func _make_ultimate_slot(ability: AbilityData) -> Control:
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 4)
+
+	var frame := Panel.new()
+	frame.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := UiTheme.panel(Color(UiTheme.SURFACE_LOWEST, 0.9), accent, 2, 4)
+	style.shadow_color = Color(accent, 0.6)
+	frame.add_theme_stylebox_override("panel", style)
+	column.add_child(frame)
+
+	var fill := ColorRect.new()
+	fill.color = Color(ability.color, ULTIMATE_FILL_ALPHA)
+	fill.position = Vector2(SLOT_INSET, SLOT_SIZE - SLOT_INSET)
+	fill.size = Vector2(SLOT_SIZE - SLOT_INSET * 2.0, 0.0)
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(fill)
+
+	var amount := _shadowed(UiTheme.label("0", UiTheme.mono_font(), 20, Color.WHITE))
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	amount.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	frame.add_child(amount)
+	amount.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var key_label := _shadowed(UiTheme.label(ULTIMATE_KEY, UiTheme.mono_font(), 12, accent))
+	frame.add_child(key_label)
+	key_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 4)
+	key_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	key_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
+	var name_label := _shadowed(UiTheme.label(ability.display_name, UiTheme.body_font(true), 14, UiTheme.ON_SURFACE))
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(name_label)
+
+	_ultimate = {"frame": frame, "style": style, "fill": fill, "amount": amount, "color": ability.color, "ready": false}
 	return column
 
 

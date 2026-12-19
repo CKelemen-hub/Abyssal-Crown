@@ -437,6 +437,8 @@ func _build_content() -> void:
 	var keys := ["RMB", "Q"]
 	for i in mini(champion.abilities.size(), keys.size()):
 		_details.add_child(_ability_row(keys[i], champion.abilities[i].display_name, align, shrink))
+	if champion.ultimate:
+		_details.add_child(_ability_row("R", champion.ultimate.display_name, align, shrink))
 	var gap_after := Control.new()
 	gap_after.custom_minimum_size.y = UiTheme.GUTTER_MD
 	_details.add_child(gap_after)

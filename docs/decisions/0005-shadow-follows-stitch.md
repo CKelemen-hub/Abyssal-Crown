@@ -30,5 +30,8 @@ here and is not flagged again for these features.
   holes; curved daggers as drawn.
 - Effects: violet lightning on shadow wherever the Stitch pictures show it.
 - `docs/characters/shadow.md` section 7 describes DEC-0004 and is now history.
+- Update, 2026-12-19 (R-4): the two new shadow sheets disagree. The user chose
+  the turnaround (`stitch_shadow_turnaround`): violet four-point star, red right
+  eye, violet left eye. The 6-view's red X and two red eyes are not used.
 - Names are a separate matter: the borrowed words in the Stitch sheets (board
   N-1) still wait for the user to rename them in Stitch.
