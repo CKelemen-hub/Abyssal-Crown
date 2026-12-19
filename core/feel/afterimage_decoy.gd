@@ -70,7 +70,8 @@ func _build(source: Node3D) -> void:
 	var first := true
 	for mi in _collect_meshes(source):
 		var mesh: Mesh = mi.mesh
-		if mi.skin != null or not mi.skeleton.is_empty():
+		var skin_ref := mi.get_skin_reference()
+		if mi.skin != null and skin_ref != null and skin_ref.get_skeleton().is_valid():
 			var baked := mi.bake_mesh_from_current_skeleton_pose()
 			if baked != null:
 				mesh = baked

@@ -12,7 +12,7 @@ counts, bones, sockets and animation clips. The design brief is
 | 3 Detailed modelling | **Done (`shadow_v028.blend`, 20,740 tris, zero modifiers — well under the 31k budget).** 3a face & hair (`shadow_v015.blend`), 3b armour (`shadow_v023.blend`), 3c collar, under-suit, waist/coat, legs/boots, weapons & cleanup (`shadow_v028.blend`). Ready for Stage 4 (UVs, materials & textures) |
 | 4 Materials and textures | **Done (`shadow_v031.blend`).** All 31 meshes UV-unwrapped, 11 PBR/painterly materials with separate emissive slots, 14 PNG textures in `art/characters/shadow/textures/`, EEVEE previews rendered & inspected (section "Stage 4" below) |
 | 5 Rig | **Done (`shadow_v033.blend`, saved in neutral A-pose).** Godot-compatible humanoid armature `shadow_rig` (55 bones: 44 deforming + `Root` + 10 attachment sockets), all 31 meshes skin-weighted (max 4 weights/vert), deformation-tested in run/slash/dash poses (section "Stage 5" below) |
-| 6 Godot export | Ready to start from `shadow_v033.blend` |
+| 6 Godot export | **Done (`shadow_v034.blend` → `assets/characters/shadow/shadow.glb`, 4.14 MB).** 4 starter NLA clips (`idle`, `run`, `attack`, `dash`), all transforms applied (`none` unapplied), Godot 4.8 headless `--import` verified with zero errors (section "Stage 6" below) |
 
 ## Words used in this file
 
@@ -1229,6 +1229,47 @@ A-pose rest pose).
 - `stage5_pose_slash.png`: wide combat lunge with raised slashing arm and twisted torso — clean pauldron clearance, rigid dagger tracking.
 - `stage5_pose_dash.png`: deep 88° crouch/dash with swept-back arms and flaring coat — diamond knee guards track cleanly, zero armour collapse.
 - `stage5_counts.txt`: full count & armature report (`20,740` tris, `55` bones).
+
+---
+
+## Stage 6: Godot 4.8 `.glb` export & starter animation clips
+
+Status: **done — Shadow model exported and verified in Godot 4.8** (ready for
+S-07 Systems hookup / wrapper scene). Files:
+- Blender source: `art/characters/shadow/blender/shadow_v034.blend`
+- Exported glTF 2.0 binary: `assets/characters/shadow/shadow.glb` (**4.14 MB**,
+  embedded PNG textures, 31 meshes, 55-bone `shadow_rig`, 4 NLA animation clips)
+- Export script: `art/characters/shadow/scripts/20_export_glb.py`
+
+### Starter animation clips (30 fps, in-place, NLA tracks on `shadow_rig`)
+
+| Clip | Frames | Duration | Loop | Contact frame | Description |
+|---|---:|---:|---|---|---|
+| `idle` | 1–49 | 1.60 s | Yes | — | Subtle heroic breathing, relaxed dual-dagger combat poise, gentle coat & forelock sway |
+| `run` | 1–21 | 0.67 s | Yes | — | Dynamic 2-step forward sprint stride, counter-rotating torso, dual-dagger poise, trailing coat |
+| `attack` | 1–12 | 0.37 s | No | **Frame 5** (0.13 s) | Fast twin-dagger cross-slash lunge with anticipation wind-up, torso twist, and recovery |
+| `dash` | 1–11 | 0.33 s | No | — | Low predatory forward shadow-dash crouch (88° knee bend), arms & coat swept back |
+
+### Export settings & verification
+
+- **Transforms:** Applied on all 31 exported meshes + `shadow_rig`
+  (`Objects with unapplied rotation/scale: none`).
+- **glTF 2.0 flags:** `export_format='GLB'`, `use_selection=True` (excludes
+  `REF` collection), `export_texcoords=True`, `export_normals=True`,
+  `export_materials='EXPORT'`, `export_skins=True`, `export_animations=True`,
+  `export_animation_mode='NLA_TRACKS'`, `export_yup=True`,
+  `export_def_bones=False` (preserves `Root` and all 10 `socket_*` bones as
+  `Skeleton3D` bones for `BoneAttachment3D`), `export_image_format='AUTO'`.
+- **Orientation note for S-07:** The model faces `-Y` in Blender, which maps to
+  `+Z` in glTF (`+Y` up). Rotate the model child `180°` around `Y` inside the
+  Godot wrapper scene (`shadow_model.tscn`) to face Godot's `-Z` gameplay
+  forward.
+- **Godot 4.8 import check:** Ran
+  `Godot_v4.8-stable_win64_console.exe --headless --path . --import` —
+  `shadow.glb` imported cleanly with **exit code 0 and zero errors**.
+- **Final counts (`stage6_counts.txt`):** **20,740 triangles** (`cage == evaluated`),
+  **55 bones** (44 deforming, 10 `socket_*` + `Root`), **11 character materials**,
+  **14 embedded PNG textures**, **4 NLA animation clips**.
 
 ---
 

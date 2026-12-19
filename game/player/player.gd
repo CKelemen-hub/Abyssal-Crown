@@ -190,7 +190,8 @@ func _physics_process(delta: float) -> void:
 
 	# A cast pose (katana drawn, spirit bracing...) lasts until the ability has played out.
 	if state != State.CAST and state != State.HELD:
-		body.end_pose()
+		body.set_moving(false)
+	body.end_pose()
 
 	var target_yaw := atan2(-facing.x, -facing.z)
 	body.rotation.y = lerp_angle(body.rotation.y, target_yaw, 1.0 - exp(-25.0 * delta))
@@ -254,6 +255,7 @@ func _set_horizontal_velocity(value: Vector3) -> void:
 
 func _process_move(delta: float) -> void:
 	var move_dir := _get_move_input()
+	body.set_moving(move_dir.length() > 0.1)
 	_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * champion.move_speed, acceleration * delta))
 	if move_dir.length() > 0.1:
 		facing = move_dir.normalized()
@@ -544,6 +546,7 @@ func _start_dash(move_dir: Vector3) -> void:
 	health.invulnerable = true
 	collision_mask = PhysicsLayers.WORLD
 	body.rest()
+	body.play_dash()
 	body.hide_charge()
 	_vfx.dash_start(get_parent(), self, global_position, global_position + _dash_dir * dash.distance, dash, _dash_effect_delay(dash))
 	# The dash's own effect (shadow remnant, updraft...) where it started.
@@ -592,6 +595,7 @@ func _on_died(_info: DamageInfo) -> void:
 	velocity = Vector3.ZERO
 	collision_layer = 0
 	Engine.time_scale = 1.0
+	body.set_moving(false)
 	body.end_pose()
 	var tw := create_tween()
 	tw.tween_property(body, "scale", Vector3(1.25, 0.08, 1.25), 0.22).set_ease(Tween.EASE_IN)

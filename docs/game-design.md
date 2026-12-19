@@ -18,15 +18,11 @@ payoff.
    combat, abilities, effects, UI, rooms) live in `core/` so later games can
    reuse them.
 
-## Core loop
+## Core loop & map structure (Path of Exile × Hades)
 
-Target: pick a champion → enter the dungeon → clear rooms one at a time → pick an
-upgrade after each room → fight a boss → die or win → keep some progress →
-go again.
+Target (user's direction, 2026-12-19): **pick a champion → run through a connected region map (Path of Exile × Hades traversal)** fighting packs of enemies across linked rooms, corridors, bridges, and courtyards → hit occasional **locked-in arena gauntlets** (5–10 wave holdouts as the story progresses) → pick upgrades along the way → **defeat the region boss to unlock the next region** (Hollow Abyss → Frozen Alps) → die or win → keep progress → go again.
 
-Today: the champion select screen and one starter room, the blossom pond (a
-shallow pool arena on a cliff-top shrine), with respawning dummies and a
-"break 5 dummies" quest.
+Today: the champion select screen, the Blossom Pond starter room (`game/main.tscn`), and the first playable Hollow Abyss combat arena (`game/hollow_abyss.tscn`, press `H` from Blossom Pond). Next for levels: link the 4 Hollow Abyss Stitch rooms (Sunken Obsidian Sanctum → 2-Lane Corridor → Multi-Level Sunken Archive → Spectral Cathedral Courtyard / Boss Arena) into a traversable connected run rather than a single wave-only circle.
 
 ## Enemies and bosses
 

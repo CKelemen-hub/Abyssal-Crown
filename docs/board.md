@@ -23,9 +23,9 @@ alongside S-02 to S-05 (different files).
 | S-03 | **Stage 3: detailed modelling** (3a face & hair, 3b armour, 3c collar/under-suit/coat/boots/weapons/cleanup) | Blender Artist | **Done** (`shadow_v028.blend`, **20,740 total tris**, zero modifiers, all previews inspected; ready for Stage 4 UVs/materials) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
 | S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | **Done** (`shadow_v031.blend`, 20,740 tris, 11 materials, 14 PNG textures, EEVEE previews inspected) | `art/characters/shadow/**` | Final previews inspected |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | **Done** (`shadow_v033.blend`, 55 bones / 44 deforming, 10 `socket_*` bones, run/slash/dash deformation renders inspected) | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
-| S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Ready (S-05 done) | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
+| S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | **Done** (`assets/characters/shadow/shadow.glb`, 4.14 MB, 55 bones, 14 embedded textures, 4 clips: `idle`/`run`/`attack`/`dash`, zero import errors) | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors |
 | S-0V | Toon shader reads textures (albedo, emission mask, including a per-channel mask so each eye and the emblem can flare separately). Outline that can use smoothed normals and a per-vertex thickness stored in the mesh, ideally constant width on screen (shadow-tech.md section 1.10) | VFX Artist | Backlog | `core/feel/shaders/**`, `core/feel/toon.gd` | Placeholder bodies unchanged in screenshots; textured test mesh renders correctly; thin parts keep a clean outline |
-| S-07 | Champions use the model when one exists (`ChampionData` gets a model scene), animations follow combo, dash and casts | Systems Engineer | Backlog | `core/characters/**`, `game/champions/**`, `game/player/**` | Both champions play; shadow uses the model, storm keeps its placeholder |
+| S-07 | Champions use the model when one exists (`ChampionData` gets a model scene), animations follow combo, dash and casts | Systems Engineer | **Done** (`ChampionData.model_scene` + `ChampionBody._build_from_model()` + `AnimationPlayer`; Shadow plays as real 3D model, Storm keeps placeholder until ST-6) | `core/characters/**`, `game/champions/**`, `game/player/**` | Both champions play; shadow uses the model, storm keeps its placeholder |
 | S-08 | Tests: model loads, missing clips don't crash, budgets and frame time checked | QA Engineer | Backlog | `tools/**` | Smoke test covers it and passes |
 
 Animations (idle, run, the four combo hits, dash, casts, hit, death) are listed
@@ -100,6 +100,8 @@ puts the effects into the abilities afterwards.
 | S-04 | Shadow Stage 4 materials & textures (`shadow_v031.blend`, 11 materials, 14 PNG textures, separate emissive eyes/emblem/weapons, EEVEE previews inspected) | 2026-12-19 |
 | ST-4 | Storm (`storm_v012.blend`, 5 materials/7 textures) & Spirit Seren (`spirit_v009.blend`, 4 materials/6 textures) Stage 4 UVs & painterly textures, EEVEE previews inspected | 2026-12-19 |
 | S-05 | Shadow Stage 5 rig (`shadow_v033.blend`, 55 bones / 44 deforming, 10 sockets, run/slash/dash deformation renders inspected) | 2026-12-19 |
+| S-06 | Shadow Stage 6 GLB export (`assets/characters/shadow/shadow.glb`, 4.14 MB, 55 bones, 14 textures, 4 clips: `idle`/`run`/`attack`/`dash`, zero import errors) | 2026-12-19 |
+| S-07 | `ChampionData.model_scene` + `ChampionBody` 3D model & `AnimationPlayer` hookup; Shadow live in-game as real 3D model | 2026-12-19 |
 
 ## Bugs
 

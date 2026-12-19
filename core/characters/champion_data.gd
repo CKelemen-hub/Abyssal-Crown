@@ -42,6 +42,10 @@ extends Resource
 @export var gauge_per_hit_taken: float = 5.0
 
 @export_group("Look")
+## Real 3D model scene (.glb or wrapper .tscn). When null, ChampionBody builds the placeholder.
+@export var model_scene: PackedScene
+## Y rotation (degrees) applied to `model_scene` so its front faces Godot's -Z forward.
+@export var model_yaw_degrees: float = 180.0
 ## Which placeholder body to build until a real model exists.
 @export var body_style: StringName = &"default"
 @export var base_color: Color = Color(0.1, 0.1, 0.15)

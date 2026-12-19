@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://core/combat/effects/delayed_effect.gd" id="s_delayed"]
 [ext_resource type="Script" path="res://core/combat/effects/projectile_effect.gd" id="s_projectile"]
 [ext_resource type="Script" path="res://core/combat/effects/chain_dash_effect.gd" id="s_chain"]
+[ext_resource type="PackedScene" path="res://assets/characters/shadow/shadow.glb" id="m_shadow"]
 
 [sub_resource type="Resource" id="fang_1"]
 script = ExtResource("s_step")
@@ -204,6 +205,8 @@ ultimate = SubResource("severance")
 passive_name = "Shadow Mark"
 passive_description = "The 4th hit of Twin Fang Combo marks enemies for 6 s. Marked enemies take +15% damage from his abilities, are pulled in by Blood Sacrifice and are the targets of Void Severance."
 bonus_vs_marked = 0.15
+model_scene = ExtResource("m_shadow")
+model_yaw_degrees = 180.0
 body_style = &"shadow"
 base_color = Color(0.043, 0.055, 0.082, 1)
 primary_color = Color(0.078, 0.722, 0.651, 1)

@@ -20,6 +20,10 @@ var spirit: SpiritCompanion
 var eye_points := PackedVector3Array()
 
 var _rig: Node3D
+var _model_root: Node3D
+var _anim: AnimationPlayer
+var _moving := false
+var _action_lock := 0.0
 var _weapons: Array[Node3D] = []
 var _rest_rotation: Array[Vector3] = []
 var _rest_position: Array[Vector3] = []
@@ -67,11 +71,14 @@ func _ready() -> void:
 	_charge_orb.visible = false
 	_rig.add_child(_charge_orb)
 
-	match champion.body_style:
-		&"storm":
-			_build_storm()
-		_:
-			_build_shadow()
+	if champion.model_scene != null:
+		_build_from_model()
+	else:
+		match champion.body_style:
+			&"storm":
+				_build_storm()
+			_:
+				_build_shadow()
 	for w in _weapons:
 		_rest_rotation.append(w.rotation)
 		_rest_position.append(w.position)
@@ -86,8 +93,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if idle_enabled:
+	if _model_root == null and idle_enabled:
 		_rig.position.y = sin(_time * 2.2) * 0.025
+	if _anim != null:
+		if _action_lock > 0.0:
+			_action_lock = maxf(_action_lock - delta, 0.0)
+		else:
+			var want := "run" if _moving else "idle"
+			if _anim.has_animation(want) and _anim.current_animation != want:
+				_anim.play(want, 0.12)
 	for i in _eye_materials.size():
 		var c := _eye_colors[i]
 		var energy := (2.0 + sin(_time * 3.0 + i) * 0.4) * (0.6 + 0.4 * _awake)
@@ -96,8 +110,22 @@ func _process(delta: float) -> void:
 
 # --- Animation -----------------------------------------------------------------
 
+func set_moving(moving: bool) -> void:
+	_moving = moving
+
+
+func play_dash() -> void:
+	if _anim != null and _anim.has_animation("dash"):
+		_anim.play("dash", 0.05)
+		_action_lock = 0.25
+
+
 ## Plays one combo hit. `speed` above 1 makes it faster (attack speed buffs).
 func play_attack(step: AttackStep, speed: float = 1.0) -> void:
+	if _anim != null and _anim.has_animation("attack"):
+		_anim.stop()
+		_anim.play("attack", 0.05, speed)
+		_action_lock = (step.windup + step.recovery) / maxf(speed, 0.2)
 	_kill_tween()
 	_rig.rotation.y = 0.0
 	var strike := (step.windup + 0.04) / speed
@@ -272,6 +300,34 @@ func _kill_tween() -> void:
 
 
 # --- Shadow champion: tall, narrow, long coat, twin daggers, katana on the back ---
+
+# --- Imported 3D model ---------------------------------------------------------
+
+func _build_from_model() -> void:
+	var inst := champion.model_scene.instantiate()
+	if inst is Node3D:
+		_model_root = inst as Node3D
+		_model_root.rotation_degrees.y = champion.model_yaw_degrees
+		_rig.add_child(_model_root)
+		_anim = _find_animation_player(_model_root)
+		if _anim != null and _anim.has_animation("idle"):
+			_anim.play("idle")
+	var ghost := CapsuleMesh.new()
+	ghost.radius = 0.36
+	ghost.height = 1.65
+	ghost_mesh = ghost
+	eye_points = PackedVector3Array([Vector3(-0.04, 1.73, -0.08), Vector3(0.04, 1.73, -0.08)])
+
+
+static func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
 
 func _build_shadow() -> void:
 	var c := champion
