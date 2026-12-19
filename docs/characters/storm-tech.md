@@ -17,8 +17,9 @@ is planned here because she belongs to this champion.
 | 1 Reference analysis | **Approved** (DEC-0006, 2026-12-19) |
 | 2 Base character | **Approved & committed** (`storm_v007.blend`, `spirit_v005.blend`) |
 | 3 Detailed modelling | **Approved & committed** (`storm_v011.blend`, `spirit_v008.blend`; all modifiers applied) |
-| 4 Materials and textures | **Built — awaiting Stage 4 approval** (`storm_v012.blend`, `spirit_v009.blend`) |
-| 5 to 6 | Not started (waits for Stage 4 approval) |
+| 4 Materials and textures | **Approved & committed** (`storm_v012.blend`, `spirit_v009.blend`) |
+| 5 Rig, weights & sockets | **Approved & committed** (`storm_v013.blend`, `spirit_v010.blend`) |
+| 6 Godot export | **Done** (`storm_v014.blend` → `assets/characters/storm/storm.glb`; `spirit_v011.blend` → `assets/characters/storm/spirit.glb`; Godot 4.8 import & smoke test verified) |
 
 ---
 
@@ -776,6 +777,71 @@ relative paths). Zero UV seam/border artifacts after visual polish
 
 ---
 
-## Later stages
+## 10. Stage 5 — Rigging, skin weights & sockets (Ryun & Seren)
 
-Filled in as each stage is done: Stage 5 rig/weights/sockets, Stage 6 Godot export.
+Both rigs are saved resting cleanly in neutral A-pose, with max 4 weights per
+vertex (normalized), rigid weighting on armour/accessories, smooth capsule
+weighting on body/cloth/energy meshes, and zero weight tears across all
+EEVEE deformation test poses.
+
+### 10.1 Storm champion (Ryun) — `storm_v013.blend`
+
+- **Script:** `art/characters/storm/scripts/13_s5_storm_rig.py`
+- **Armature:** `storm_rig` (in `RIG`) — **41 bones total (31 deforming, 10 non-deforming: `Root` + 9 sockets)**
+  - Humanoid core (22 deforming): `Hips`, `Spine`, `Chest`, `UpperChest`, `Neck`, `Head`, `Left/RightShoulder`, `Left/RightUpperArm`, `Left/RightLowerArm`, `Left/RightHand`, `Left/RightUpperLeg`, `Left/RightLowerLeg`, `Left/RightFoot`, `Left/RightToes`
+  - Secondary chains (9 deforming): `Ponytail_01..03` (parent `Head`), `TabardFront_01..03` (parent `Hips`), `StreamerBack_01..03` (parent `UpperChest`)
+  - **Sockets (9 non-deforming):**
+    - `socket_hand_L`, `socket_hand_R` (parent `LeftHand`, `RightHand`)
+    - `socket_palm_L`, `socket_palm_R` (parent `LeftHand`, `RightHand`)
+    - `socket_dragon_arm` (parent `RightLowerArm`)
+    - `socket_shoulder_R` (parent `RightUpperArm`)
+    - `socket_spirit_follow` (parent `Root`, at `(+0.85, +0.75, 1.85)`)
+    - `socket_feet` (parent `Root`, at `(0.0, 0.0, 0.02)`)
+    - `socket_core` (parent `UpperChest`, at `(0.0, -0.22, 1.35)`)
+- **Deformation test previews (`22_s5_render_poses.py`):**
+  - `art/characters/storm/previews/storm_stage5_pose_run.png`
+  - `art/characters/storm/previews/storm_stage5_pose_kick.png`
+
+### 10.2 Spirit companion (Seren) — `spirit_v010.blend`
+
+- **Script:** `art/characters/storm/scripts/21_s5_spirit_rig.py`
+- **Armature:** `spirit_rig` (in `RIG`) — **38 bones total (33 deforming, 5 non-deforming: `Root` + 4 sockets)**
+  - Floating core & arms (13 deforming): `Hips`, `Spine`, `Chest`, `Neck`, `Head`, `Left/RightShoulder`, `Left/RightUpperArm`, `Left/RightLowerArm`, `Left/RightHand`
+  - Secondary chains (20 deforming): `Ponytail_01..04` (parent `Head`), `Tail_01..04` (parent `Hips`), 6 wind ribbon chains `RibbonOR/OL/FR/FL/BR/BL_01..02` (parent `Hips`)
+  - **Sockets (4 non-deforming):**
+    - `socket_palm_L`, `socket_palm_R` (parent `LeftHand`, `RightHand`)
+    - `socket_core` (parent `Chest`)
+    - `socket_mark` (parent `Chest`, at back wing-mark emblem)
+- **Deformation test preview (`22_s5_render_poses.py`):**
+  - `art/characters/storm/previews/spirit_stage5_pose_float.png`
+
+## 11. Stage 6 — Godot 4.8 glTF 2.0 export & starter clips
+
+Both characters exported via Blender 5.3 glTF 2.0 binary (`export_format='GLB'`,
+`export_yup=True`, `export_def_bones=False` so all socket bones export into
+Godot's `Skeleton3D`, `export_animation_mode='NLA_TRACKS'`, `use_selection=True`,
+embedded PBR/emissive textures). Both `.glb` files imported cleanly in Godot 4.8
+(`--headless --import`) with zero errors.
+
+### 11.1 Storm champion (Ryun) — `storm_v014.blend` → `assets/characters/storm/storm.glb`
+
+- **Script:** `art/characters/storm/scripts/14_s6_storm_export.py`
+- **Exported file:** `assets/characters/storm/storm.glb` (5,585,236 bytes / 5.33 MB; 22,620 tris; 41 bones incl. 9 sockets; 5 materials)
+- **Starter NLA clips (30 fps, in-place):**
+
+| Clip | Frames | Duration | Motion summary |
+|---|---:|---:|---|
+| `idle` | 60 | 2.00 s | Ready martial-arts breathing, subtle guard sway, ponytail & tabard/streamer wind drift |
+| `run` | 24 | 0.80 s | Forward-leaning martial-arts sprint stride, counter-swinging arms, trailing ponytail & cloth |
+| `attack` | 20 | 0.67 s | Wind-up (f1–6) → dragon-claw right strike & kick (f7–12, impact ~f10) → recover (f13–20) |
+| `dash` | 16 | 0.53 s | Low aerodynamic Gale Step forward lean, swept-back hair & cloth |
+
+### 11.2 Spirit companion (Seren) — `spirit_v011.blend` → `assets/characters/storm/spirit.glb`
+
+- **Script:** `art/characters/storm/scripts/23_s6_spirit_export.py`
+- **Exported file:** `assets/characters/storm/spirit.glb` (1,828,024 bytes / 1.74 MB; 11,932 tris; 38 bones incl. 4 sockets; 4 materials)
+- **Starter NLA clip (30 fps, in-place):**
+
+| Clip | Frames | Duration | Motion summary |
+|---|---:|---:|---|
+| `idle` | 60 | 2.00 s | Serene floating bob, gentle arm float, sweeping ponytail, S-curve spirit tail wave & 6 billowing wind ribbons |

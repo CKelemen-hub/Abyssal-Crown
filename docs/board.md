@@ -66,7 +66,7 @@ puts the effects into the abilities afterwards.
 |---|---|---|---|
 | B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Done (`core/enemies/`, `game/enemies/hollow_abyss_roster.gd`, `Player.State.DEAD` + restart in `main.gd`, covered in smoke test) |
 | B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (Sunken Obsidian Sanctum playable in `game/hollow_abyss.tscn` with 4 waves: T1 -> T2 -> T3 -> The Hollow Sovereign; press `H` from Blossom Pond; covered by 28-step smoke test) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | First room & 4-wave boss loop **playable** (grey-box enemies; real enemy models & additional Hollow Abyss rooms next) |
-| ST | Storm champion & Spirit companion (Seren) models, Stages 2 to 6 (Stage 4 materials & textures done: `storm_v012.blend` 5 materials/7 textures + `spirit_v009.blend` 4 materials/6 textures, EEVEE previews inspected) | Blender Artist | Stage 4 **done**; ready for Stage 5 rigging | `art/characters/storm/**` except `reference/`, `docs/characters/storm-tech.md` | Previews inspected; within budgets (storm ≤31k, spirit ≤16k) |
+| ST | Storm champion & Spirit companion (Seren) models, Stages 2 to 6 | Blender Artist | **Done** (`assets/characters/storm/storm.glb` 22,620 tris / 41 bones / 4 clips + `spirit.glb` 11,932 tris / 38 bones / `idle` clip — both wired & live in Godot!) | `art/characters/storm/**`, `assets/characters/storm/**`, `docs/characters/storm-tech.md` | Imports without errors; live in Godot |
 
 ## Done
 
@@ -102,6 +102,7 @@ puts the effects into the abilities afterwards.
 | S-05 | Shadow Stage 5 rig (`shadow_v033.blend`, 55 bones / 44 deforming, 10 sockets, run/slash/dash deformation renders inspected) | 2026-12-19 |
 | S-06 | Shadow Stage 6 GLB export (`assets/characters/shadow/shadow.glb`, 4.14 MB, 55 bones, 14 textures, 4 clips: `idle`/`run`/`attack`/`dash`, zero import errors) | 2026-12-19 |
 | S-07 | `ChampionData.model_scene` + `ChampionBody` 3D model & `AnimationPlayer` hookup; Shadow live in-game as real 3D model | 2026-12-19 |
+| ST-5 & ST-6 | Storm (`storm.glb`, 22,620 tris, 41 bones, 4 clips) & Spirit Seren (`spirit.glb`, 11,932 tris, 38 bones, `idle` clip) rigged, exported, wired & live in Godot | 2026-12-19 |
 
 ## Bugs
 

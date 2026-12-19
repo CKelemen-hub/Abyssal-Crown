@@ -317,6 +317,11 @@ func _build_from_model() -> void:
 	ghost.height = 1.65
 	ghost_mesh = ghost
 	eye_points = PackedVector3Array([Vector3(-0.04, 1.73, -0.08), Vector3(0.04, 1.73, -0.08)])
+	if champion.body_style == &"storm":
+		spirit = SpiritCompanion.new()
+		spirit.name = "Spirit"
+		spirit.anchor = self
+		add_child(spirit)
 
 
 static func _find_animation_player(node: Node) -> AnimationPlayer:

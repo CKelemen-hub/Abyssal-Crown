@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://core/combat/effects/vortex_effect.gd" id="s_vortex"]
 [ext_resource type="Script" path="res://core/combat/effects/beam_effect.gd" id="s_beam"]
 [ext_resource type="Script" path="res://core/combat/effects/leap_effect.gd" id="s_leap"]
+[ext_resource type="PackedScene" path="res://assets/characters/storm/storm.glb" id="m_storm"]
 
 [sub_resource type="Resource" id="palm_1"]
 script = ExtResource("s_step")
@@ -202,6 +203,8 @@ passive_name = "Wind Charge"
 passive_description = "His spirit builds up to 3 Wind Charge: 1 per thunder palm that lands, 1 per Gale Step. Spiraling Tempest and Dragon's Roar Beam spend them all to grow bigger and stronger."
 max_charges = 3
 charge_name = "Wind Charge"
+model_scene = ExtResource("m_storm")
+model_yaw_degrees = 180.0
 body_style = &"storm"
 base_color = Color(0.118, 0.161, 0.231, 1)
 primary_color = Color(0.133, 0.827, 0.933, 1)
