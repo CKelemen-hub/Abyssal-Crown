@@ -5,8 +5,10 @@ extends AbilityEffect
 
 @export var delay: float = 0.6
 @export var effect: AbilityEffect
+## Show the waiting marker (dark column and shrinking ring). Off when the game draws its own.
+@export var show_marker: bool = true
 
 
 func apply(ctx: AbilityContext) -> void:
 	if effect:
-		DelayedTrigger.spawn(ctx, delay, effect)
+		DelayedTrigger.spawn(ctx, delay, effect, show_marker)

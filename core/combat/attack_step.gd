@@ -33,3 +33,7 @@ enum Motion { SWING, SPIN, THRUST }
 ## Where the weapon starts and ends, in degrees around the hero (for SWING).
 @export var swing_from: float = -70.0
 @export var swing_to: float = 70.0
+## Which swing effect the game shows for this hit (e.g. &"ink_slash"). Empty = the plain slash.
+@export var vfx: StringName = &""
+## Sweep the swing effect the other way.
+@export var vfx_mirror: bool = false

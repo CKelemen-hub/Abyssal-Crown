@@ -7,7 +7,8 @@ extends Node3D
 ##
 ## Cast poses (AbilityData.cast_pose), held from begin_pose() until end_pose():
 ## &"katana_draw" (Severance), &"spirit_brace" (Dragon's Roar Beam),
-## &"spirit_merge" (Twin Dragon Ascension). Unknown ids do nothing.
+## &"spirit_merge" (Twin Dragon Ascension), &"storm_sphere" (Spiraling Tempest: a
+## StormSphere in the palm until take_storm_sphere()). Unknown ids do nothing.
 
 var champion: ChampionData
 ## Gentle breathing motion. Off on the select screen until hovered.
@@ -15,6 +16,8 @@ var idle_enabled := true
 ## Shape used for dash afterimages.
 var ghost_mesh: Mesh
 var spirit: SpiritCompanion
+## Eye positions in this body's own space (for effects that copy the body).
+var eye_points := PackedVector3Array()
 
 var _rig: Node3D
 var _weapons: Array[Node3D] = []
@@ -25,6 +28,10 @@ var _katana: Node3D
 var _katana_rest: Transform3D
 var _katana_tween: Tween
 var _pose: StringName = &""
+var _storm_sphere: StormSphere
+
+## Where the storm sphere forms, in this body's space (later the palm socket).
+const PALM_OFFSET := Vector3(0.35, 1.2, -0.55)
 var _charge_orb: MeshInstance3D
 var _charge_material: StandardMaterial3D
 var _eye_materials: Array[StandardMaterial3D] = []
@@ -129,8 +136,12 @@ func rest() -> void:
 		_weapons[i].position = _rest_position[i]
 
 
-## Shows the charge orb at `amount` (0 to 1) of its full size.
+## Shows the charge orb at `amount` (0 to 1) of its full size. Hidden while a pose
+## brings its own charge effect (the storm sphere).
 func show_charge(color: Color, amount: float) -> void:
+	if _pose == &"storm_sphere":
+		_charge_orb.visible = false
+		return
 	_charge_material.albedo_color = Color(color.r * 2.5, color.g * 2.5, color.b * 2.5, 0.9)
 	_charge_orb.scale = Vector3.ONE * lerpf(0.2, 1.0, clampf(amount, 0.0, 1.0))
 	_charge_orb.visible = true
@@ -165,10 +176,13 @@ func set_awake(awake: bool, instant: bool = false) -> void:
 # --- Cast poses (placeholders; task A2-W swaps in the Stitch effects) --------------
 
 ## Holds a cast pose until end_pose(). Empty or unknown ids do nothing.
-func begin_pose(pose: StringName) -> void:
+## `charge_time` and `effects_parent` are for poses that spawn an effect.
+func begin_pose(pose: StringName, charge_time: float = 0.0, effects_parent: Node = null) -> void:
 	end_pose()
 	_pose = pose
 	match pose:
+		&"storm_sphere":
+			_vfx_tempest_sphere(charge_time, effects_parent)
 		&"katana_draw":
 			_vfx_severance_draw()
 		&"spirit_brace":
@@ -187,7 +201,28 @@ func end_pose() -> void:
 		&"spirit_brace", &"spirit_merge":
 			if spirit:
 				spirit.settle()
+		&"storm_sphere":
+			# Cancelled before the slam: the orb just goes.
+			if is_instance_valid(_storm_sphere):
+				_storm_sphere.queue_free()
+			_storm_sphere = null
 	_pose = &""
+
+
+## Hands over the charged storm sphere so it can be slammed (null if there is none).
+func take_storm_sphere() -> StormSphere:
+	var orb := _storm_sphere if is_instance_valid(_storm_sphere) else null
+	_storm_sphere = null
+	return orb
+
+
+## The Stitch Compressed Storm Sphere forming in his palm while Spiraling Tempest charges.
+func _vfx_tempest_sphere(charge_time: float, effects_parent: Node) -> void:
+	if effects_parent == null:
+		return
+	var c := champion.fx_colors
+	_storm_sphere = StormSphere.spawn(effects_parent, PALM_OFFSET, 0.35, c.get(&"wind", champion.primary_color),
+		c.get(&"silver", Color.WHITE), c.get(&"lightning", champion.secondary_color), maxf(charge_time, 0.05), self)
 
 
 ## The katana leaves his back for his right hand, blade forward.
@@ -458,6 +493,7 @@ func _add_eye(pos: Vector3, color: Color) -> void:
 	eye.height = 0.06
 	var mat := Glow.material(color, 2.0)
 	_glow_part(eye, mat, pos)
+	eye_points.append(pos)
 	_eye_materials.append(mat)
 	_eye_colors.append(color)
 

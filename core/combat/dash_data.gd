@@ -14,3 +14,7 @@ extends Resource
 @export var start_effect: AbilityEffect
 ## Charges (like Wind Charge) gained per dash.
 @export var charge_gain: int = 0
+## Which start effect the game shows (e.g. &"afterimage_decoy"). Empty = none.
+@export var vfx: StringName = &""
+## Glowing copies of the body left along the dash.
+@export var afterimages: bool = true

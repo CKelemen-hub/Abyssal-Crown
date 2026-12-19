@@ -67,9 +67,17 @@ ability should mostly be a new list of existing effects.
   (optional invulnerability, then a landing effect).
 - **Input:** action `ultimate`, R on keyboard, LB on gamepad (waiting for the
   user's approval, board I-1).
-- **Visual hooks:** the placeholder visuals sit in `_vfx_*` functions in
-  `beam.gd`, `chain_dash.gd`, `leap.gd`, `player.gd` (`_vfx_ultimate_opening`)
-  and `champion_body.gd`; A2-W swaps them for the VX-1 effects.
+- **Visuals (A2-W):** which effect plays is data: `AttackStep.vfx` and
+  `vfx_mirror`, `DashData.vfx` and `afterimages`, `vfx_id` on `AreaEffect` and
+  `VortexEffect`, `DelayedEffect.show_marker`. Effects with a `vfx_id` call the
+  game hook `AbilityContext.vfx` (set from `AbilityCaster.vfx_handler`); with no
+  hook (for example a future enemy) they draw the old placeholder look.
+  `game/champions/champion_vfx.gd` makes the `core/feel` calls. Colours come from
+  `ChampionData.fx_colors`: shadow `ink`, `edge`, `glow`, `mark_fill`, `blood`,
+  `blood_hot`; storm `wind`, `cyan`, `silver`, `lightning`. `Vortex.spawn` and
+  `DelayedTrigger.spawn` take an optional switch to hide their own visuals.
+  The beam, Severance, Twin Dragon Ascension and Shadow Bolt still use the
+  `_vfx_*` placeholder functions until VX-1b.
 
 ## Performance targets
 

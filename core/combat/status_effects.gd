@@ -2,16 +2,20 @@ class_name StatusEffects
 extends Node
 ## Temporary states on a fighter: marks and buffs (attack speed, lifesteal).
 ## Add as a child node named "Status" of a Node3D body. Find it with StatusEffects.of(body).
+## A mark shows a FloorSigil under the body, in the colours the marker passes to mark().
 
 signal changed
 
-const MARK_OUTER := Color(0.08, 0.72, 0.65)
-const MARK_INNER := Color(0.88, 0.11, 0.28)
+## Default mark colours, for markers that don't pass their own.
+const MARK_EDGE := Color(0.08, 0.72, 0.65)
+const MARK_FILL := Color(0.05, 0.05, 0.08, 0.5)
+const MARK_INNER := Color(0.88, 0.11, 0.28, 0.5)
+const MARK_RADIUS := 1.25
 
 var _mark_left := 0.0
 var _buffs := {}
 var _time := 0.0
-var _mark_visual: Node3D
+var _mark_sigil: FloorSigil
 var _aura: MeshInstance3D
 var _aura_material: StandardMaterial3D
 
@@ -27,6 +31,7 @@ func _physics_process(delta: float) -> void:
 	if _mark_left > 0.0:
 		_mark_left = maxf(_mark_left - delta, 0.0)
 		if _mark_left == 0.0:
+			_dismiss_sigil()
 			changed.emit()
 	var expired := []
 	for id in _buffs:
@@ -42,15 +47,19 @@ func _physics_process(delta: float) -> void:
 
 # --- Marks -------------------------------------------------------------------
 
-func mark(duration: float) -> void:
+## Marks for `duration` seconds (a longer mark already there is kept), and stamps
+## the sigil again in the given colours.
+func mark(duration: float, edge: Color = MARK_EDGE, fill: Color = MARK_FILL, inner: Color = MARK_INNER) -> void:
 	var was_marked := is_marked()
 	_mark_left = maxf(_mark_left, duration)
+	_stamp_sigil(edge, fill, inner)
 	if not was_marked:
 		changed.emit()
 
 
 func clear_mark() -> void:
 	_mark_left = 0.0
+	_dismiss_sigil()
 	changed.emit()
 
 
@@ -90,17 +99,24 @@ func active_buffs() -> Array:
 
 # --- Visuals: a sigil under marked targets, an aura ring while buffed ----------
 
+func _stamp_sigil(edge: Color, fill: Color, inner: Color) -> void:
+	var body := get_parent() as Node3D
+	if body == null or not body.is_inside_tree():
+		return
+	_dismiss_sigil()
+	_mark_sigil = FloorSigil.attach(body, MARK_RADIUS, edge, fill, _mark_left, inner)
+
+
+func _dismiss_sigil() -> void:
+	if is_instance_valid(_mark_sigil):
+		_mark_sigil.dismiss()
+	_mark_sigil = null
+
+
 func _update_visuals() -> void:
 	var body := get_parent() as Node3D
 	if body == null:
 		return
-	if is_marked() and _mark_visual == null:
-		_mark_visual = _build_mark()
-		body.add_child(_mark_visual)
-	if _mark_visual:
-		_mark_visual.visible = is_marked()
-		_mark_visual.rotation.y = _time * 1.5
-
 	var buffed := not _buffs.is_empty()
 	if buffed and _aura == null:
 		_aura = MeshInstance3D.new()
@@ -121,33 +137,3 @@ func _update_visuals() -> void:
 			var pulse := 1.0 + 0.08 * sin(_time * 8.0)
 			_aura.scale = Vector3(pulse, 0.15, pulse)
 
-
-func _build_mark() -> Node3D:
-	var sigil := Node3D.new()
-	sigil.position.y = 0.06
-	var outer := TorusMesh.new()
-	outer.inner_radius = 0.62
-	outer.outer_radius = 0.7
-	_sigil_part(sigil, outer, MARK_OUTER, Vector3.ZERO, Vector3(1.0, 0.1, 1.0))
-	var inner := TorusMesh.new()
-	inner.inner_radius = 0.38
-	inner.outer_radius = 0.44
-	_sigil_part(sigil, inner, MARK_INNER, Vector3.ZERO, Vector3(1.0, 0.1, 1.0))
-	var spike := BoxMesh.new()
-	spike.size = Vector3(0.06, 0.02, 0.22)
-	for i in 4:
-		var angle := i * PI * 0.5
-		var part := _sigil_part(sigil, spike, MARK_OUTER, Vector3(sin(angle), 0.0, cos(angle)) * 0.55, Vector3.ONE)
-		part.rotation.y = angle
-	return sigil
-
-
-func _sigil_part(parent: Node3D, mesh: Mesh, color: Color, pos: Vector3, part_scale: Vector3) -> MeshInstance3D:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	part.material_override = Glow.material(color, 2.2, 0.9)
-	part.position = pos
-	part.scale = part_scale
-	parent.add_child(part)
-	return part

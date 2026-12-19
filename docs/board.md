@@ -60,7 +60,6 @@ puts the effects into the abilities afterwards.
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
 | VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Part done: effects 1, 2, 3, 6, 7, 8 (in `docs/vfx.md`). VX-1b, effects 9, 5, 10, 4: waits for the user's re-pull | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
-| A2-W | Wire the six VX-1 effects into the abilities and the Shadow Mark sigil; the four others stay placeholders until VX-1b | Systems Engineer | In progress | as A2-S, plus `core/combat/vortex.gd` and `core/combat/delayed_trigger.gd` (to hide their old visuals) | Each of the six effects shows in the game, screenshots inspected; smoke test passes |
 | C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Backlog | `core/camera/**` | Screenshot of the leap shows the arena steady |
 
 ## Other work
@@ -81,6 +80,7 @@ puts the effects into the abilities afterwards.
 | T-1 | Git repository with LFS (DEC-0002) | 2026-12-19 |
 | S-01 | Shadow champion Stage 1: reference analysis, approved as Option B (DEC-0004) | 2026-12-19 |
 | S-02 | Shadow champion Stage 2: base character, approved by the user (`shadow_stage2_approved.blend`) | 2026-12-19 |
+| A2-W | The six VX-1 effects wired into the abilities and the Shadow Mark (data ids in technical-standards.md) | 2026-12-19 |
 | Q-2 | Smoke test fails on any stopped step or engine error; covers the beam, the gauge and both ultimates (25 steps) | 2026-12-19 |
 | A2-U | HUD R slot with the ultimate gauge (charging, ready, refused); R on the controls line and select cards | 2026-12-19 |
 | A2-S | Ultimate gauge, Severance, Dragon's Roar Beam, Twin Dragon Ascension, Stitch ability names (API in technical-standards.md) | 2026-12-19 |
@@ -92,4 +92,5 @@ puts the effects into the abilities afterwards.
 
 | ID | Steps · expected · actual | Severity | Owner | Status |
 |---|---|---|---|---|
+| VX-B1 | The training dummies' white hit flash covers the slash and claw effects at impact | Low | VFX Artist | Open |
 | UI-B1 | Storm select card: the description text sits over the body's bright glow and is hard to read (`select_storm_1600.png` in the A2-U report) | Low | UI/UX Designer | Open |

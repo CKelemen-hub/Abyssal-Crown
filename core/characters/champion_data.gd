@@ -52,6 +52,9 @@ extends Resource
 @export var ui_accent: Color = Color(0.31, 0.86, 0.78)
 ## Text colour on top of ui_accent.
 @export var ui_on_accent: Color = Color(0.0, 0.22, 0.19)
+## Effect colours by name (StringName -> Color), read by the game's effect calls,
+## for example &"edge" or &"lightning". Missing names fall back to the palette above.
+@export var fx_colors: Dictionary = {}
 @export var select_confirm_text: String = "Select"
 ## Painted card art for the select screen. A live placeholder model is shown without it.
 @export var select_art: Texture2D

@@ -20,6 +20,8 @@ var gauge: Mana
 var target_mask: int = PhysicsLayers.ENEMY
 ## Extra damage all of the owner's abilities deal to marked targets (0.15 = +15%).
 var bonus_vs_marked: float = 0.0
+## Draws effect visuals for effects that name one (see AbilityContext.vfx).
+var vfx_handler: Callable
 
 var _cooldowns := {}
 var _holds := 0
@@ -110,6 +112,7 @@ func make_context(center: Vector3, direction: Vector3, effects_parent: Node, col
 	ctx.color = color
 	ctx.bonus_vs_marked = bonus_vs_marked
 	ctx.on_hold = _on_hold
+	ctx.vfx = vfx_handler
 	return ctx
 
 

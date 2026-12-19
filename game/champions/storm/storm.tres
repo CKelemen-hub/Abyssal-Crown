@@ -23,6 +23,7 @@ knockback = 3.0
 hit_stop = 0.045
 shake = 0.15
 motion = 2
+vfx = &"claw_trail"
 
 [sub_resource type="Resource" id="palm_2"]
 script = ExtResource("s_step")
@@ -36,6 +37,7 @@ knockback = 5.0
 hit_stop = 0.05
 shake = 0.2
 motion = 1
+vfx = &"claw_trail"
 
 [sub_resource type="Resource" id="palm_3"]
 script = ExtResource("s_step")
@@ -50,6 +52,7 @@ hit_stop = 0.1
 shake = 0.5
 charge_gain = 1
 motion = 2
+vfx = &"thunder_cone"
 
 [sub_resource type="Resource" id="tempest_palm"]
 script = ExtResource("s_weapon")
@@ -64,7 +67,8 @@ script = ExtResource("s_area")
 radius = 2.0
 damage = 4.0
 knockback = 7.0
-flash_size = 0.8
+flash_size = 0.0
+ring_visual = false
 
 [sub_resource type="Resource" id="gale_step"]
 script = ExtResource("s_dash")
@@ -76,6 +80,8 @@ cooldown = 0.35
 color = Color(0.133, 0.827, 0.933, 1)
 start_effect = SubResource("updraft")
 charge_gain = 1
+vfx = &"wind_cyclone"
+afterimages = false
 
 [sub_resource type="Resource" id="tempest_slam"]
 script = ExtResource("s_area")
@@ -83,7 +89,8 @@ radius = 2.2
 damage = 14.0
 knockback = 3.0
 forward_offset = 0.8
-flash_size = 1.4
+flash_size = 0.0
+ring_visual = false
 
 [sub_resource type="Resource" id="tempest_vortex"]
 script = ExtResource("s_vortex")
@@ -92,6 +99,7 @@ duration = 2.0
 tick_interval = 0.25
 tick_damage = 6.0
 forward_offset = 0.8
+vfx_id = &"vortex_dome"
 
 [sub_resource type="Resource" id="spiral_tempest"]
 script = ExtResource("s_ability")
@@ -109,6 +117,7 @@ effects = Array[ExtResource("s_effect")]([SubResource("tempest_slam"), SubResour
 color = Color(0.133, 0.827, 0.933, 1)
 hit_stop = 0.06
 shake = 0.35
+cast_pose = &"storm_sphere"
 
 [sub_resource type="Resource" id="roar_beam"]
 script = ExtResource("s_beam")
@@ -198,3 +207,9 @@ accent_color = Color(0.961, 0.62, 0.043, 1)
 ui_accent = Color(0.365, 0.902, 1, 1)
 ui_on_accent = Color(0, 0.212, 0.243, 1)
 select_confirm_text = "Ascend the Storm"
+fx_colors = {
+&"wind": Color(0, 0.796, 0.902, 1),
+&"cyan": Color(0.365, 0.902, 1, 1),
+&"silver": Color(0.878, 0.886, 0.925, 1),
+&"lightning": Color(0.72, 0.86, 1, 1)
+}

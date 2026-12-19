@@ -63,6 +63,8 @@ var _lunging := false
 var _lunge_left := 0.0
 var _aim_with_mouse := true
 var _held_last_position := Vector3.ZERO
+## Plays the champion's Stitch effects (combo swings, dash, ability visuals).
+var _vfx: ChampionVfx
 
 
 func _ready() -> void:
@@ -106,6 +108,7 @@ func _ready() -> void:
 	add_child(caster)
 	caster.hits_landed.connect(_on_ability_hits)
 	caster.hold_changed.connect(_on_hold_changed)
+	caster.vfx_handler = _on_effect_vfx
 
 	_build_body()
 	if charges:
@@ -316,10 +319,9 @@ func _land_hit(step: AttackStep) -> void:
 			if step.mark_duration > 0.0:
 				var target_status := StatusEffects.of(target)
 				if target_status:
-					target_status.mark(step.mark_duration)
-	SlashEffect.spawn(get_parent(), origin, facing, step.reach, step.arc_degrees, champion.primary_color)
-	if step.mark_duration > 0.0:
-		SlashEffect.spawn(get_parent(), origin, facing, step.reach * 0.8, step.arc_degrees, champion.accent_color)
+					var look := _vfx.mark_colors()
+					target_status.mark(step.mark_duration, look[0], look[1], look[2])
+	_vfx.attack(get_parent(), step, global_position, facing)
 	if hits > 0:
 		mana.gain(champion.mana_on_hit * hits)
 		if charges and step.charge_gain > 0:
@@ -354,7 +356,7 @@ func _try_start_cast(move_dir: Vector3) -> bool:
 	_state_time = 0.0
 	body.rest()
 	body.show_charge(ability.color, 0.0)
-	body.begin_pose(ability.cast_pose)
+	body.begin_pose(ability.cast_pose, ability.cast_time, get_parent())
 	_start_opening_beat(ability)
 	return true
 
@@ -492,7 +494,14 @@ func _on_ultimate_gauge_changed(current: float, max_value: float) -> void:
 	ultimate_changed.emit(current, max_value)
 
 
-# --- Ability visuals (placeholders; task A2-W swaps in the Stitch effects) ------
+# --- Ability visuals -------------------------------------------------------------
+
+## Effects that name a game visual (vfx_id) hand it over here.
+func _on_effect_vfx(id: StringName, data: Dictionary) -> void:
+	_vfx.effect(get_parent(), id, data)
+
+
+# Placeholders below stay until the Stitch effects for the ultimates exist (VX-1b).
 
 ## Both ultimates: the screen dims for the slow-motion beat (stand-in for the
 ## Stitch desaturation), and a flash at the hero.
@@ -531,6 +540,7 @@ func _start_dash(move_dir: Vector3) -> void:
 	collision_mask = PhysicsLayers.WORLD
 	body.rest()
 	body.hide_charge()
+	_vfx.dash_start(get_parent(), self, global_position, global_position + _dash_dir * dash.distance, dash, _dash_effect_delay(dash))
 	# The dash's own effect (shadow remnant, updraft...) where it started.
 	if dash.start_effect:
 		var ctx := caster.make_context(global_position + Vector3.UP * 0.9, _dash_dir, get_parent(), dash.color)
@@ -540,13 +550,20 @@ func _start_dash(move_dir: Vector3) -> void:
 		charges.gain(float(dash.charge_gain))
 
 
+## How long the dash's start effect waits before going off (the remnant's 0.6 s).
+func _dash_effect_delay(dash: DashData) -> float:
+	var delayed := dash.start_effect as DelayedEffect
+	return delayed.delay if delayed else 0.6
+
+
 func _process_dash(delta: float) -> void:
 	var dash := champion.dash
 	_set_horizontal_velocity(_dash_dir * dash.distance / dash.time)
 	_afterimage_timer -= delta
 	if _afterimage_timer <= 0.0:
 		_afterimage_timer = 0.03
-		_spawn_afterimage(dash.color)
+		if dash.afterimages:
+			_spawn_afterimage(dash.color)
 	if _state_time >= dash.time:
 		_end_dash()
 
@@ -589,6 +606,7 @@ func _build_body() -> void:
 
 	body = ChampionBody.create(champion)
 	add_child(body)
+	_vfx = ChampionVfx.new(champion, body)
 
 	# A soft light that travels with the hero, so they always stand out in the dark.
 	var aura := OmniLight3D.new()

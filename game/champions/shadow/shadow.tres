@@ -26,6 +26,7 @@ shake = 0.08
 motion = 0
 swing_from = -60.0
 swing_to = 60.0
+vfx = &"ink_slash"
 
 [sub_resource type="Resource" id="fang_2"]
 script = ExtResource("s_step")
@@ -39,6 +40,8 @@ knockback = 2.0
 hit_stop = 0.03
 shake = 0.1
 motion = 1
+vfx = &"ink_slash"
+vfx_mirror = true
 
 [sub_resource type="Resource" id="fang_3"]
 script = ExtResource("s_step")
@@ -52,6 +55,7 @@ knockback = 2.5
 hit_stop = 0.035
 shake = 0.12
 motion = 2
+vfx = &"ink_slash"
 
 [sub_resource type="Resource" id="fang_4"]
 script = ExtResource("s_step")
@@ -66,6 +70,7 @@ hit_stop = 0.08
 shake = 0.35
 mark_duration = 6.0
 motion = 2
+vfx = &"ink_slash"
 
 [sub_resource type="Resource" id="twin_fang"]
 script = ExtResource("s_weapon")
@@ -80,12 +85,14 @@ script = ExtResource("s_area")
 radius = 2.5
 damage = 12.0
 knockback = 4.0
-flash_size = 1.2
+flash_size = 0.0
+ring_visual = false
 
 [sub_resource type="Resource" id="remnant"]
 script = ExtResource("s_delayed")
 delay = 0.6
 effect = SubResource("remnant_blast")
+show_marker = false
 
 [sub_resource type="Resource" id="void_flicker"]
 script = ExtResource("s_dash")
@@ -96,6 +103,7 @@ time = 0.15
 cooldown = 0.3
 color = Color(0.078, 0.722, 0.651, 1)
 start_effect = SubResource("remnant")
+vfx = &"afterimage_decoy"
 
 [sub_resource type="Resource" id="pact_ring"]
 script = ExtResource("s_area")
@@ -104,6 +112,7 @@ damage = 10.0
 knockback = 2.0
 pull_marked = true
 flash_size = 1.5
+vfx_id = &"sigil_pulse"
 
 [sub_resource type="Resource" id="pact_buff"]
 script = ExtResource("s_buff")
@@ -202,3 +211,11 @@ accent_color = Color(0.882, 0.114, 0.282, 1)
 ui_accent = Color(0.31, 0.859, 0.784, 1)
 ui_on_accent = Color(0, 0.216, 0.192, 1)
 select_confirm_text = "Enter the Abyss"
+fx_colors = {
+&"ink": Color(0.043, 0.055, 0.082, 0.92),
+&"edge": Color(0.31, 0.859, 0.784, 1),
+&"glow": Color(0.62, 0.32, 1, 1),
+&"mark_fill": Color(0.08, 0.03, 0.16, 0.6),
+&"blood": Color(0.78, 0.04, 0.1, 1),
+&"blood_hot": Color(1, 0.702, 0.714, 1)
+}

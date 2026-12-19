@@ -22,6 +22,9 @@ var on_hits: Callable
 ## Called with true when an effect takes over the caster's movement (a chain dash,
 ## a leap) and with false when it gives it back. See hold_caster().
 var on_hold: Callable
+## Optional game hook that draws effect visuals, called as vfx.call(id, data). Effects
+## with a vfx id use it instead of their own placeholder look (see show_vfx()).
+var vfx: Callable
 
 
 func world() -> World3D:
@@ -48,6 +51,20 @@ func hold_caster(held: bool) -> void:
 		on_hold.call(held)
 
 
+## Hands a visual to the game hook. Returns false if there is none (draw your own).
+func show_vfx(id: StringName, data: Dictionary) -> bool:
+	if id.is_empty() or not vfx.is_valid():
+		return false
+	vfx.call(id, data)
+	return true
+
+
+## `point` moved down to the caster's floor (y = the caster's feet, or 0 without one).
+func floor_point(point: Vector3) -> Vector3:
+	var y := caster.global_position.y if is_instance_valid(caster) else 0.0
+	return Vector3(point.x, y, point.z)
+
+
 ## Same context, moved to another point (for effects that fire later, elsewhere).
 func copy_at(point: Vector3) -> AbilityContext:
 	var copy := AbilityContext.new()
@@ -63,4 +80,5 @@ func copy_at(point: Vector3) -> AbilityContext:
 	copy.fills_gauge = fills_gauge
 	copy.on_hits = on_hits
 	copy.on_hold = on_hold
+	copy.vfx = vfx
 	return copy
