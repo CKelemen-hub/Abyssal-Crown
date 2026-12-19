@@ -10,7 +10,8 @@ counts, bones, sockets and animation clips. The design brief is
 | 1 Reference analysis | Approved 2026-12-19 with Option B (DEC-0004). **Design superseded by DEC-0005 (2026-12-19): the model follows the Stitch model picture exactly.** Sections 1.4, 1.12 and the Option B choices are history; the description of the picture in 1.1 (the same design) is what we build. Proportions, budgets, rig and pipeline plans (1.5 to 1.10) still apply |
 | 2 Base character | **Approved by the user, 2026-12-19** (`shadow_v012.blend`, kept as `shadow_stage2_approved.blend`; see "Stage 2: base character" below) |
 | 3 Detailed modelling | **Done (`shadow_v028.blend`, 20,740 tris, zero modifiers — well under the 31k budget).** 3a face & hair (`shadow_v015.blend`), 3b armour (`shadow_v023.blend`), 3c collar, under-suit, waist/coat, legs/boots, weapons & cleanup (`shadow_v028.blend`). Ready for Stage 4 (UVs, materials & textures) |
-| 4 to 6 | Not started |
+| 4 Materials and textures | **Done (`shadow_v031.blend`, ready for Stage 4 gate approval).** All 31 meshes UV-unwrapped, 11 PBR/painterly materials with separate emissive slots, 14 PNG textures in `art/characters/shadow/textures/`, EEVEE previews rendered & inspected (section "Stage 4" below) |
+| 5 to 6 | Not started |
 
 ## Words used in this file
 
@@ -1112,6 +1113,71 @@ All in `art/characters/shadow/previews/`:
 - `stage3c_game.png`, `stage3c_game_small.png`, `stage3c_game_small_x4.png`:
   game camera (55° down, 17 m away), enlarged and at real size (102 px tall).
 - `stage3c_counts.txt`: full per-object triangle count report.
+
+---
+
+## Stage 4: UVs, painterly materials, textures & emissive slots
+
+Status: **done — ready for Stage 4 approval gate** (before Stage 5 rigging).
+File: `art/characters/shadow/blender/shadow_v031.blend`. References:
+`art/characters/shadow/reference/stitch_shadow_turnaround.jpg` (DEC-0005),
+`stitch_dagger_4view.jpg`, and `stitch_dagger_infused.jpg`.
+
+### Steps
+
+| Step | Script | Versions | What |
+|---|---|---|---|
+| 16 | `16_uv_unwrap.py` | v029 | Clean non-overlapping UVs on all 31 meshes: planar `-Y` projection centred on `socket_eye` for `shadow_eye_L/R` (keeps concentric rings round), seamless front-centred cylindrical UV for `shadow_head`, front-planar UV for `shadow_chest_emblem`, cylindrical UV for `shadow_collar` (crimson piping alignment), outer/inner-split panel UV for `shadow_coat`, analytical local `(spine->edge, pommel->tip)` UV for `WEAPONS`, and Smart UV Project (`60°`, `0.02` margin) for remaining armour/hair/body meshes |
+| 17 | `17_materials_textures.py` | v030, v031 | Generated 14 painterly PNG textures in `art/characters/shadow/textures/` and built 11 Principled BSDF material slots (with separate emissive slots for right eye, left eye, and chest emblem). v031 refined skin exposure/shading, deepened the left-eye violet concentric rings, narrowed the crimson collar piping, darkened the under-suit, and restrained the armour violet seam glow |
+| — | `render_stage4_eevee.py` | — | Blender 5.3 EEVEE 3-point dark-slate studio renderer for shaded/textured/emissive Stage 4 previews (`stage4_*.png`) |
+
+### Material slots (11 character materials; standard Principled BSDF for clean glTF export)
+
+| Material | Assigned objects | Emissive | Key look |
+|---|---|---|---|
+| `M_shadow_skin` | `shadow_head`, `shadow_ear_L/R` | No | Pale cool anime skin (`#D8BEB5`), sharp frowning dark brows, subtle nose/socket/lip shading |
+| `M_shadow_lash` | `shadow_lash_L/R` | No | Crisp ink-black upper lashes (`#090B10`) |
+| `M_shadow_hair` | `shadow_hair`, `shadow_hair_forelock` | No | Deep dark-black spiky hair with subtle vertical strand grain & cool blue-slate sheen |
+| `M_shadow_eye_R` | `shadow_eye_R` | **Yes (2.6)** | Separate emissive slot — glowing **crimson red** iris (`#E11D48` / `#FF4569`), dark pupil & catchlight |
+| `M_shadow_eye_L` | `shadow_eye_L` | **Yes (2.4)** | Separate emissive slot — glowing **pale violet with concentric rings** (`#AE85FF` / `#7C3AED`, DEC-0005) |
+| `M_shadow_emblem` | `shadow_chest_emblem` | **Yes (5.2)** | Separate emissive slot — white-hot core (`#F8F0FF`) radiating into Void Violet (`#9E52FF` / `#7C3AED`) |
+| `M_shadow_armour` | `shadow_chest_armour`, `pauldron_L/R`, `upper_arm_L/R`, `forearm_L/R`, `gauntlet_L/R`, `belt`, `leg_armour_L/R`, `boot_L/R` | Subtle (0.45) | Deep obsidian metallic plates (`#0B0E15`, `Metallic=0.58, Roughness=0.34`), subtle violet-slate edge wear & restrained violet seams |
+| `M_shadow_undersuit` | `shadow_body` | No | Matte dark charcoal under-suit (`#14161F`, `Roughness=0.86`) |
+| `M_shadow_collar` | `shadow_collar` | No | Dark folded charcoal cloth with slender **Blood Crimson (`#C8163E`) piping** along front V-slit & top rim |
+| `M_shadow_coat` | `shadow_coat` | No | Dark obsidian-slate outer cloth with vertical drape strokes + deep violet (`#2E1A5E`) & subtle teal (`#14B8A6`) inner lining |
+| `M_shadow_weapons` | `shadow_dagger_L/R`, `shadow_katana`, `shadow_scabbard` | **Yes (2.6)** | Dark obsidian blades (`Metallic=0.72, Roughness=0.28`), wrapped leather grips, glowing violet cutting-edge & fuller accents |
+
+### Textures (`art/characters/shadow/textures/`, 14 PNGs)
+
+| File | Size | Use |
+|---|---|---|
+| `shadow_armour_albedo.png` | 2048×2048 | Painterly obsidian armour base colour |
+| `shadow_armour_emissive.png` | 1024×1024 | Restrained glowing violet armour seam accents |
+| `shadow_skin_albedo.png` | 1024×1024 | Pale cool anime skin, frowning brows, subtle facial shading |
+| `shadow_collar_albedo.png` | 1024×1024 | Dark woven collar cloth + crimson piping |
+| `shadow_coat_albedo.png` | 1024×1024 | Outer obsidian-slate coat + inner deep-violet/teal lining |
+| `shadow_weapons_albedo.png` | 1024×1024 | Obsidian blade metal, grip wrap bands, violet edge bevel |
+| `shadow_weapons_emissive.png` | 512×512 | Glowing violet cutting-edge & fuller rune accents |
+| `shadow_hair_albedo.png` | 512×512 | Dark-black vertical hair strand grain & cool sheen |
+| `shadow_eye_R_albedo.png` / `_emissive.png` | 512×512 | Crimson red right eye colour & emission |
+| `shadow_eye_L_albedo.png` / `_emissive.png` | 512×512 | Concentric-ringed pale violet left eye colour & emission |
+| `shadow_emblem_albedo.png` / `_emissive.png` | 512×512 | Four-point star violet emblem colour & emission |
+
+### Counts (`report.py`, `shadow_v031.blend`)
+
+- **Triangles:** **20,740** (`cage == evaluated`, zero modifiers, well within the 30,900 target / 34,000 cap).
+- **Materials:** 11 character materials (+ `M_shadow_ref` on `REF_concept`).
+- **Textures:** 14 generated PNGs (total ~4–5 MB compressed VRAM in Godot).
+- Full report: `art/characters/shadow/previews/stage4_counts.txt`.
+
+### Previews (`art/characters/shadow/previews/`, EEVEE)
+
+- `stage4_front.png`, `stage4_side.png`, `stage4_rear.png`, `stage4_tq.png`:
+  full-body shaded, textured, and emissive turnaround views.
+- `stage4_head_front.png`: face close-up showing painted brows, glowing
+  crimson right eye, concentric-ringed pale violet left eye, dark-black spiky
+  hair, and slender crimson collar piping.
+- `stage4_game.png`: 55° top-down gameplay camera view.
 
 ---
 

@@ -26,3 +26,6 @@ shadow_v025.blend  2026-12-19 22:00  13_waist_coat.py  layered waist/hip tasset 
 shadow_v026.blend  2026-12-19 22:02  14_legs_boots.py  armoured thigh/knee/shin greaves and sabaton boots (no subsurf)
 shadow_v027.blend  2026-12-19 22:02  15_weapons_cleanup.py  curved daggers (4-view ref), back-mounted katana & scabbard, Stage 3 final cleanup
 shadow_v028.blend  2026-12-19 22:03  15_weapons_cleanup.py  curved daggers (4-view ref), back-mounted katana & scabbard, Stage 3 final cleanup
+shadow_v029.blend  2026-12-19 22:21  16_uv_unwrap.py  Stage 4 UV unwrapping for all Shadow meshes
+shadow_v030.blend  2026-12-19 22:22  17_materials_textures.py  Stage 4 painterly textures, dark-fantasy materials, and separate emissive slots
+shadow_v031.blend  2026-12-19 22:23  17_materials_textures.py  Stage 4 painterly textures, dark-fantasy materials, and separate emissive slots

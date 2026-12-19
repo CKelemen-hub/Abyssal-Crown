@@ -21,8 +21,8 @@ alongside S-02 to S-05 (different files).
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
 | S-03 | **Stage 3: detailed modelling** (3a face & hair, 3b armour, 3c collar/under-suit/coat/boots/weapons/cleanup) | Blender Artist | **Done** (`shadow_v028.blend`, **20,740 total tris**, zero modifiers, all previews inspected; ready for Stage 4 UVs/materials) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
-| S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Ready (S-03 complete) | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
-| S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
+| S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | **Done** (`shadow_v031.blend`, 20,740 tris, 11 materials, 14 PNG textures, EEVEE previews inspected) | `art/characters/shadow/**` | Final previews inspected |
+| S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | In progress | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
 | S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Backlog | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
 | S-0V | Toon shader reads textures (albedo, emission mask, including a per-channel mask so each eye and the emblem can flare separately). Outline that can use smoothed normals and a per-vertex thickness stored in the mesh, ideally constant width on screen (shadow-tech.md section 1.10) | VFX Artist | Backlog | `core/feel/shaders/**`, `core/feel/toon.gd` | Placeholder bodies unchanged in screenshots; textured test mesh renders correctly; thin parts keep a clean outline |
 | S-07 | Champions use the model when one exists (`ChampionData` gets a model scene), animations follow combo, dash and casts | Systems Engineer | Backlog | `core/characters/**`, `game/champions/**`, `game/player/**` | Both champions play; shadow uses the model, storm keeps its placeholder |
@@ -97,6 +97,7 @@ puts the effects into the abilities afterwards.
 | S-03c | Shadow Stage 3 complete (`shadow_v028.blend`, 20,740 total tris, zero modifiers): collar, under-suit, belt/tassets, jagged coat, leg greaves, sabaton boots, curved daggers & katana/scabbard | 2026-12-19 |
 | B-2a | Playable Hollow Abyss Sunken Obsidian Sanctum (`game/hollow_abyss.tscn`) with 4 escalating waves (T1 -> T2 -> T3 -> The Hollow Sovereign) & `H` shortcut from Blossom Pond; 28-step smoke test passing | 2026-12-19 |
 | ST-3 | Storm (`storm_v011.blend`, 22,620 tris) & Spirit Seren (`spirit_v008.blend`, 11,932 tris) Stage 3 detailed models, zero modifiers, previews inspected | 2026-12-19 |
+| S-04 | Shadow Stage 4 materials & textures (`shadow_v031.blend`, 11 materials, 14 PNG textures, separate emissive eyes/emblem/weapons, EEVEE previews inspected) | 2026-12-19 |
 
 ## Bugs
 

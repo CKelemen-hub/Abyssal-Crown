@@ -1,0 +1,47 @@
+File: shadow_v031.blend
+
+object                       collection       cage  evaluated  verts  modifiers
+shadow_belt                  ARMOUR            672        672    348  
+shadow_chest_armour          ARMOUR           1848       1848   1020  
+shadow_chest_emblem          ARMOUR             96         96     50  
+shadow_forearm_L             ARMOUR            526        526    273  
+shadow_forearm_R             ARMOUR            526        526    273  
+shadow_gauntlet_L            ARMOUR            692        692    390  
+shadow_gauntlet_R            ARMOUR            692        692    390  
+shadow_leg_armour_L          ARMOUR            644        644    332  
+shadow_leg_armour_R          ARMOUR            644        644    332  
+shadow_pauldron_L            ARMOUR            644        644    332  
+shadow_pauldron_R            ARMOUR            644        644    332  
+shadow_upper_arm_L           ARMOUR            300        300    166  
+shadow_upper_arm_R           ARMOUR            300        300    166  
+shadow_body                  BODY             1340       1340    674  
+shadow_ear_L                 HEAD              120        120     62  
+shadow_ear_R                 HEAD              120        120     62  
+shadow_eye_L                 HEAD              144        144     91  
+shadow_eye_R                 HEAD              144        144     91  
+shadow_hair                  HEAD             4272       4272   2221  
+shadow_hair_forelock         HEAD              142        142     73  
+shadow_head                  HEAD             2296       2296   1164  
+shadow_lash_L                HEAD               86         86     45  
+shadow_lash_R                HEAD               86         86     45  
+shadow_boot_L                OUTFIT            216        216    112  
+shadow_boot_R                OUTFIT            216        216    112  
+shadow_coat                  OUTFIT           1824       1824    924  
+shadow_collar                OUTFIT            692        692    348  
+shadow_dagger_L              WEAPONS           228        228    136  
+shadow_dagger_R              WEAPONS           228        228    136  
+shadow_katana                WEAPONS           216        216    132  
+shadow_scabbard              WEAPONS           142        142     73  
+TOTAL                                        20740      20740
+
+By collection (cage / evaluated):
+  ARMOUR           8228       8228
+  BODY             1340       1340
+  HEAD             7410       7410
+  OUTFIT           2948       2948
+  WEAPONS           814        814
+
+Materials (12): M_shadow_armour, M_shadow_coat, M_shadow_collar, M_shadow_emblem, M_shadow_eye_L, M_shadow_eye_R, M_shadow_hair, M_shadow_lash, M_shadow_ref, M_shadow_skin, M_shadow_undersuit, M_shadow_weapons
+Textures (15): concept_stitch.png 0x0, shadow_armour_albedo.png 2048x2048, shadow_armour_emissive.png 1024x1024, shadow_coat_albedo.png 1024x1024, shadow_collar_albedo.png 1024x1024, shadow_emblem_albedo.png 512x512, shadow_emblem_emissive.png 512x512, shadow_eye_L_albedo.png 512x512, shadow_eye_L_emissive.png 512x512, shadow_eye_R_albedo.png 512x512, shadow_eye_R_emissive.png 512x512, shadow_hair_albedo.png 512x512, shadow_skin_albedo.png 1024x1024, shadow_weapons_albedo.png 1024x1024, shadow_weapons_emissive.png 512x512
+Bones: none (no armature yet)
+Objects with unapplied rotation/scale: shadow_dagger_L, shadow_dagger_R, shadow_katana, shadow_scabbard
