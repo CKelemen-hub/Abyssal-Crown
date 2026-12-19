@@ -10,3 +10,4 @@ shadow_v009.blend  2026-12-19 03:23  06c_coat_belt_boots.py  coat tails (6 panel
 shadow_v010.blend  2026-12-19 03:28  06d_weapons.py  weapon blocks: sword, scabbard, tassel on the back; fang knives
 shadow_v011.blend  2026-12-19 03:30  06c_coat_belt_boots.py  coat tails (6 panels, jagged hem), belt, boot blocks
 shadow_v012.blend  2026-12-19 03:30  06d_weapons.py  weapon blocks: sword, scabbard, tassel on the back; fang knives
+shadow_v013.blend  2026-12-19 04:01  07_face.py  clean low-poly face: eye and mouth loops, lens eyes, lashes, ears

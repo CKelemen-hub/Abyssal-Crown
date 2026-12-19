@@ -17,6 +17,16 @@ __pycache__/
 # Personal Claude Code settings (team settings in .claude/ are committed).
 .claude/settings.local.json
 
+# Secrets: keys, passwords and signing files never go into the repository.
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.p12
+*.pfx
+export_credentials.cfg
+
 # Operating system clutter.
 Thumbs.db
 desktop.ini

@@ -4,10 +4,15 @@ Usage (from the project folder):
   blender --background <file.blend> --python art/scripts/render_previews.py -- \
       --out art/characters/shadow/previews --prefix stage2_v006 \
       [--views front,side,rear,tq,tq_l,top,game,game_small,silhouette,head_front,head_tq,chart] \
-      [--landmarks art/characters/shadow/scripts/landmarks.json]
+      [--landmarks art/characters/shadow/scripts/landmarks.json] \
+      [--hide shadow_hair,shadow_collar]
+
+Head views: head_front, head_tq, head_tq_l, head_side, head_rear, head_top
+(0.5 m frame centred at 1.765 m).
 
 Never saves the .blend. Objects in the REF collection and objects with a custom
-property "no_preview" are hidden. Colours: custom property "preview_color"
+property "no_preview" are hidden, and so are objects whose names start with
+any prefix given in --hide. Colours: custom property "preview_color"
 (RGBA) on the object, else a default per collection.
 
 Body views (front, side, rear, tq, tq_l, chart) all share one scale, written
@@ -69,9 +74,10 @@ def parse_args():
 
 # ------------------------------------------------------------------ scene prep
 
-def hide_reference_objects():
+def hide_reference_objects(prefixes=()):
     for o in bpy.data.objects:
         hide = o.get("no_preview", False) or any(c.name == "REF" for c in o.users_collection)
+        hide = hide or any(o.name.startswith(p) for p in prefixes if p)
         o.hide_render = bool(hide) or o.hide_render
     ref = bpy.data.collections.get("REF")
     if ref:
@@ -335,7 +341,7 @@ def add_chart_props(scene, landmarks):
 def main():
     a = parse_args()
     scene = bpy.context.scene
-    hide_reference_objects()
+    hide_reference_objects([p.strip() for p in a.get("hide", "").split(",")])
     apply_colors()
     if a.get("outline", "1") != "0":
         add_outlines()
@@ -374,16 +380,20 @@ def main():
 
     head_c = 1.765
     head_views = {
-        "head_front": (0, -D),
-        "head_tq": (-D * 0.7071, -D * 0.7071),
-        "head_side": (D, 0),
-        "head_tq_l": (D * 0.7071, -D * 0.7071),
+        "head_front": (0, -D, 0),
+        "head_tq": (-D * 0.7071, -D * 0.7071, 0),
+        "head_side": (D, 0, 0),
+        "head_side_r": (-D, 0, 0),
+        "head_tq_l": (D * 0.7071, -D * 0.7071, 0),
+        "head_rear": (0, D, 0),
+        "head_rear_tq": (-D * 0.7071, D * 0.7071, 0),
+        "head_top": (0, -0.0001, D),
     }
-    for v, (x, y) in head_views.items():
+    for v, (x, y, z) in head_views.items():
         if v in views:
             setup_clay(scene)
             set_outline_px(3.0, 1000 / 0.5)
-            ortho(scene, cam, (x, y, head_c), (0, 0, head_c), 0.50, (1000, 1000))
+            ortho(scene, cam, (x, y, head_c + z), (0, 0, head_c), 0.50, (1000, 1000))
             render(scene, out / ("%s_%s.png" % (pre, v)))
 
     # close-ups round any point: --focus x,y,z --fscale 0.4 --fname hand_R
