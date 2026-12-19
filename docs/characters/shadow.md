@@ -92,6 +92,10 @@ up or slow them down.
 
 ## 7. Design decided at Stage 1 (DEC-0004, accepted by the user 2026-12-19)
 
+> **Superseded (DEC-0005, 2026-12-19):** the model now follows the Stitch model
+> picture exactly. This section is kept as history; where it differs from the
+> picture, the picture wins (consequences listed in DEC-0005).
+
 Option B, "Hollow Crown", with every recommended choice. These override the
 concept art wherever they differ. Details: shadow-tech.md sections 1.4 and 1.5.
 

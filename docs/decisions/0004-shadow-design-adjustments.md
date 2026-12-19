@@ -1,5 +1,5 @@
 # 0004: Shadow champion design adjustments (Stage 1 gate)
-Status: Accepted (by the user, 2026-12-19): option B with every recommended choice
+Status: Superseded by [DEC-0005](0005-shadow-follows-stitch.md) (the user, 2026-12-19: the shadow model follows the Stitch picture exactly). Was: accepted, option B with every recommended choice
 Date: 2026-12-19
 Area: art
 

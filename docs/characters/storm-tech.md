@@ -1,0 +1,564 @@
+# Storm champion: technical report
+
+Written by the Blender Artist. Stage 1 reads the Stitch pictures and sets the
+build plan. Later stages add measured counts, bones, sockets and animation
+clips. Pipeline rules: [asset-pipeline.md](../asset-pipeline.md). Terms
+(triangle, LOD, draw call, socket, inverted hull, and so on) are explained at
+the top of [shadow-tech.md](shadow-tech.md). "Right" and "left" always mean
+**the character's own** right and left.
+
+The spirit companion is a separate asset (asset-pipeline.md section 8). She
+is planned here because she belongs to this champion.
+
+## 1. Stages
+
+| Stage | Status |
+|---|---|
+| 1 Reference analysis | **In progress** (task ST-1). Analysis only, no modelling. Stops at the gate in section 6 |
+| 2 Base character | Not started. Waits for the Stitch changes in section 6 (board item N-2) |
+| 3 to 6 | Not started |
+
+---
+
+## 2. What the Stitch pictures show
+
+### 2.0 Sources
+
+| File | Size | What it is |
+|---|---|---|
+| `art/characters/storm/reference/stitch_shadow_storm_dungeon_crawler_storm_ingame_model.png` | 348 × 550 | **The newer design**, so it wins where the pictures disagree. One three-quarter view from above, mid-stride, on a grass-and-stone floor. Head about 55 px tall |
+| `art/characters/storm/reference/concept_stitch.png` | 896 × 1200 | Older painting: storm crouched in front, the spirit above him, lightning, petals, a dragon's eyes in the sky |
+| `art/reference/stitch/stitch_shadow_storm_dungeon_crawler_storm_ability_vfx_concepts.html` / `.png` | 2560 × 6074 | The ability sheet: a model reference card ("In-game 3D model reference"), its palette swatches, five ability cards. Concept A is the selected one in every card |
+| `…_storm_vfx_lmb.jpg`, `_space.jpg`, `_rmb.jpg`, `_q.jpg`, `_r.jpg` | 1376 × 768 each | One painting per ability, seen from about the game camera's angle. Storm and the spirit are about 300 to 450 px tall. **The only pictures of the spirit apart from the concept** |
+
+Model reference card text: "Windswept white hair, dark visor, navy-gold
+martial arts gi with prayer beads, translucent glowing turquoise dragon-scale
+right arm, and serene Spirit Wife companion channeling wind ribbons behind
+him."
+
+Annotated sheets: `crops/30_parts_map_storm.png` (23 parts on the in-game
+picture) and `crops/31_parts_map_spirit.png` (11 parts on the concept). The
+part numbers below (#) match those sheets. Full crop list at the end of this
+file.
+
+### 2.1 Proportions and build
+
+- **Not measurable with any accuracy.** The in-game picture is seen from
+  above, mid-stride, so the head is nearer the camera and the trailing leg
+  runs down the image. The concept is crouched and foreshortened.
+- Rough reading from the in-game picture: crown at y ≈ 48, chin at y ≈ 103
+  (head ≈ 55 px), lowest sole at y ≈ 540. That suggests **about 7.5 to 8
+  heads**. The top-knot rises about 0.7 of a head above the hair.
+- Build: athletic and lean-muscular, broad shoulders, narrow waist, long legs.
+  Pecs and abs show in the open gi. Not bulky.
+- **Stitch gives no height** and no size compared with shadow (1.85 m to the
+  crown). Listed in section 4.
+
+### 2.2 Head and face (#5)
+
+- Only the lower face is visible: straight nose, firm jaw and chin, small
+  closed mouth, light skin.
+- The visor covers the eyes and brows completely in every picture. There is no
+  view of his eyes anywhere in Stitch.
+
+### 2.3 Hair (#1 to #3)
+
+| | In-game picture (wins) | Concept | Paintings |
+|---|---|---|---|
+| Colour | White with a cool lavender tint | Silver-white | White |
+| Top | **Tall top-knot standing up**, tied with a purple band | No top-knot | Top-knot; in Space and Q it trails back as a long white ponytail |
+| Fringe | Swept forward over the forehead, ends at the visor | Spiky, swept forward and to his left, over the visor | Swept forward |
+| Sides and back | Short at the sides; back not shown | Short, spiky | Short |
+
+### 2.4 Visor (#4)
+
+The three sources disagree on what it is:
+
+- **In-game picture:** dark lenses in a gold frame, the frame dipping to a
+  **V point over the nose bridge**. Rigid, like eyewear or a mask.
+- **Concept:** a dark mask band with silver rims, sharp at the outer corners.
+- **Paintings:** a plain black cloth band across the eyes (a blindfold).
+- The sheet text says "dark visor".
+
+### 2.5 Gi, left shoulder and left arm (#6 to #11)
+
+- **Gi top** worn wide open: bare chest (pecs, abs) down to the sash. Body of
+  the gi cream-white; a broad **gold lapel band** runs from the left shoulder
+  down to the waist. The right side is covered by the dragon arm's pattern
+  (section 2.9), so it is unclear whether the gi has a right sleeve or right
+  panel.
+- **Left shoulder guard:** gold, with a flared spike rising above the shoulder
+  (in the concept a taller gold plate).
+- **Left sleeve:** long, navy, with gold scroll trim at the upper arm.
+- **Left bracer:** a gold cuff plus a long silver-white plate along the
+  forearm. In the concept it is larger: a gold bracer with a big white oval
+  disc and two sickle-shaped hooks.
+- **Left glove:** dark brown, with gold pointed knuckle caps. In the concept a
+  segmented bronze claw gauntlet.
+
+### 2.6 Prayer beads (#17)
+
+Large round beads, roughly fist-sized against the body, on a black cord, with
+tan (concept: gold) spacer discs between them. Lavender-purple in the in-game
+picture, dark navy with gold caps in the concept. About 7 are visible across
+the front and his right hip; the back is never shown, so the total count is
+unknown. The string sits on the sash and dips slightly at the front.
+
+### 2.7 Belt, sash and tabards (#16, #18, #19)
+
+- **Sash (obi):** wide, dusky purple, from the navel to the hips.
+- **Tabards:** white cloth with a painted dragon-scale pattern and gold
+  borders. Visible: one long narrow panel at the front (to below the knee,
+  ragged hem) and one shorter, wider panel over the right thigh. The paintings
+  show panels at the front and both sides. The back is never shown.
+
+### 2.8 Legs and feet (#20 to #23)
+
+- **Trousers:** fitted, navy-violet, with thin gold line patterns curving round
+  the thighs and a circle motif at the knee.
+- **Shin guards:** a bronze strip down the front of each shin, starting at the
+  knee.
+- **Feet: shoes**, not bare: dark slate, flat soles, gold edging, a flared
+  ankle cuff. (champions.md 3.1 says barefoot with wrapped shins; Stitch wins.)
+
+### 2.9 The dragon-scale arm (#12 to #15)
+
+- **In-game picture:** the whole right arm, shoulder to fingertips, is glowing
+  blue. A **dragon head sits on the shoulder** (an eye, a swept-back horn or
+  fin pointing up). The dragon's body coils from the shoulder **over the right
+  side of the chest** in a spiral. The arm is deep electric blue with a lighter
+  cyan band of scales spiralling round it. The hand is the brightest part,
+  cyan, with distinct fingers. It reads as **opaque glowing**, not see-through.
+- **Concept and paintings (RMB, Q):** translucent, with tall blade-like **fins**
+  at the shoulder and along the forearm, scale rows, lightning crawling over it.
+  In the concept the right chest under it shows violet-blue scales.
+- **Unclear:** whether a normal arm is visible inside the energy; where the
+  energy ends on the chest; whether the fins and the shoulder head are part of
+  the arm or an effect.
+
+### 2.10 The spirit companion
+
+Sources: the concept (`crops/13_concept_spirit.png`, `31_parts_map_spirit.png`)
+and the five paintings (`crops/21_paintings_spirit.png`). **There is no model
+picture of her.**
+
+| Part | What the pictures show |
+|---|---|
+| Hair (#1) | Long, silver-white with a lavender tint, flowing to the waist or longer |
+| Ears (#2) | Pointed, elf-like |
+| Forehead mark (#3) | A **glowing crescent** (opening upward) in a small ring, centred on the forehead |
+| Eyes (#4) | Glowing white, no pupils (concept); closed and serene in most paintings |
+| Skin | Pale, lavender-tinted, glowing softly |
+| Robe (#5, #6) | Kimono-like, dark indigo, worn off the shoulders, plunging neckline, collar trim with a violet and teal pattern |
+| Sleeves (#7, #8) | Very wide, hanging sleeves |
+| Sash (#9) | Grey-silver sash at the waist |
+| Hands (#10) | Open, graceful, glowing fingertips. In Q she holds them together in front of her chest |
+| Lower body | Concept: hidden. Space: the robe fades into translucent teal wind. Q: translucent legs and **bare feet**, floating |
+| Ribbons (#11) | Long teal and pink ribbons, glowing and see-through, around her and trailing from her arms. The sheet calls them "wind ribbons"; champions.md calls them "silk ribbons" |
+| Size and position | About his size in the paintings, floating behind him at shoulder height or above |
+
+### 2.11 Colours (sampled from the in-game picture, approximate)
+
+| Area | Sampled | Note |
+|---|---|---|
+| Hair | `#EAF0FB` (lit), lavender tint | |
+| Hair tie, beads | `#BCB9DB`, `#767ACD` | Lavender, violet |
+| Sash | `#3F3C67` | Dusky violet-navy |
+| Trousers | `#2C2B46` | Navy-violet |
+| Gold (shoulder guard, lapel) | `#B48C5D` | Muted gold |
+| Arm: deep / light / hand | `#273E87` / `#71CDFA` / `#3DC7FC` | Highlights near `#E8FDFC` |
+| Shoes | `#363632` | Dark slate |
+| Spirit robe, trim, mark (concept) | `#312D45`, `#5D598D`, `#D5CFF4` | |
+
+The ability sheet's own swatches are Storm Cyan `#5DE6FF`, Turquoise Wind
+`#00CBE6`, Spirit Silver `#E0E2EC`. **Both differ from art-direction.md**
+(Storm Slate `#1E293B`, Turquoise Wind `#22D3EE`, Electric Blue `#3B82F6`,
+Antique Gold `#F59E0B`). The pictures also use a lot of violet and lavender
+(sash, beads, trousers, hair tint), which art-direction.md gives to the shadow
+champion. Listed in section 6.
+
+### 2.12 What reads from the game camera
+
+From the paintings, which sit near the game's angle, in order of strength:
+the glowing cyan arm (the brightest thing on screen, it identifies him at
+once), the white hair and top-knot, the purple bead ring at the waist, the
+white tabards, the gold left shoulder. The face and visor are a few pixels.
+
+### 2.13 Where the sources disagree
+
+| Item | In-game picture (wins) | Concept | champions.md 3.1 (older doc) |
+|---|---|---|---|
+| Hair | White top-knot | Short spiky | Windswept white |
+| Eyes | Covered by a gold-framed visor | Covered by a mask | Glowing turquoise eyes, jade-and-gold dragon-horn circlet |
+| Gi | Cream-white top, navy left sleeve | Navy robe, gold trim | Sleeveless storm-navy gi |
+| Left arm | Gold cuff, silver plate, dark glove | Large bracer with disc and hooks, claw gauntlet | Not described |
+| Beads | Lavender-purple | Navy with gold caps | "Prayer beads at the waist" |
+| Feet | Shoes | Not visible | Wrapped shins, barefoot |
+
+champions.md section 0 swapped the blindfold for a circlet and glowing eyes.
+That swap is not in Stitch, so under rule 9 it is not built unless the user
+puts it into Stitch. The Director may want to update champions.md 3.1.
+
+### 2.14 Model or effect
+
+| Item | Modelled | Emissive slot | Godot VFX (VFX Artist) |
+|---|---|---|---|
+| Body, face, hair, visor, gi, left armour, sash, beads, tabards, trousers, shoes | Yes | No | No |
+| Eyes | Yes (hidden while the visor stays) | Irises | Eye glow |
+| Right arm: the arm itself | Yes, skin under the shell | No | No |
+| Right arm: scale shell, shoulder dragon head, fins | Yes, **separate translucent mesh** | Whole shell, mask for scale lines and hand | Pulses, flares |
+| Lightning on the arm and beads | No | No | Yes |
+| Spirit companion | Yes, **separate asset** | Eyes, forehead mark, fingertips | Glow, fade, wind |
+| Spirit's ribbons | Not decided (section 4): built as VFX unless Stitch says cloth | | Yes, by default |
+| Claw trails, wind spirals, storm sphere, beam and its dragon head, ultimate dragon, vortex, floor cracks, petals | No | No | Yes (task VX-1) |
+| Ground ring under him in the paintings, dragon eyes in the concept sky | No | No | Not part of the character |
+
+---
+
+## 3. Borrowed-look check (CLAUDE.md rule 1)
+
+### 3.1 The storm figure
+
+Together, these features read as **a famous game champion**, a blind monk
+martial artist, and specifically as that champion's dragon-themed alternate
+looks. Most identifying first:
+
+1. **The dark band over the eyes** on a martial artist. It is that champion's
+   signature (he is blind). Strongest single tell, present in every picture.
+2. **One arm turned into glowing blue dragon energy,** with a dragon head on
+   the shoulder and scales spiralling down the arm, while the other arm wears
+   a gold gauntlet. That champion's dragon-themed alternate looks are built on
+   exactly this idea. Together with item 1 it is close to unmistakable.
+3. **The monk silhouette:** gi worn open to show the chest, wide low fighting
+   stance, palm strikes and kicks. That is the champion's base archetype. The
+   archetype alone is generic; with items 1 and 2 it confirms the reading.
+4. **White hair tied in a tall top-knot,** which matches the hair of those
+   dragon-themed alternate looks.
+5. **Costume details:** navy-and-gold gi with a single gold shoulder guard,
+   white tabards with gold borders hanging from a wide sash, large prayer beads
+   at the waist. Each is common; together with 1 to 4 they match the same
+   alternate looks.
+6. **The pictures look like that game's own renders.** The in-game picture
+   stands on that game's style of grass-and-flagstone map floor, and the LMB,
+   Space and Q paintings put that game's style of ground ring under his feet.
+   The in-game picture **may be a capture or a close redraw of an existing
+   commercial model.** If so, renaming is not enough: nothing in it can be a
+   modelling source, and the model must come from a changed Stitch design.
+7. **The sheet's title and style line:** the title "Dragonmancer" is the name
+   of a skin line in that same game (champions.md section 0 already lists it),
+   and the card's subtitle "Smooth …-Style 3D Character" names that game.
+   Our art direction is painterly dark-fantasy anime, not that game's style.
+
+Items 1, 2 and 6 matter most. Changing only the colours or the hair would not
+remove the reading while the eye band and the single dragon arm stay together.
+
+### 3.2 The spirit companion
+
+Weaker than the storm figure, listed so the user can judge:
+
+- **A serene, floating woman spirit of wind with pointed ears and long pale
+  hair** is also the core idea of another champion of the same famous game (a
+  wind-spirit support). Her dark kimono and the crescent mark set her apart
+  somewhat. Weak to moderate.
+- **Long silver hair, pointed ears and a crescent mark on the forehead**
+  together are the signature look of a well-known anime character family (a
+  demon lord and his mother). Weak to moderate.
+
+### 3.3 Words on the sheet
+
+| Text on the sheet | Where | Borrows from |
+|---|---|---|
+| "Rasen-" in "Spiraling Rasen-Tempest" | RMB card title | A famous ninja anime's signature technique |
+| "Rasengan-Inspired" | RMB card note | The same technique, named |
+| "Kamehameha-Inspired" | Q card note | A famous martial-arts anime's signature beam |
+| "Dragonmancer" | Sheet title and two effect texts | A skin line of the same famous game |
+| "Smooth …-Style 3D Character" | Model card subtitle | Names that game |
+| "Tempest" (in "Tempest Palm & Kick" and "Rasen-Tempest") | LMB and RMB titles | Also the name of one of that champion's abilities. A common word; **weak**, flagged because it adds to the same reading |
+| "Dragon's Roar Beam" | Q title | Follows the pattern of that champion's ultimate ("Dragon's" plus one word). **Weak**, same reason |
+
+Not borrowed as far as I know: "Gale Step", "Twin Dragon Ascension", "Wind
+Charge", "Spirit Wife" (the sheet's descriptive term for the companion).
+
+---
+
+## 4. Missing from Stitch for modelling
+
+| # | Missing | What it blocks |
+|---|---|---|
+| 1 | **A full-body front view in a neutral pose (A-pose), plain background,** of the changed design | The Stage 2 base: proportions, landmarks, silhouette. The only "model" picture is 348 × 550, from above, mid-stride, head 55 px |
+| 2 | **Back and side views** | Back of the gi and sash, how the top-knot is tied, the bead string's full count and path, tabards at the back, the shoulder guard's back, trouser and shoe backs |
+| 3 | **A face close-up**, and whether his eyes are ever shown (and what they look like) | Head and face structure, the eyes, the blink shape keys, eye sockets; if eyes show, the emissive eye slot |
+| 4 | **Visor design**: rigid gold-framed visor, mask or cloth band (the three sources disagree) | The visor object, how it sits on the head and hair |
+| 5 | **The dragon arm up close**: shoulder head, scale pattern, fins, whether a normal arm shows inside, where the energy ends on the chest, translucent or opaque glow | The shell mesh, its material and mask, the arm skin underneath, weights |
+| 6 | **Hands**: the bare right hand inside the energy, the left glove open and closed | Hand topology, glove plates, fist and palm socket placement |
+| 7 | **Left arm armour** close-up (the in-game version is about 40 px; the concept's is different) | Shoulder guard, bracer, glove |
+| 8 | **Shoes** close-up (Stitch shows shoes; champions.md says barefoot) | Feet and shoes |
+| 9 | **Prayer beads**: count, size, colour, path round the body | Beads and their bone chain |
+| 10 | **Tabards**: number of panels and their layout all round | Tabard panels and their bone chains |
+| 11 | **Height and build** compared with shadow (1.85 m to the crown) | Every measurement in Stage 2 |
+| 12 | **The spirit's own model picture**: front and back in a neutral pose, a face close-up | The whole spirit model |
+| 13 | **The spirit's lower body**: legs and bare feet (Q) or a robe fading into wind (Space) | Her body, robe length, the fade |
+| 14 | **The spirit's ribbons**: cloth (modelled, with bones) or wind energy (VFX) | Whether ribbons are in her mesh and rig |
+| 15 | **The spirit's size and float height** relative to him | Her scale, `socket_spirit_follow` position, readability from the game camera (a full-size figure behind his shoulder covers a lot of floor) |
+| 16 | **A palette for both** that matches art-direction.md, or an art-direction change (section 2.11) | Stage 4 materials (not Stage 2) |
+
+---
+
+## 5. Build plan (holds whatever the user changes)
+
+The plan builds the parts least likely to change first (body, hands,
+trousers, shoes) and keeps every part on the borrowed-look list (visor, hair
+and top-knot, arm shell, left armour, beads, tabards) as **its own object**,
+so a Stitch change replaces one object instead of reworking the model. Same
+method as shadow: one numbered Blender script per step in
+`art/characters/storm/scripts/`, versioned saves `storm_v###.blend`, previews
+after every step (`art/scripts/render_previews.py`), counts
+(`art/scripts/report.py`). The shadow helpers for lofted bodies, heads and hands
+(`art/scripts/shape_utils.py`) are reused as tools, not his shapes.
+
+### 5.1 Triangle budget
+
+**Storm: target 28,000, cap 31,000** (LOD0, 10% margin for fixes).
+
+| Part | Triangles | Why |
+|---|---|---|
+| Head and face (ears, neck) | 2,400 | Close-up quality. Built whole even while the visor hides the eyes |
+| Eyes and upper-lash shape | 400 | Hidden while the visor stays; deleted at clean-up if it does |
+| Visor (or whatever replaces it) | 300 | Its own object, so it can be swapped or dropped |
+| Hair: fringe, sides, top-knot, tie | 4,000 | The biggest silhouette piece from the game camera |
+| Body skin: chest, abs, neck, the right arm under the shell; hidden parts deleted | 3,200 | The open chest must show pec and ab forms in clean toon bands |
+| Hands (2, bare, fist-ready) | 1,800 | His fists are his weapons; seen in close-ups |
+| Gi top: open robe, lapels, left sleeve, gold lapel band | 2,600 | Edges need real thickness for the outline |
+| Left shoulder guard | 900 | |
+| Left bracer and glove plates | 1,300 | |
+| Arm energy shell, with shoulder head and fins | 2,800 | A second layer over the arm; fins and horn are thin and need real thickness |
+| Sash | 600 | |
+| Prayer beads, spacers, cord (about 12 beads) | 2,000 | About 130 per bead: big round shapes show facets in toon bands if too coarse |
+| Tabards (about 3 panels with thickness) | 1,500 | |
+| Trousers | 2,400 | |
+| Shin guards | 500 | |
+| Shoes (2) | 1,200 | |
+| **Total** | **27,900** | |
+
+**Compared with shadow** (target 30,900, cap 34,000; 27,900 without his
+weapons): storm lands at the same size as shadow without weapons. He carries
+no weapons and much less armour (one shoulder guard and one bracer instead of
+full plate), but the bare chest needs careful topology, and the arm shell and
+the beads take the place of the weapons. Draw calls are lower than shadow's
+(section 5.2).
+
+**Spirit companion: target 14,000, cap 16,000.**
+
+| Part | Triangles | Why |
+|---|---|---|
+| Head and face (ears) | 2,200 | Seen at the select screen and in close-ups |
+| Eyes | 300 | |
+| Forehead mark | 50 | Separate emissive part |
+| Hair: long, a few big flowing locks | 3,500 | Her biggest shape |
+| Body skin: shoulders, chest, arms, feet; hidden parts deleted | 2,000 | |
+| Hands (2, open, expressive) | 1,400 | Her gestures carry the abilities |
+| Robe: off-shoulder top, wide sleeves, skirt | 3,800 | Big cloth shapes with thickness |
+| Sash | 400 | |
+| **Total** | **13,650** | Cloth ribbons, if Stitch says cloth: about +1,500 |
+
+Why less than a champion: she is on screen whenever he is, at gameplay size
+(about 100 px). She is translucent, so **overdraw** (the screen drawing the same
+pixel several times) costs more than her triangles; fewer layers matter more
+than fewer triangles.
+
+**Levels of detail** (made by Godot at import): storm 28k → 14k → 7k → 3.5k;
+spirit 14k → 7k → 3.5k. In gameplay the pair costs about 10k triangles. To
+check in Stage 6: the top-knot, beads, fins and her hair tips survive the
+gameplay level.
+
+### 5.2 Separate meshes
+
+Separate in Blender for editing, merged at export into as few meshes as
+possible (draw calls count per mesh part with its own material, doubled by the
+outline).
+
+| Exported mesh | Contents | Material surfaces |
+|---|---|---|
+| `storm_head` | Face, ears, eyes (separate because of blink shape keys) | skin, emissive |
+| `storm_body` | Body skin, hands, hair, visor, gi, left armour, sash, beads, tabards, trousers, shoes | skin, outfit, hair |
+| `storm_arm_shell` | Scale shell, shoulder dragon head, fins. Same bones as the arm. Its own mesh because it is translucent and the VFX Artist drives it | energy |
+| **Storm total** | | **6 surfaces**, about 11 to 12 draw calls with outline (shadow: 18) |
+| `storm_spirit_body` | Her whole figure; own file, own skeleton | spirit body, spirit hair, spirit emissive |
+
+Files: `art/characters/storm/blender/storm_v###.blend` for him,
+`storm_spirit_v###.blend` in the same folder for her; exports
+`assets/characters/storm/storm.glb` and `storm_spirit.glb`, each with its own
+wrapper scene. Object and material names use the `storm_spirit_` prefix. This
+keeps her inside the storm folders (my claim); the Director may want to note
+it in asset-pipeline.md.
+
+### 5.3 Materials and textures
+
+| Material | Used by | Textures | Glow |
+|---|---|---|---|
+| `M_storm_skin` | Face, chest, hands, arm under the shell | 1024² colour | None |
+| `M_storm_hair` | Hair, tie | 512² colour | None |
+| `M_storm_outfit` | Visor, gi, left armour, sash, beads, tabards, trousers, shoes | 2048² colour | None (nothing ordinary glows) |
+| `M_storm_emissive` | Eyes (if shown) | 512² colour and mask | Eyes |
+| `M_storm_energy` | Arm shell | 1024² colour, 1024² mask: **red = scale lines, green = hand core, blue = shoulder head's eye** | The whole shell, translucent |
+| `M_storm_spirit_body` | Her skin and robe | 1024² colour | Soft overall glow |
+| `M_storm_spirit_hair` | Her hair | 512² colour | Soft |
+| `M_storm_spirit_emissive` | Eyes, forehead mark, fingertips | 256² colour and mask: **red = eyes, green = mark, blue = fingertips** | Each separately |
+
+Storm: 5 materials, about 10 MB of video memory. Spirit: 3 materials, about
+2 MB. The separate mask channels let the VFX Artist flare the hand when the
+storm sphere charges and her mark when she casts, without new materials.
+
+### 5.4 Bones and sockets
+
+**Storm skeleton** (names follow Godot's humanoid profile, as for shadow, so
+animations can be shared):
+
+| Group | Bones |
+|---|---|
+| Humanoid profile (body, head, eyes, jaw, 30 finger bones) | 56 |
+| Top-knot chain, from Head (it trails in Space and Q) | 3 |
+| Tabards, about 3 panels × 3 (count waits for the back view) | 9 |
+| Front of the bead string, from Hips (lets the loop swing) | 2 |
+| Sockets (below) | 11 |
+| **Total** | **81** (70 move the mesh), under the guidance of about 90 |
+
+The arm shell is skinned to the same arm and hand bones as the arm, so it can
+never drift off it.
+
+**Storm sockets** (Blender coordinates in A-pose: facing −Y, his left is +X,
+Z up)
+
+| Socket | Parent | Where, and what it is for |
+|---|---|---|
+| `socket_fist_L`, `socket_fist_R` | LeftHand, RightHand | Front of the knuckles of a closed fist, pointing along the punch. Claw trails (LMB), impact bursts |
+| `socket_palm_L`, `socket_palm_R` | LeftHand, RightHand | Palm centre, 3 cm off the skin, pointing out of the palm (standard). **`socket_palm_R` holds the storm sphere** (RMB) and is the beam's origin (Q) |
+| `socket_foot_L`, `socket_foot_R` | LeftFoot, RightFoot | Ball of the foot, on the instep. The roundhouse-kick arc (LMB). Both feet, because Stitch doesn't say which foot kicks |
+| `socket_spirit_follow` | Root | **The spirit's follow point**, behind and above his left shoulder: (+0.85, +0.75, 1.85), the same as the current `SpiritCompanion.offset` (Godot −X, +Z behind, 1.85 up). On Root so punches don't shake it; the code smooths her motion. Moves if the user sets her size and height (section 4, item 15) |
+| `socket_core` | UpperChest | Breastbone, 10 cm in front of the chest. Aura, Wind Charge glow, the spirit merging into him (R) |
+| `socket_shoulder_R` | RightUpperArm | At the shoulder dragon head (or the top of the shoulder if it goes). Where lightning starts crawling down the arm |
+| `socket_eye_L`, `socket_eye_R` | Head | On the irises (standard). Used only if the eyes are shown |
+
+Lightning crawling along the arm can follow the RightUpperArm, RightLowerArm
+and RightHand bones directly (one `BoneAttachment3D` each), so it needs no
+extra sockets. New socket names (`socket_fist_*`, `socket_foot_*`,
+`socket_spirit_follow`, `socket_core`, `socket_shoulder_R`) should be added to
+asset-pipeline.md section 7 by the Director.
+
+**Spirit skeleton:** humanoid profile 56, hair 4 chains × 3 = 12, sleeves
+2 × 2 = 4, skirt 4 × 2 = 8, sockets 6, **total 86**. Her sockets:
+`socket_palm_L/R` (wind fed into his fists, the clasped-hands cast),
+`socket_eye_L/R`, `socket_mark` (forehead), `socket_core` (merge, aura).
+Cloth ribbons would add 2 chains × 4 = 8 bones (94); I would then drop her
+finger bones to 3 per hand to stay under 90.
+
+### 5.5 What the toon and outline shaders must support (task S-0V)
+
+S-0V already asks for textures, an emission mask with per-channel control,
+an outline using smoothed normals and a per-vertex thickness, ideally constant
+on screen (shadow-tech.md 1.10). Storm adds:
+
+1. **A translucent version of the toon material** for the arm shell and the
+   whole spirit: transparency from a value or texture, a brighter fresnel edge,
+   emission from the mask, Godot's "depth pre-pass" transparency mode so a
+   figure's own back and inner layers (her hair behind her face, the far side
+   of the shell) do not show through, and no shadow casting. The shell must
+   draw after the opaque arm under it.
+2. **A height fade** for the spirit's lower body (the robe fading into wind in
+   the Space painting): transparency driven by a vertex colour channel I paint,
+   or by height in the model's own space.
+3. **The outline switchable per surface:** on or off, colour and thickness per
+   material. An ink hull behind a see-through surface shows through it as a dark
+   shape. Whether the shell and the spirit get no outline, a tinted one or the
+   ink one is an art-direction question (art-direction.md says ink on every
+   character), so it goes to the user; S-0V only needs to make every answer
+   possible.
+4. **Per-vertex outline thickness** matters more here: beads (round), fins,
+   horn and tabard edges are thin or curved and blob or split with a fixed 3 cm
+   hull.
+5. VX-1's `core/feel/shaders/spirit_body.gdshader` (energy creature: rim,
+   scale rows, additive) is close to the arm's look. Additive blending suits a
+   flying effect but not a body part: it washes out over bright floors and has
+   no toon light bands. A blended, lit variant is the safer base for the shell.
+   That is the VFX Artist's call.
+
+### 5.6 Risks
+
+| Risk | Mitigation |
+|---|---|
+| The design changes in Stitch after modelling starts | Stage 2 starts only after the change; parts on the borrowed list are separate objects |
+| The in-game picture may be derived from an existing commercial model | Not used as a modelling source until replaced (section 3.1, item 6) |
+| Translucent shell and spirit: sorting errors, outline showing through, overdraw | S-0V items 1 to 3; few layers; checked in Godot at Stage 6 |
+| Bare chest anatomy by script | Hand-written body rings for pecs, ribs and abs, checked against the new front view at select-card size |
+| The arm shell slides against the arm when bending | Same bones and weights as the arm; elbow and wrist tests in Stage 5 |
+| Spirit too large or too opaque from the game camera, hiding enemies | Her size goes to the user (section 4, item 15); checked at gameplay size in Stage 2 |
+| Beads and fins collapse in the gameplay LOD | Checked in Stage 6; thicker shapes or LOD settings if needed |
+
+---
+
+## 6. Stage gate: before Stage 2
+
+**The user changes in Stitch:**
+
+1. **The storm look,** so it no longer reads as a famous game champion
+   (section 3.1). The eye band (1) and the single dragon arm with a gold
+   gauntlet on the other (2) must not stay together, and the hair (4) and
+   costume (5) lean the same way. A new in-game model picture that is clearly
+   not a render of an existing model (6).
+2. **The borrowed words** on the sheet (section 3.3): "Dragonmancer", the
+   "…-Style 3D Character" line, "Rasen-", "Rasengan", "Kamehameha"; and,
+   the user's call, "Tempest" and "Dragon's Roar".
+3. **The spirit,** if the user agrees with section 3.2.
+4. **The missing pictures** in section 4, at least: a front A-pose view plus
+   back and side of storm (1, 2), a face close-up with the answer on his eyes
+   (3), the dragon arm up close (5), and a front and back view of the spirit
+   (12).
+
+**The user answers or approves:**
+
+5. Height and build compared with shadow (section 4, item 11); the spirit's
+   size and float height (item 15); the spirit's ribbons: cloth or wind
+   (item 14).
+6. **This plan:** budgets (storm 28k, cap 31k; spirit 14k, cap 16k), the
+   separate meshes, the new socket names, the spirit's file names inside the
+   storm folders.
+7. **Palette:** the pictures' violet and lavender and the sheet's swatches
+   differ from art-direction.md's storm palette (section 2.11). Either Stitch or
+   art-direction.md changes (an art-direction change needs approval). Needed by
+   Stage 4, not Stage 2.
+8. **Outline on see-through parts** (section 5.5, item 3): an art-direction
+   question.
+
+### Needs from other roles (for the Director)
+
+- **VFX Artist (S-0V):** the items in section 5.5.
+- **Systems Engineer (S-07):** read `socket_spirit_follow` from the model
+  instead of the hard-coded `SpiritCompanion.offset` once the model exists.
+- **Game Director:** add the new socket names and the spirit's file layout to
+  asset-pipeline.md; update champions.md 3.1 to the Stitch look (section 2.13);
+  N-1 and N-2 on the board cover the renames.
+
+### Reference crops
+
+All in `art/characters/storm/reference/crops/`, made by
+`art/characters/storm/scripts/s1_crops.py` (it reads the Stitch files and
+never changes them; two Stitch paths exceed Windows' 260-character limit, so
+the script copies sources to a temporary folder first).
+
+| File | Shows |
+|---|---|
+| `00_model_grid.png`, `00_concept_grid.png`, `00_spirit_grid.png` | Pixel grids used for the measurements |
+| `01_model_head_hair.png` … `06_model_legs_feet.png` | In-game picture: head and visor, torso and gi, dragon arm, left arm, sash and beads, legs and shoes |
+| `10_concept_head.png`, `11_concept_arms.png`, `12_concept_waist_legs.png`, `13_concept_spirit.png` | Concept: head, both arms, waist and legs, the spirit and her face |
+| `20_paintings_storm.png`, `21_paintings_spirit.png` | Storm and the spirit in the five ability paintings |
+| `22_sheet_header.png` | The sheet's model reference card and its text |
+| `30_parts_map_storm.png`, `31_parts_map_spirit.png` | Annotated parts maps |
+
+---
+
+## Later stages
+
+Filled in as each stage is done: measured triangle counts per object,
+materials, textures and sizes, bone names, sockets with exact positions,
+animation clips with contact frames, export settings, and limits other roles
+need to know.

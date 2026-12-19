@@ -52,3 +52,4 @@ or changed. Stitch is read only: nothing is changed there.
 |---|---|---|
 | R-1 | 2026-12-19 | Project "Shadow & Storm Dungeon Crawler": character select screen; shadow and storm ability and effect sheets |
 | R-2 | 2026-12-19 | The two ability and effect sheets pulled again, with a painted image per ability (`*_vfx_lmb`, `_rmb`, `_q`, `_r`, `_space`) and two in-game model pictures |
+| R-3 | 2026-12-19 | Enemy and boss sheets: Hollow Abyss enemies (juggernaut, revenant, wraith), Frozen Alps enemies (archer, berserker, relic caller), the Hollow Sovereign and Black-Ice Matriarch bosses, with in-game model pictures (`art/characters/<id>/reference/`) and a painted image per attack (`art/reference/stitch/`) |
