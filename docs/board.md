@@ -65,7 +65,7 @@ puts the effects into the abilities afterwards.
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Done (`core/enemies/`, `game/enemies/hollow_abyss_roster.gd`, `Player.State.DEAD` + restart in `main.gd`, covered in smoke test) |
-| B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (Sunken Obsidian Sanctum playable in `game/hollow_abyss.tscn` with 4 waves: T1 -> T2 -> T3 -> The Hollow Sovereign; press `H` from Blossom Pond; covered by 28-step smoke test) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | First room & 4-wave boss loop **playable** (grey-box enemies; real enemy models & additional Hollow Abyss rooms next) |
+| B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (4-zone seamlessly connected PoE × Hades map in `game/levels/hollow_abyss/hollow_abyss_map.gd` with 5 painterly textures & triplanar toon shader: Sanctum → Twin-Lane Corridor → Sunken Archive Locked Gauntlet → Spectral Cathedral Boss Arena + Frozen Alps portal; press `H` from Blossom Pond; 28-step smoke test passing) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | Connected 4-zone textured map & boss run **playable** (real 3D enemy/boss models next) |
 | ST | Storm champion & Spirit companion (Seren) models, Stages 2 to 6 | Blender Artist | **Done** (`assets/characters/storm/storm.glb` 22,620 tris / 41 bones / 4 clips + `spirit.glb` 11,932 tris / 38 bones / `idle` clip — both wired & live in Godot!) | `art/characters/storm/**`, `assets/characters/storm/**`, `docs/characters/storm-tech.md` | Imports without errors; live in Godot |
 
 ## Done
@@ -103,6 +103,7 @@ puts the effects into the abilities afterwards.
 | S-06 | Shadow Stage 6 GLB export (`assets/characters/shadow/shadow.glb`, 4.14 MB, 55 bones, 14 textures, 4 clips: `idle`/`run`/`attack`/`dash`, zero import errors) | 2026-12-19 |
 | S-07 | `ChampionData.model_scene` + `ChampionBody` 3D model & `AnimationPlayer` hookup; Shadow live in-game as real 3D model | 2026-12-19 |
 | ST-5 & ST-6 | Storm (`storm.glb`, 22,620 tris, 41 bones, 4 clips) & Spirit Seren (`spirit.glb`, 11,932 tris, 38 bones, `idle` clip) rigged, exported, wired & live in Godot | 2026-12-19 |
+| B-2b | Connected 4-zone textured Hollow Abyss map (`hollow_abyss_map.gd`, 5 painterly textures, triplanar toon shader): Sanctum → Twin-Lane Corridor → Sunken Archive 2-wave locked gauntlet → Spectral Cathedral Boss Arena + Frozen Alps portal; all 4 zones visually inspected & 28-step smoke test pass | 2026-12-19 |
 
 ## Bugs
 

@@ -644,17 +644,21 @@ func _test_enemy_framework_and_death() -> bool:
 
 
 func _test_hollow_abyss_run() -> bool:
-	print("-- hollow abyss sanctum & waves (B-2) --")
+	print("-- hollow abyss connected 4-zone map & gauntlet (B-2) --")
 	GameState.select(&"shadow")
 	var run: Node3D = load("res://game/hollow_abyss.tscn").instantiate()
 	add_child(run)
 	await _physics_frames(5)
-	_check(run.wave == 1 and run.alive_enemies.size() == 3, "Hollow Abyss Wave 1 should spawn 3 enemies (wave %d, alive %d)" % [run.wave, run.alive_enemies.size()])
-	var wave1: Array = run.alive_enemies.duplicate()
-	for e in wave1:
+	_check(run.alive_enemies.size() >= 8, "Hollow Abyss open zones should spawn 8 enemies across Sanctum & Corridor (alive %d)" % run.alive_enemies.size())
+	# Walk north into the Sunken Archive trigger to lock the 2-wave gauntlet.
+	run.player.global_position = Vector3(0.0, 0.0, -52.0)
+	await _physics_frames(5)
+	_check(run.archive_started and run.gauntlet_wave == 1, "entering the Sunken Archive should start Gauntlet Wave 1")
+	var w1: Array = run._gauntlet_enemies.duplicate()
+	for e in w1:
 		Hits.deal(e, DamageInfo.new(999.0, Vector3.ZERO, run.player))
-	var reached_w2 := await _wait_until(func() -> bool: return run.wave == 2 and run.alive_enemies.size() == 3, 180)
-	_check(reached_w2, "clearing Wave 1 should advance to Wave 2 with 3 enemies (wave %d, alive %d)" % [run.wave, run.alive_enemies.size()])
+	var reached_w2 := await _wait_until(func() -> bool: return run.gauntlet_wave == 2 and not run._gauntlet_enemies.is_empty(), 150)
+	_check(reached_w2, "clearing Gauntlet Wave 1 should spawn Wave 2 with the T3 Mini-Boss")
 	run.queue_free()
 	await _physics_frames(3)
 	return true
