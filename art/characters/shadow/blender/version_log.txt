@@ -21,3 +21,8 @@ shadow_v020.blend  2026-12-19 21:55  11_arms_gauntlets.py  upper-arm guards, for
 shadow_v021.blend  2026-12-19 21:56  09_chest_emblem.py  detailed chest & back scale cuirass and separate 4-point star chest emblem
 shadow_v022.blend  2026-12-19 21:56  10_shoulders.py  detailed layered spiked shoulder pauldrons replacing Stage 2 blocks
 shadow_v023.blend  2026-12-19 21:56  11_arms_gauntlets.py  upper-arm guards, forearm bracers with fins, and armoured gauntlets
+shadow_v024.blend  2026-12-19 22:00  12_collar_undersuit.py  high folded cloth collar and clean low-poly under-suit (no subsurf)
+shadow_v025.blend  2026-12-19 22:00  13_waist_coat.py  layered waist/hip tasset armour and draped jagged split coat tails (no subsurf)
+shadow_v026.blend  2026-12-19 22:02  14_legs_boots.py  armoured thigh/knee/shin greaves and sabaton boots (no subsurf)
+shadow_v027.blend  2026-12-19 22:02  15_weapons_cleanup.py  curved daggers (4-view ref), back-mounted katana & scabbard, Stage 3 final cleanup
+shadow_v028.blend  2026-12-19 22:03  15_weapons_cleanup.py  curved daggers (4-view ref), back-mounted katana & scabbard, Stage 3 final cleanup

@@ -20,8 +20,8 @@ alongside S-02 to S-05 (different files).
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair (Done); **3b** armour — chest & emblem, shoulders, arms, forearm guards, gauntlets (Done: `shadow_v023.blend`, 6,268 new tris, previews inspected); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. By the end of 3c the model must fit the 31k budget (~17.2k tris headroom left) | Blender Artist | Ready for **3c** (3a + 3b done) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
-| S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Backlog | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
+| S-03 | **Stage 3: detailed modelling** (3a face & hair, 3b armour, 3c collar/under-suit/coat/boots/weapons/cleanup) | Blender Artist | **Done** (`shadow_v028.blend`, **20,740 total tris**, zero modifiers, all previews inspected; ready for Stage 4 UVs/materials) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
+| S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Ready (S-03 complete) | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
 | S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Backlog | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
 | S-0V | Toon shader reads textures (albedo, emission mask, including a per-channel mask so each eye and the emblem can flare separately). Outline that can use smoothed normals and a per-vertex thickness stored in the mesh, ideally constant width on screen (shadow-tech.md section 1.10) | VFX Artist | Backlog | `core/feel/shaders/**`, `core/feel/toon.gd` | Placeholder bodies unchanged in screenshots; textured test mesh renders correctly; thin parts keep a clean outline |
@@ -94,6 +94,7 @@ puts the effects into the abilities afterwards.
 | B-1 | Reusable enemy framework (`core/enemies/`), Hollow Abyss roster stand-ins, fighting AI + telegraphs, player death & restart flow | 2026-12-19 |
 | S-03b | Shadow detailed armour (`shadow_v023.blend`, 6,268 tris): segmented cuirass, separate violet star emblem, 3-tier spiked pauldrons, arm guards, bladed bracers, gauntlets | 2026-12-19 |
 | ST-2 | Storm (`storm_v007.blend`, 18,134 eval tris) & Spirit Seren (`spirit_v005.blend`, 9,914 eval tris) Stage 2 base models, previews inspected | 2026-12-19 |
+| S-03c | Shadow Stage 3 complete (`shadow_v028.blend`, 20,740 total tris, zero modifiers): collar, under-suit, belt/tassets, jagged coat, leg greaves, sabaton boots, curved daggers & katana/scabbard | 2026-12-19 |
 
 ## Bugs
 

@@ -9,7 +9,7 @@ counts, bones, sockets and animation clips. The design brief is
 |---|---|
 | 1 Reference analysis | Approved 2026-12-19 with Option B (DEC-0004). **Design superseded by DEC-0005 (2026-12-19): the model follows the Stitch model picture exactly.** Sections 1.4, 1.12 and the Option B choices are history; the description of the picture in 1.1 (the same design) is what we build. Proportions, budgets, rig and pipeline plans (1.5 to 1.10) still apply |
 | 2 Base character | **Approved by the user, 2026-12-19** (`shadow_v012.blend`, kept as `shadow_stage2_approved.blend`; see "Stage 2: base character" below) |
-| 3 Detailed modelling | In progress, in three parts. **3a face and hair: done, `shadow_v015.blend`** (section "Stage 3a" below). **3b armour: done, `shadow_v023.blend`** (chest & back cuirass, separate 4-point star chest emblem, layered spiked pauldrons, upper-arm guards, forearm bracers & fins, armoured gauntlets; section "Stage 3b" below). 3c (collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts) next |
+| 3 Detailed modelling | **Done (`shadow_v028.blend`, 20,740 tris, zero modifiers — well under the 31k budget).** 3a face & hair (`shadow_v015.blend`), 3b armour (`shadow_v023.blend`), 3c collar, under-suit, waist/coat, legs/boots, weapons & cleanup (`shadow_v028.blend`). Ready for Stage 4 (UVs, materials & textures) |
 | 4 to 6 | Not started |
 
 ## Words used in this file
@@ -1051,6 +1051,67 @@ All in `art/characters/shadow/previews/`:
 - `stage3b_game.png`, `stage3b_game_small.png`, `stage3b_game_small_x4.png`:
   game camera (55° down, 17 m away), enlarged and at real size (101 px tall).
 - `stage3b_counts.txt`: full per-object triangle count report.
+
+---
+
+## Stage 3c: collar, under-suit, waist/coat, legs/boots, weapons & final Stage 3 cleanup
+
+Status: **done — Stage 3 complete** (next gate: Stage 4 materials & textures).
+File: `art/characters/shadow/blender/shadow_v028.blend`. References:
+`art/characters/shadow/reference/stitch_shadow_turnaround.jpg`,
+`stitch_shadow_front/back/left/right.jpg`, and
+`art/characters/shadow/reference/stitch_dagger_4view.jpg`.
+
+### Steps
+
+| Step | Script | Versions | What |
+|---|---|---|---|
+| 12 | `12_collar_undersuit.py` | v024 | `shadow_collar` (692 tris: high softly flared folded cloth collar with narrow front V-slit, replacing 8,192-tri Stage 2 subsurf block) and `shadow_body` (1,340 tris: clean watertight low-poly under-suit matching Stage 2 evaluated dimensions, replacing 22,208-tri `subsurf:2` block) |
+| 13 | `13_waist_coat.py` | v025 | `shadow_belt` (672 tris: sculpted waist cinch band, sharp pointed front obsidian belly buckle, back lumbar V-buckle, and 2 overlapping angled hip/tasset plates per side) and `shadow_coat` (1,824 tris: 6 draped, flaring split dark-violet coat tail panels with subtle cloth folds and jagged flame-torn hem, ~7.5 mm solid thickness, replacing 18,624-tri Stage 2 block) |
+| 14 | `14_legs_boots.py` | v026 | `shadow_leg_armour_L/R` (644 × 2 = 1,288 tris: 3 overlapping diagonal thigh scale plates, faceted diamond knee poleyn with upward horn crest, sculpted shin/calf greaves projected onto `shadow_body` via `BVHTree`) and `shadow_boot_L/R` (216 × 2 = 432 tris: armoured sabaton boots with flat sole, overlapping faceted instep & pointed obsidian toe-cap, replacing Stage 2 subsurf boot blocks) |
+| 15 | `15_weapons_cleanup.py` | v027, v028 | `shadow_dagger_L/R` (228 × 2 = 456 tris: curved fang daggers from `stitch_dagger_4view.jpg` — spiked pommel, wrapped grip, swept crescent cross-guard, deep choil cutout, 2 dorsal barbs, stepped mid-spine crest; v028 fixed left-dagger mirror symmetry so both sit symmetrically in reverse grip at `shadow_gauntlet_L/R` with `trail_base`/`trail_tip` properties), `shadow_katana` (216 tris: hooked obsidian pommel, long two-handed grip, swept angular cross-guard, flared ricasso, single-edged blade) and `shadow_scabbard` (142 tris: fitted back scabbard clear of armour/coat; replaces Stage 2 `shadow_sword` & `shadow_sword_tassel`). Verified zero modifiers on all meshes |
+
+### Final Stage 3 Counts (`report.py`, `shadow_v028.blend` — zero modifiers, `cage == evaluated`)
+
+| Object | Collection | Triangles | Budget (1.7) |
+|---|---|---:|---:|
+| `shadow_head` + `shadow_ear_L/R` | HEAD | 2,536 | 2,600 |
+| `shadow_eye_L/R` + `shadow_lash_L/R` | HEAD | 460 | 500 |
+| `shadow_hair` + `shadow_hair_forelock` | HEAD | 4,414 | 4,500 |
+| `shadow_body` (under-suit) | BODY | 1,340 | 2,200 |
+| `shadow_collar` | OUTFIT | 692 | 800 |
+| `shadow_coat` | OUTFIT | 1,824 | 2,800 |
+| `shadow_boot_L/R` | OUTFIT | 432 | *(with shins)* |
+| `shadow_chest_armour` | ARMOUR | 1,848 | 3,000 |
+| `shadow_chest_emblem` | ARMOUR | 96 | 200 |
+| `shadow_pauldron_L/R` | ARMOUR | 1,288 | 2,000 |
+| `shadow_upper_arm_L/R` + `shadow_forearm_L/R` | ARMOUR | 1,652 | 2,200 |
+| `shadow_gauntlet_L/R` | ARMOUR | 1,384 | 2,000 |
+| `shadow_belt` (waist & hip tassets) | ARMOUR | 672 | 1,500 |
+| `shadow_leg_armour_L/R` (thighs, knees, greaves) | ARMOUR | 1,288 | 3,600 *(incl. boots = 1,720)* |
+| `shadow_dagger_L/R` | WEAPONS | 456 | 1,200 |
+| `shadow_katana` + `shadow_scabbard` | WEAPONS | 358 | 1,800 |
+| **TOTAL (whole model, LOD0)** | **ALL** | **20,740** | **30,900 (cap 34,000)** |
+
+By collection: `ARMOUR` 8,228, `HEAD` 7,410, `OUTFIT` 2,948, `BODY` 1,340,
+`WEAPONS` 814. **Every single part is under its individual budget**, zero
+modifiers remain, and the whole model sits **10,160 triangles under the 30.9k
+target**. Note: the 4 weapon objects intentionally retain world-space
+placement transforms (`matrix_world`) so their local origins remain at the grip
+centre for Stage 5 socket parenting. Full table:
+`art/characters/shadow/previews/stage3c_counts.txt`.
+
+### Previews
+
+All in `art/characters/shadow/previews/`:
+
+- `stage3c_front.png`, `stage3c_side.png`, `stage3c_rear.png`,
+  `stage3c_tq.png`, `stage3c_tq_l.png`: full-body turnaround views.
+- `stage3c_legs_front.png`, `stage3c_legs_tq.png`, `stage3c_legs_side.png`:
+  close-ups of the thigh plates, knee guards, greaves, sabaton boots, and coat hem.
+- `stage3c_game.png`, `stage3c_game_small.png`, `stage3c_game_small_x4.png`:
+  game camera (55° down, 17 m away), enlarged and at real size (102 px tall).
+- `stage3c_counts.txt`: full per-object triangle count report.
 
 ---
 
