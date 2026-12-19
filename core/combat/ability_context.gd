@@ -15,8 +15,13 @@ var color: Color = Color.WHITE
 var size_scale: float = 1.0
 var damage_scale: float = 1.0
 var bonus_vs_marked: float = 0.0
+## False when this ability's hits shouldn't charge the ultimate gauge (the ultimate itself).
+var fills_gauge: bool = true
 ## Called with the number of targets hit.
 var on_hits: Callable
+## Called with true when an effect takes over the caster's movement (a chain dash,
+## a leap) and with false when it gives it back. See hold_caster().
+var on_hold: Callable
 
 
 func world() -> World3D:
@@ -27,12 +32,20 @@ func make_damage(amount: float, knockback: Vector3) -> DamageInfo:
 	var source: Node = caster if is_instance_valid(caster) else null
 	var info := DamageInfo.new(amount * damage_scale, knockback, source)
 	info.bonus_vs_marked = bonus_vs_marked
+	info.fills_gauge = fills_gauge
 	return info
 
 
 func report_hits(count: int) -> void:
 	if count > 0 and on_hits.is_valid():
 		on_hits.call(count)
+
+
+## Effects that move the caster themselves call this with true when they start and
+## false when they end, so the owner stops steering in between.
+func hold_caster(held: bool) -> void:
+	if on_hold.is_valid():
+		on_hold.call(held)
 
 
 ## Same context, moved to another point (for effects that fire later, elsewhere).
@@ -47,5 +60,7 @@ func copy_at(point: Vector3) -> AbilityContext:
 	copy.size_scale = size_scale
 	copy.damage_scale = damage_scale
 	copy.bonus_vs_marked = bonus_vs_marked
+	copy.fills_gauge = fills_gauge
 	copy.on_hits = on_hits
+	copy.on_hold = on_hold
 	return copy

@@ -8,7 +8,8 @@
 [ext_resource type="Script" path="res://core/combat/effects/ability_effect.gd" id="s_effect"]
 [ext_resource type="Script" path="res://core/combat/effects/area_effect.gd" id="s_area"]
 [ext_resource type="Script" path="res://core/combat/effects/vortex_effect.gd" id="s_vortex"]
-[ext_resource type="Script" path="res://core/combat/effects/projectile_effect.gd" id="s_projectile"]
+[ext_resource type="Script" path="res://core/combat/effects/beam_effect.gd" id="s_beam"]
+[ext_resource type="Script" path="res://core/combat/effects/leap_effect.gd" id="s_leap"]
 
 [sub_resource type="Resource" id="palm_1"]
 script = ExtResource("s_step")
@@ -52,8 +53,8 @@ motion = 2
 
 [sub_resource type="Resource" id="tempest_palm"]
 script = ExtResource("s_weapon")
-display_name = "Tempest Palm"
-description = "Three heavy strikes: dragon-claw jab, roundhouse kick, thunder palm. A thunder palm that lands gives 1 Wind Charge."
+display_name = "Tempest Palm & Kick"
+description = "A 3-hit martial chain: dragon-claw jab, roundhouse kick, thunder-palm cone. A thunder palm that lands builds 1 Wind Charge."
 combo = Array[ExtResource("s_step")]([SubResource("palm_1"), SubResource("palm_2"), SubResource("palm_3")])
 combo_reset_time = 0.45
 blade_length = 0.8
@@ -68,7 +69,7 @@ flash_size = 0.8
 [sub_resource type="Resource" id="gale_step"]
 script = ExtResource("s_dash")
 display_name = "Gale Step"
-description = "Dash wrapped in wind. Leaves an updraft that knocks enemies back. Gives 1 Wind Charge."
+description = "Dash wrapped in a turquoise wind spiral. Leaves a spinning updraft at the start that knocks enemies back. +1 Wind Charge."
 distance = 5.0
 time = 0.17
 cooldown = 0.35
@@ -94,8 +95,8 @@ forward_offset = 0.8
 
 [sub_resource type="Resource" id="spiral_tempest"]
 script = ExtResource("s_ability")
-display_name = "Spiral Tempest"
-description = "Charge a sphere of wind and lightning, lunge and slam it down. Leaves an electrified vortex that pulls enemies in and shocks them. Spends all Wind Charge: +25% size, +15% damage each."
+display_name = "Spiraling Tempest"
+description = "Compresses wind and lightning into a spinning orb in his palm, lunges and slams it down into a lingering electrified vortex that pulls enemies in. Spends all Wind Charge: +25% size, +15% damage each."
 mana_cost = 30.0
 cooldown = 6.0
 cast_time = 0.35
@@ -109,29 +110,68 @@ color = Color(0.133, 0.827, 0.933, 1)
 hit_stop = 0.06
 shake = 0.35
 
-[sub_resource type="Resource" id="roar_blast"]
-script = ExtResource("s_projectile")
-damage = 22.0
-knockback = 6.0
-radius = 0.9
-speed = 34.0
-max_range = 16.0
-pierce = true
+[sub_resource type="Resource" id="roar_beam"]
+script = ExtResource("s_beam")
+length = 14.0
+width = 1.2
+duration = 0.6
+tick_interval = 0.1
+tick_damage = 10.0
+knockback = 1.0
+forward_offset = 0.6
+ground_duration = 3.0
+ground_tick_interval = 0.5
+ground_tick_damage = 3.0
 
 [sub_resource type="Resource" id="dragons_roar"]
 script = ExtResource("s_ability")
-display_name = "Dragon's Roar"
-description = "A piercing blast of dragon energy from the dragon arm. Preview: becomes a full beam later. Spends all Wind Charge: +25% size, +15% damage each."
-mana_cost = 30.0
-cooldown = 4.0
-cast_time = 0.3
-recovery = 0.25
+display_name = "Dragon's Roar Beam"
+description = "His spirit braces behind him and a blinding energy beam fires forward, piercing everything in a line and leaving the floor shocked for 3 s. Spends all Wind Charge: +25% width, +15% damage each."
+mana_cost = 45.0
+cooldown = 8.0
+cast_time = 0.4
+recovery = 0.6
 cast_move_factor = 0.0
 consumes_charges = true
-effects = Array[ExtResource("s_effect")]([SubResource("roar_blast")])
+effects = Array[ExtResource("s_effect")]([SubResource("roar_beam")])
+color = Color(0.365, 0.902, 1, 1)
+hit_stop = 0.02
+shake = 0.25
+cast_pose = &"spirit_brace"
+
+[sub_resource type="Resource" id="ascension_vortex"]
+script = ExtResource("s_vortex")
+radius = 6.0
+duration = 4.0
+tick_interval = 0.25
+tick_damage = 8.0
+forward_offset = 0.0
+
+[sub_resource type="Resource" id="ascension_leap"]
+script = ExtResource("s_leap")
+height = 3.5
+rise_time = 0.3
+hang_time = 0.15
+fall_time = 0.15
+invulnerable = true
+landing_effect = SubResource("ascension_vortex")
+
+[sub_resource type="Resource" id="twin_dragon_ascension"]
+script = ExtResource("s_ability")
+display_name = "Twin Dragon Ascension"
+description = "Ultimate. He leaps up, untouchable, and merges with his spirit; a coiled storm dragon spirals down into a lightning vortex that pulls in and shocks everything inside for 4 s."
+gauge_cost = 100.0
+cooldown = 1.0
+cast_time = 0.15
+recovery = 0.2
+cast_move_factor = 0.0
+opening_slow_motion = 0.25
+opening_time_scale = 0.1
+effects = Array[ExtResource("s_effect")]([SubResource("ascension_leap")])
 color = Color(0.231, 0.51, 0.965, 1)
-hit_stop = 0.05
-shake = 0.3
+hit_stop = 0.06
+shake = 0.5
+cast_pose = &"spirit_merge"
 
 [resource]
 script = ExtResource("s_champion")
@@ -145,8 +185,9 @@ move_speed = 7.0
 weapon = SubResource("tempest_palm")
 dash = SubResource("gale_step")
 abilities = Array[ExtResource("s_ability")]([SubResource("spiral_tempest"), SubResource("dragons_roar")])
+ultimate = SubResource("twin_dragon_ascension")
 passive_name = "Wind Charge"
-passive_description = "His spirit builds up to 3 Wind Charge: 1 per thunder palm that lands, 1 per dash. His next lightning ability spends them all to grow bigger and stronger."
+passive_description = "His spirit builds up to 3 Wind Charge: 1 per thunder palm that lands, 1 per Gale Step. Spiraling Tempest and Dragon's Roar Beam spend them all to grow bigger and stronger."
 max_charges = 3
 charge_name = "Wind Charge"
 body_style = &"storm"

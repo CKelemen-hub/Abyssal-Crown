@@ -11,6 +11,7 @@ Blocked (waiting on something outside the team).
 
 | ID | Item | Needs |
 |---|---|---|
+| I-1 | Input map change (workflow section 6): new action `ultimate` on R (gamepad LB; champions.md said LB+RB, but RB already fires the special on press). Built in A2-S | The user's yes |
 | N-1 | Borrowed words in the Stitch sheets (CLAUDE.md rules 1 and 9): the champion headings "Shadow Monarch", the ability words "Arise", "Monarch's" and "Rasen-", and the notes "Sharingan", "Rinnegan", "Rasengan" and "Kamehameha". Also, the shadow placeholder title "The Hollow Sovereign" is now the name of the Hollow Abyss boss. Until the user renames them in Stitch, the game uses the Stitch names with only the borrowed word left out | The user renames them in Stitch |
 | N-2 | Storm look: the Stitch model picture (visor, white top-knot, glowing dragon arm, prayer beads, gi; the sheet says "LoL-Style") reads as a famous game champion. The full list, the missing pictures and the questions are in `docs/characters/storm-tech.md` section 6; modelling starts after the user changes the design in Stitch | The user changes the design in Stitch |
 
@@ -21,7 +22,7 @@ alongside S-02 to S-05 (different files).
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair; **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | In progress: 3a, redone from the Stitch picture (DEC-0005) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
+| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair; **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | In progress: 3a draft done (`shadow_v015.blend`, head 7,410 triangles). Its hair is spikier and its bangs thinner than the Stitch picture: fix against the Stitch 6-view sheet once pulled (R-4), then 3b | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
 | S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Backlog | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
 | S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Backlog | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
@@ -58,10 +59,11 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| A2-S | Ultimate gauge and R input; shadow R "Severance"; storm Q "Dragon's Roar Beam" and R "Twin Dragon Ascension"; Stitch ability names (borrowed word left out, N-1). Placeholder visuals in small named functions. Shadow Q stays Shadow Bolt until enemy AI exists. API for the HUD: `ChampionData.ultimate`, `Player.ultimate_changed(current, max_value)` | Systems Engineer | In progress | `core/combat/**`, `core/characters/**`, `core/input/**`, `game/player/**`, `game/champions/**`, `game/game_state.gd` | Both kits work on the dummies; smoke test passes |
 | VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | In progress | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
 | A2-W | Wire the VX-1 effects into the abilities (and the Shadow Mark sigil) | Systems Engineer | Backlog: after A2-S and VX-1 | as A2-S | Every ability shows its Stitch effect in the game; smoke test passes |
-| A2-U | HUD: R slot that fills with the ultimate gauge. Ability icons are not in Stitch yet: none drawn until they are | UI/UX Designer | Backlog: after A2-S | `game/ui/**` | Gauge readable in screenshots |
+| A2-U | HUD: R slot that fills with the ultimate gauge and flashes on a refused ultimate (not the mana bar); R in the controls line and on the select cards. Ability icons are not in Stitch yet: none drawn until they are | UI/UX Designer | In progress | `game/ui/**`, `game/character_select.tscn` | Gauge readable in screenshots of both champions; smoke test passes |
+| Q-2 | Smoke test: fail when a step stops on a script error (today it still prints PASS); storm step 6 checks the beam; tests for the ultimates and the gauge (specs in the A2-S report, summarised in technical-standards.md) | QA Engineer | In progress | `tools/**` | Smoke test passes for real, and fails on a deliberately broken step |
+| C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Backlog | `core/camera/**` | Screenshot of the leap shows the arena steady |
 
 ## Other work
 
@@ -81,6 +83,7 @@ puts the effects into the abilities afterwards.
 | T-1 | Git repository with LFS (DEC-0002) | 2026-12-19 |
 | S-01 | Shadow champion Stage 1: reference analysis, approved as Option B (DEC-0004) | 2026-12-19 |
 | S-02 | Shadow champion Stage 2: base character, approved by the user (`shadow_stage2_approved.blend`) | 2026-12-19 |
+| A2-S | Ultimate gauge, Severance, Dragon's Roar Beam, Twin Dragon Ascension, Stitch ability names (API in technical-standards.md) | 2026-12-19 |
 | ST-1 | Storm Stage 1: reference analysis (`docs/characters/storm-tech.md`, crops in `art/characters/storm/reference/crops/`); stops at the gate in section 6 (N-2) | 2026-12-19 |
 | R-3 | Stitch enemy and boss sheets for the Hollow Abyss and Frozen Alps pulled | 2026-12-19 |
 | L-1 | Blossom pond starter room, playable (room API in the header of `game/levels/blossom_pond/blossom_pond.gd`; previews in `assets/environment/blossom_pond/previews/`) | 2026-12-19 |

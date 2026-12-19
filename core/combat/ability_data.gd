@@ -12,6 +12,8 @@ extends Resource
 @export var mana_cost: float = 0.0
 ## Share of your CURRENT health it costs (0.1 = 10%). Never enough to kill you.
 @export_range(0.0, 0.9) var health_cost_fraction: float = 0.0
+## Ultimate gauge it needs and spends (100 = a full gauge). Its own hits don't refill it.
+@export var gauge_cost: float = 0.0
 @export var cooldown: float = 1.0
 
 @export_group("Timing")
@@ -24,6 +26,10 @@ extends Resource
 ## Lunge this far forward after charging. It goes off at the end, or on contact.
 @export var lunge_distance: float = 0.0
 @export var lunge_time: float = 0.15
+## Real-time seconds of slow motion as it starts charging (0 = none). Ultimates open with one.
+@export var opening_slow_motion: float = 0.0
+## Game speed during that opening beat (0.1 = a tenth of normal speed).
+@export_range(0.01, 1.0) var opening_time_scale: float = 0.1
 
 @export_group("Charges")
 ## Spends all charges (e.g. Wind Charge) to power up.
@@ -40,3 +46,6 @@ extends Resource
 @export var color: Color = Color(0.6, 0.4, 1.0)
 @export var hit_stop: float = 0.03
 @export_range(0.0, 1.0) var shake: float = 0.1
+## Visual only: a pose the body holds from the start of the charge until the ability
+## has played out (e.g. drawing a weapon). Empty = none. The body decides what each id means.
+@export var cast_pose: StringName = &""

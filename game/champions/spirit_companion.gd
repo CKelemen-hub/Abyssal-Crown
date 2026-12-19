@@ -2,17 +2,28 @@ class_name SpiritCompanion
 extends Node3D
 ## The storm champion's floating spirit. Drifts after a point behind his left
 ## shoulder with smooth, slightly lagging motion, glows brighter as Wind Charge
-## builds, and flares when she feeds wind into his strikes.
+## builds, and flares when she feeds wind into his strikes. She can brace right
+## behind him (brace) or sink into him (merge) until settle() sends her back.
+
+## Where she floats normally, in the anchor's own space: behind (+Z), left (-X), above.
+const REST_OFFSET := Vector3(-0.85, 1.85, 0.75)
+## Bracing: straight behind him, close.
+const BRACE_OFFSET := Vector3(0.0, 1.6, 0.85)
+## Merged: inside his chest.
+const MERGE_OFFSET := Vector3(0.0, 1.1, 0.0)
+const REST_FOLLOW_SPEED := 5.0
 
 ## The body she follows. Its forward is -Z.
 var anchor: Node3D
-## Where she floats, in the anchor's own space: behind (+Z), left (-X), above.
-var offset := Vector3(-0.85, 1.85, 0.75)
-var follow_speed := 5.0
+## Where she floats, in the anchor's own space.
+var offset := REST_OFFSET
+var follow_speed := REST_FOLLOW_SPEED
 
 var _time := 0.0
 var _power := 0.0
 var _flare := 0.0
+var _bracing := false
+var _merged := false
 var _visual: Node3D
 var _robe_material: StandardMaterial3D
 var _glow_material: StandardMaterial3D
@@ -77,7 +88,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_flare = maxf(_flare - delta * 3.0, 0.0)
+	_flare = maxf(_flare - delta * 3.0, 0.8 if _bracing else 0.0)
+	var visual_size := 0.35 if _merged else 1.0
+	_visual.scale = _visual.scale.lerp(Vector3.ONE * visual_size, 1.0 - exp(-12.0 * delta))
 	if anchor and is_instance_valid(anchor):
 		var bob := Vector3(0.0, sin(_time * 1.6) * 0.08, 0.0)
 		var target := anchor.global_transform * offset + bob
@@ -99,6 +112,32 @@ func set_power(amount: float) -> void:
 ## A bright pulse, as she feeds wind into a strike.
 func flare() -> void:
 	_flare = 1.0
+
+
+## Moves right behind him and keeps glowing (Dragon's Roar Beam).
+func brace() -> void:
+	settle()
+	_bracing = true
+	_flare = 1.0
+	offset = BRACE_OFFSET
+	follow_speed = 12.0
+
+
+## Sinks into his chest and shrinks (Twin Dragon Ascension).
+func merge() -> void:
+	settle()
+	_merged = true
+	_flare = 1.0
+	offset = MERGE_OFFSET
+	follow_speed = 14.0
+
+
+## Back to her usual place behind his shoulder.
+func settle() -> void:
+	_bracing = false
+	_merged = false
+	offset = REST_OFFSET
+	follow_speed = REST_FOLLOW_SPEED
 
 
 func _part(mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:

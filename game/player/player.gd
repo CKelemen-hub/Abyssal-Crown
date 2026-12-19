@@ -1,16 +1,24 @@
 class_name Player
 extends CharacterBody3D
 ## The hero: whichever champion was chosen. Everything that differs between
-## champions (stats, combo, dash, abilities, look) comes from a ChampionData file,
-## so this script is the same for all of them.
+## champions (stats, combo, dash, abilities, ultimate, look) comes from a
+## ChampionData file, so this script is the same for all of them.
 
 ## Tells the on-screen display why an ability didn't go off (e.g. not enough mana).
+## The ultimate reports its own slot, `ultimate_slot`.
 signal cast_failed(slot: int, reason: String)
+## The ultimate gauge changed (0 to max_value). Also emitted once right after the
+## player is ready, so a display bound in the same frame starts with the right value.
+signal ultimate_changed(current: float, max_value: float)
+## Every hit this player lands, from any source. Hits.deal() emits it.
+signal damage_dealt(target: Node, info: DamageInfo)
 
-enum State { MOVE, ATTACK, DASH, CAST }
+## HELD: an ability effect is moving the hero (Severance's chain dash, a leap).
+enum State { MOVE, ATTACK, DASH, CAST, HELD }
 
 const GRAVITY := 30.0
 const ABILITY_ACTIONS := ["spell_1", "spell_2"]
+const ULTIMATE_ACTION := "ultimate"
 ## Ability hits within this long of using the ability get the full freeze-frame;
 ## later ones (vortex ticks, far-flying bolts) only shake the camera a little.
 const IMPACT_WINDOW_MSEC := 600
@@ -25,6 +33,10 @@ var health: Health
 var mana: Mana
 ## Stacking charges such as Wind Charge. Null if the champion has none.
 var charges: Mana
+## Fills by dealing and taking damage; the ultimate spends it. Null without an ultimate.
+var ultimate_gauge: Mana
+## The ultimate's slot in `caster` (-1 without one). Slots below it are champion.abilities.
+var ultimate_slot := -1
 var status: StatusEffects
 var caster: AbilityCaster
 var body: ChampionBody
@@ -50,6 +62,7 @@ var _last_release_msec := 0
 var _lunging := false
 var _lunge_left := 0.0
 var _aim_with_mouse := true
+var _held_last_position := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -75,24 +88,53 @@ func _ready() -> void:
 		charges.start_full = false
 		add_child(charges)
 
+	_build_ultimate_gauge()
+
 	status = StatusEffects.new()
 	status.name = "Status"
 	add_child(status)
 
 	caster = AbilityCaster.new()
 	caster.name = "AbilityCaster"
-	caster.abilities = champion.abilities
+	caster.abilities = _caster_abilities()
 	caster.mana = mana
 	caster.health = health
 	caster.charges = charges
+	caster.gauge = ultimate_gauge
 	caster.target_mask = PhysicsLayers.ENEMY
 	caster.bonus_vs_marked = champion.bonus_vs_marked
 	add_child(caster)
 	caster.hits_landed.connect(_on_ability_hits)
+	caster.hold_changed.connect(_on_hold_changed)
 
 	_build_body()
 	if charges:
 		charges.changed.connect(func(current: float, max_value: float) -> void: body.set_charge_level(current / max_value))
+
+
+## The champion's abilities in slot order, then the ultimate (if any) in the next slot.
+func _caster_abilities() -> Array[AbilityData]:
+	var list: Array[AbilityData] = champion.abilities.duplicate()
+	ultimate_slot = -1
+	if champion.ultimate:
+		ultimate_slot = list.size()
+		list.append(champion.ultimate)
+	return list
+
+
+func _build_ultimate_gauge() -> void:
+	health.damaged.connect(_on_damaged)
+	damage_dealt.connect(_on_damage_dealt)
+	if champion.ultimate == null:
+		return
+	ultimate_gauge = Mana.new()
+	ultimate_gauge.name = "UltimateGauge"
+	ultimate_gauge.max_mana = champion.ultimate_gauge_max
+	ultimate_gauge.regen_per_second = 0.0
+	ultimate_gauge.start_full = false
+	add_child(ultimate_gauge)
+	ultimate_gauge.changed.connect(_on_ultimate_gauge_changed)
+	_on_ultimate_gauge_changed.call_deferred(ultimate_gauge.current, ultimate_gauge.max_mana)
 
 
 func _input(event: InputEvent) -> void:
@@ -126,12 +168,21 @@ func _physics_process(delta: float) -> void:
 		State.CAST:
 			_time_since_attack += delta
 			_process_cast(delta)
+		State.HELD:
+			_time_since_attack += delta
+			_process_held()
 
-	if is_on_floor():
-		velocity.y = 0.0
-	else:
-		velocity.y -= GRAVITY * delta
-	move_and_slide()
+	# While held, the effect moving the hero owns the position: no gravity or sliding.
+	if state != State.HELD:
+		if is_on_floor():
+			velocity.y = 0.0
+		else:
+			velocity.y -= GRAVITY * delta
+		move_and_slide()
+
+	# A cast pose (katana drawn, spirit bracing...) lasts until the ability has played out.
+	if state != State.CAST and state != State.HELD:
+		body.end_pose()
 
 	var target_yaw := atan2(-facing.x, -facing.z)
 	body.rotation.y = lerp_angle(body.rotation.y, target_yaw, 1.0 - exp(-25.0 * delta))
@@ -146,6 +197,9 @@ func _read_buttons() -> void:
 		if Input.is_action_just_pressed(ABILITY_ACTIONS[slot]):
 			_spell_buffer = input_buffer_time
 			_spell_buffer_slot = slot
+	if ultimate_slot >= 0 and Input.is_action_just_pressed(ULTIMATE_ACTION):
+		_spell_buffer = input_buffer_time
+		_spell_buffer_slot = ultimate_slot
 
 
 func _can_dash() -> bool:
@@ -280,29 +334,45 @@ func _land_hit(step: AttackStep) -> void:
 ## Starts charging the buffered ability. Returns false if it can't be used right now.
 func _try_start_cast(move_dir: Vector3) -> bool:
 	var slot := _spell_buffer_slot
-	if slot < 0 or slot >= champion.abilities.size():
+	if slot < 0 or slot >= caster.abilities.size():
 		_spell_buffer = 0.0
 		return false
 	if not caster.is_ready(slot):
 		return false # Keep the press: it fires the moment the cooldown ends.
 	_spell_buffer = 0.0
-	var missing := caster.missing_cost(slot)
+	var aim := _get_aim_direction(move_dir)
+	var missing := caster.blocked_reason(slot, _cast_center(), aim, get_parent())
 	if not missing.is_empty():
 		cast_failed.emit(slot, missing)
 		return false
+	var ability := caster.abilities[slot]
 	_cast_slot = slot
 	_cast_released = false
 	_lunging = false
-	_face(_get_aim_direction(move_dir))
+	_face(aim)
 	state = State.CAST
 	_state_time = 0.0
 	body.rest()
-	body.show_charge(champion.abilities[slot].color, 0.0)
+	body.show_charge(ability.color, 0.0)
+	body.begin_pose(ability.cast_pose)
+	_start_opening_beat(ability)
 	return true
 
 
+## Ultimates open with a short slow-motion beat (real time, so it isn't slowed itself).
+func _start_opening_beat(ability: AbilityData) -> void:
+	if ability.opening_slow_motion <= 0.0:
+		return
+	HitStop.stop(ability.opening_slow_motion, ability.opening_time_scale)
+	_vfx_ultimate_opening(ability)
+
+
+func _cast_center() -> Vector3:
+	return global_position + Vector3.UP * 1.0
+
+
 func _process_cast(delta: float) -> void:
-	var ability := champion.abilities[_cast_slot]
+	var ability := caster.abilities[_cast_slot]
 	var move_dir := _get_move_input()
 
 	if _lunging:
@@ -318,6 +388,8 @@ func _process_cast(delta: float) -> void:
 				_start_lunge(ability)
 				return
 			_release_cast()
+			if state != State.CAST:
+				return # An effect took over (HELD).
 
 	# Dashing cancels the charge (nothing is paid if it hadn't gone off yet).
 	if _can_dash():
@@ -365,9 +437,9 @@ func _release_cast() -> void:
 	_release_time = _state_time
 	_last_release_msec = Time.get_ticks_msec()
 	body.hide_charge()
-	var center := global_position + Vector3.UP * 1.0
+	var center := _cast_center()
 	if not caster.release(_cast_slot, center, facing, get_parent()):
-		var reason := caster.missing_cost(_cast_slot)
+		var reason := caster.blocked_reason(_cast_slot, center, facing, get_parent())
 		cast_failed.emit(_cast_slot, reason if not reason.is_empty() else "Not ready")
 
 
@@ -378,6 +450,66 @@ func _on_ability_hits(ability: AbilityData, _count: int) -> void:
 			camera.add_shake(ability.shake)
 	elif camera:
 		camera.add_shake(ability.shake * 0.3)
+
+
+# --- Held by an effect (chain dash, leap) --------------------------------------
+
+func _on_hold_changed(held: bool) -> void:
+	if held:
+		state = State.HELD
+		_state_time = 0.0
+		_lunging = false
+		velocity = Vector3.ZERO
+		_held_last_position = global_position
+		body.hide_charge()
+	elif state == State.HELD:
+		state = State.MOVE
+		velocity = Vector3.ZERO
+
+
+## The effect moves the hero; just face the way it is carrying him.
+func _process_held() -> void:
+	var moved := global_position - _held_last_position
+	moved.y = 0.0
+	if moved.length() > 0.05:
+		facing = moved.normalized()
+	_held_last_position = global_position
+
+
+# --- Ultimate gauge ------------------------------------------------------------
+
+func _on_damage_dealt(_target: Node, info: DamageInfo) -> void:
+	if ultimate_gauge and info.fills_gauge and champion.damage_per_gauge_point > 0.0:
+		ultimate_gauge.gain(info.amount / champion.damage_per_gauge_point)
+
+
+func _on_damaged(_info: DamageInfo) -> void:
+	if ultimate_gauge:
+		ultimate_gauge.gain(champion.gauge_per_hit_taken)
+
+
+func _on_ultimate_gauge_changed(current: float, max_value: float) -> void:
+	ultimate_changed.emit(current, max_value)
+
+
+# --- Ability visuals (placeholders; task A2-W swaps in the Stitch effects) ------
+
+## Both ultimates: the screen dims for the slow-motion beat (stand-in for the
+## Stitch desaturation), and a flash at the hero.
+func _vfx_ultimate_opening(ability: AbilityData) -> void:
+	BurstEffect.ring(get_parent(), global_position, 2.0, ability.color, 0.3)
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.04, 0.06, 0.4)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(shade)
+	add_child(layer)
+	var tween := layer.create_tween().set_ignore_time_scale(true)
+	tween.tween_interval(ability.opening_slow_motion * 0.6)
+	tween.tween_property(shade, "color:a", 0.0, ability.opening_slow_motion * 0.4)
+	tween.tween_callback(layer.queue_free)
 
 
 # --- Dashing -----------------------------------------------------------------

@@ -1,21 +1,28 @@
 class_name AbilityCaster
 extends Node
 ## Uses AbilityData abilities for whoever owns it, hero or enemy: cooldowns,
-## costs (mana, health, charges) and running the effects. Must be a child of a Node3D.
+## costs (mana, health, charges, ultimate gauge) and running the effects.
+## Must be a child of a Node3D.
 
 ## Emitted when an ability's effects hit something.
 signal hits_landed(ability: AbilityData, count: int)
+## An effect took over the owner's movement (true) or gave it back (false), for
+## example a chain dash or a leap. The owner should stop steering while held.
+signal hold_changed(held: bool)
 
 var abilities: Array[AbilityData] = []
 ## Optional pools. Leave null to ignore that kind of cost.
 var mana: Mana
 var health: Health
 var charges: Mana
+## Ultimate gauge. Abilities with a gauge_cost can't be used without it.
+var gauge: Mana
 var target_mask: int = PhysicsLayers.ENEMY
 ## Extra damage all of the owner's abilities deal to marked targets (0.15 = +15%).
 var bonus_vs_marked: float = 0.0
 
 var _cooldowns := {}
+var _holds := 0
 
 
 func _physics_process(delta: float) -> void:
@@ -42,6 +49,11 @@ func can_afford(slot: int) -> bool:
 	return _has(slot) and missing_cost(slot).is_empty()
 
 
+## True while an effect is moving the owner (see hold_changed).
+func is_held() -> bool:
+	return _holds > 0
+
+
 ## Why the ability can't be paid for right now ("" if it can).
 func missing_cost(slot: int) -> String:
 	if not _has(slot):
@@ -51,28 +63,35 @@ func missing_cost(slot: int) -> String:
 		return "Not enough mana"
 	if health and ability.health_cost_fraction > 0.0 and health.current <= 1.0:
 		return "Not enough health"
+	if ability.gauge_cost > 0.0 and (gauge == null or not gauge.can_spend(ability.gauge_cost)):
+		return "Ultimate not ready"
 	return ""
 
 
+## Why the ability can't go off right now from `center` toward `direction` ("" if it
+## can): first its cost, then anything its effects need, such as a target in range.
+## Call from physics processing.
+func blocked_reason(slot: int, center: Vector3, direction: Vector3, effects_parent: Node) -> String:
+	var missing := missing_cost(slot)
+	if not missing.is_empty():
+		return missing
+	return _effects_check(abilities[slot], make_context(center, direction, effects_parent, abilities[slot].color))
+
+
 ## Uses the ability in `slot` from `center` toward `direction`. Effect nodes are added
-## to `effects_parent`. Returns false (and does nothing) if on cooldown or unaffordable.
+## to `effects_parent`. Returns false (and does nothing) if on cooldown, unaffordable,
+## or an effect can't go off (blocked_reason() says why).
 func release(slot: int, center: Vector3, direction: Vector3, effects_parent: Node) -> bool:
 	if not is_ready(slot) or not can_afford(slot):
 		return false
 	var ability := abilities[slot]
-	if mana and ability.mana_cost > 0.0:
-		mana.spend(ability.mana_cost)
-	if health and ability.health_cost_fraction > 0.0:
-		health.spend(health.current * ability.health_cost_fraction)
-	var stacks := 0
-	if charges and ability.consumes_charges:
-		stacks = int(charges.current)
-		charges.spend(float(stacks))
-	_cooldowns[slot] = ability.cooldown
-
 	var ctx := make_context(center, direction, effects_parent, ability.color)
+	if not _effects_check(ability, ctx).is_empty():
+		return false
+	var stacks := _pay(slot, ability)
 	ctx.size_scale = 1.0 + stacks * ability.size_per_charge
 	ctx.damage_scale = 1.0 + stacks * ability.damage_per_charge
+	ctx.fills_gauge = ability.gauge_cost <= 0.0
 	ctx.on_hits = _on_hits.bind(ability)
 	for effect in ability.effects:
 		if effect:
@@ -90,6 +109,7 @@ func make_context(center: Vector3, direction: Vector3, effects_parent: Node, col
 	ctx.effects_parent = effects_parent
 	ctx.color = color
 	ctx.bonus_vs_marked = bonus_vs_marked
+	ctx.on_hold = _on_hold
 	return ctx
 
 
@@ -97,5 +117,37 @@ func _has(slot: int) -> bool:
 	return slot >= 0 and slot < abilities.size()
 
 
+## Takes every cost and starts the cooldown. Returns the number of charges spent.
+func _pay(slot: int, ability: AbilityData) -> int:
+	if mana and ability.mana_cost > 0.0:
+		mana.spend(ability.mana_cost)
+	if health and ability.health_cost_fraction > 0.0:
+		health.spend(health.current * ability.health_cost_fraction)
+	if gauge and ability.gauge_cost > 0.0:
+		gauge.spend(ability.gauge_cost)
+	var stacks := 0
+	if charges and ability.consumes_charges:
+		stacks = int(charges.current)
+		charges.spend(float(stacks))
+	_cooldowns[slot] = ability.cooldown
+	return stacks
+
+
+func _effects_check(ability: AbilityData, ctx: AbilityContext) -> String:
+	for effect in ability.effects:
+		if effect:
+			var reason := effect.check(ctx)
+			if not reason.is_empty():
+				return reason
+	return ""
+
+
 func _on_hits(count: int, ability: AbilityData) -> void:
 	hits_landed.emit(ability, count)
+
+
+func _on_hold(held: bool) -> void:
+	var was_held := _holds > 0
+	_holds = maxi(_holds + (1 if held else -1), 0)
+	if (_holds > 0) != was_held:
+		hold_changed.emit(_holds > 0)

@@ -26,13 +26,13 @@ wind-and-lightning dragon martial artist with a spirit companion.
 | Brief says | Problem | Ours |
 |---|---|---|
 | "Shadow Monarch" | Jin-Woo's exact title | A new title (options below) |
-| "Arise: Shadow Soldiers" | His catchphrase and signature power | **Shadow Legion**: raising the fallen is a general necromancer idea; the name and look are new |
-| "Monarch's Severance" | Uses the title | **Sovereign's Severance** (or matches the final name) |
+| "Arise: Shadow Soldiers" | His catchphrase and signature power | **Shadow Soldiers**: raising the fallen is a general necromancer idea; the name and look are new |
+| "Monarch's Severance" | Uses the title | **Severance** (or matches the final name) |
 | Sasuke-style eye pattern | Specific design | Our own eye sigils (described in 2.1) |
 | "Dragonmancer" | Name of a Riot skin line | A new name |
 | Blindfolded dragon monk | Reads as Lee Sin | Jade-and-gold dragon-horn circlet plus glowing storm eyes instead |
-| "Rasen-Tempest" | Rasengan in the name | **Spiral Tempest** |
-| Kamehameha cupped-hands beam | Iconic pose | **Dragon's Roar**: the beam fires from his dragon arm as a dragon-head projection, which also fits his theme better |
+| "Rasen-Tempest" | Rasengan in the name | **Spiraling Tempest** |
+| Kamehameha cupped-hands beam | Iconic pose | **Dragon's Roar Beam**: the beam fires from his dragon arm as a dragon-head projection, which also fits his theme better |
 
 **Name options** (pick one each, or bring your own):
 - Shadow champion: *Vesper Kael, the Hollow Sovereign* · *Ren Ashgrave, the Night Regent* · *Sable, the Umbral King*
@@ -89,12 +89,12 @@ what keep AI-made models looking like one game.
 
 | Input | Ability | What it does | Starting numbers |
 |---|---|---|---|
-| Passive | **Shadow Mark** | The 4th hit of the combo marks every enemy it hits (a teal-crimson sigil on the floor under them). Marked enemies take +15% damage from his abilities, get pulled by Crimson Pact, and are the ultimate's targets. | Lasts 6 s |
-| LMB | **Twin Fang** | 4-hit dagger combo: cross-slash → spinning slash (hits all around) → shadow-step lunge → twin impale (narrow, strong, applies Mark). | 6 / 6 / 8 / 18 damage; very short windups (0.04–0.10 s) |
+| Passive | **Shadow Mark** | The 4th hit of the combo marks every enemy it hits (a teal-crimson sigil on the floor under them). Marked enemies take +15% damage from his abilities, get pulled by Blood Sacrifice, and are the ultimate's targets. | Lasts 6 s |
+| LMB | **Twin Fang Combo** | 4-hit dagger combo: cross-slash → spinning slash (hits all around) → shadow-step lunge → twin impale (narrow, strong, applies Mark). | 6 / 6 / 8 / 18 damage; very short windups (0.04–0.10 s) |
 | Space | **Void Flicker** | Dash as a black-teal silhouette, through enemies. Leaves a **Shadow Remnant** where he started, which explodes 0.6 s later. | 5 m; remnant 12 damage, 2.5 m radius |
-| RMB | **Crimson Pact** | Pays 10% of *current* HP (so it can never kill him). A blood ring bursts around him and pulls Marked enemies in. For 5 s: +35% attack speed and 15% lifesteal. | Ring 10 damage, 5 m; cooldown 10 s |
-| Q | **Shadow Legion** | Drives a dagger into the floor. Up to 2 shades rise from enemies killed in the last 8 s nearby (or 2 shadow wolves if none) and fight for 10 s. | 40 mana; cooldown 14 s. Needs enemy AI, so it comes in Phase B |
-| R | **Sovereign's Severance** | Slow-motion beat, draws the katana, then zig-zags through up to 6 Marked (or nearest) enemies within 10 m, slicing each. The cuts burst again as he sheathes. | 25 per slice + 20 delayed burst |
+| RMB | **Blood Sacrifice** | Pays 10% of *current* HP (so it can never kill him). A blood ring bursts around him and pulls Marked enemies in. For 5 s: +35% attack speed and 15% lifesteal. | Ring 10 damage, 5 m; cooldown 10 s |
+| Q | **Shadow Soldiers** | Drives a dagger into the floor. Up to 2 shades rise from enemies killed in the last 8 s nearby (or 2 shadow wolves if none) and fight for 10 s. | 40 mana; cooldown 14 s. Needs enemy AI, so it comes in Phase B |
+| R | **Severance** | Slow-motion beat, draws the katana, then zig-zags through up to 6 Marked (or nearest) enemies within 10 m, slicing each. The cuts burst again as he sheathes. | 25 per slice + 20 delayed burst |
 
 **How he plays:** dart in, combo to Mark, Pact to pull the Marked together and
 speed up, finish with Severance. Low health, high reward.
@@ -124,11 +124,11 @@ under Marked enemies · katana slash as a jagged black-teal tear in the air.
 
 | Input | Ability | What it does | Starting numbers |
 |---|---|---|---|
-| Passive | **Wind Charge** | The spirit builds stacks (max 3): +1 per combo finisher that hits, +1 per dash. His next lightning ability (Spiral Tempest, Dragon's Roar) uses them all: each stack gives +25% size and chains lightning to 1 extra enemy. | Stacks shown as 3 pips by the mana bar |
-| LMB | **Tempest Palm** | 3-hit chain: dragon-claw jab → roundhouse kick (wide arc of wind) → thunder palm (short forward shockwave, big knockback). | 12 / 14 / 30 damage; heavier windups (0.08–0.16 s) |
+| Passive | **Wind Charge** | The spirit builds stacks (max 3): +1 per combo finisher that hits, +1 per dash. His next lightning ability (Spiraling Tempest, Dragon's Roar) uses them all: each stack gives +25% size and chains lightning to 1 extra enemy. | Stacks shown as 3 pips by the mana bar |
+| LMB | **Tempest Palm & Kick** | 3-hit chain: dragon-claw jab → roundhouse kick (wide arc of wind) → thunder palm (short forward shockwave, big knockback). | 12 / 14 / 30 damage; heavier windups (0.08–0.16 s) |
 | Space | **Gale Step** | Dash wrapped in a wind spiral. Leaves a small updraft that knocks enemies back (and later deflects enemy projectiles). Gives +1 Wind Charge. | 5 m; updraft 4 damage, 2 m radius |
-| RMB | **Spiral Tempest** | Charges a spinning sphere of wind and lightning in the dragon palm, lunges forward and slams it down, leaving an **electrified vortex** that pulls enemies to its centre and shocks them. | Charge 0.35 s, lunge 4 m; vortex 3 m for 2 s, 6 damage every 0.25 s; 30 mana; cooldown 6 s |
-| Q | **Dragon's Roar** | The spirit braces behind him; he thrusts the dragon arm and a beam bursts out, shaped like a roaring dragon head, piercing everything in a line. It leaves electrified ground. | Charge 0.4 s; beam 14 m × 1.2 m for 0.6 s, 10 damage every 0.1 s; ground 3 s; 45 mana; cooldown 8 s |
+| RMB | **Spiraling Tempest** | Charges a spinning sphere of wind and lightning in the dragon palm, lunges forward and slams it down, leaving an **electrified vortex** that pulls enemies to its centre and shocks them. | Charge 0.35 s, lunge 4 m; vortex 3 m for 2 s, 6 damage every 0.25 s; 30 mana; cooldown 6 s |
+| Q | **Dragon's Roar Beam** | The spirit braces behind him; he thrusts the dragon arm and a beam bursts out, shaped like a roaring dragon head, piercing everything in a line. It leaves electrified ground. | Charge 0.4 s; beam 14 m × 1.2 m for 0.6 s, 10 damage every 0.1 s; ground 3 s; 45 mana; cooldown 8 s |
 | R | **Twin Dragon Ascension** | He leaps up (can't be hurt) and merges with the spirit. A huge coiled dragon of wind and lightning dives across the arena and leaves a storm vortex that lifts and shocks everything inside. | Vortex 6 m for 4 s, 8 damage every 0.25 s, plus a pull |
 
 **How he plays:** build stacks with heavy combos and dashes, spend them on a big
@@ -244,7 +244,7 @@ Prompts describe the character, never name existing ones. Starting points:
 
 | Phase | What gets built | Done when |
 |---|---|---|
-| **A1: Two champions playable** | `ChampionData`, select screen (placeholder cards), `GameState`. Both combos, both dashes (remnant, updraft), both passives (Mark, Wind Charge), Crimson Pact, Spiral Tempest. Distinct placeholder bodies (tall dark one with glowing eyes and twin daggers; broad one with glowing dragon arm and a floating spirit orb). Toon shader and outline. | You can pick either champion and they feel clearly different on the dummies |
+| **A1: Two champions playable** | `ChampionData`, select screen (placeholder cards), `GameState`. Both combos, both dashes (remnant, updraft), both passives (Mark, Wind Charge), Blood Sacrifice, Spiraling Tempest. Distinct placeholder bodies (tall dark one with glowing eyes and twin daggers; broad one with glowing dragon arm and a floating spirit orb). Toon shader and outline. | You can pick either champion and they feel clearly different on the dummies |
 | **A2: Full kits** | Dragon's Roar beam, both ultimates plus the gauge, ribbon trails, lightning arcs, ability icons in the slots | All 5 abilities per champion work and look distinct |
 | **B: Enemies** | Enemies that chase, attack and hurt you; death and restart. Shadow Legion reuses the same AI with the sides swapped. | A real fight in the Training Gate |
 | **C: Art** | Models, animations and key art replace the placeholders | It looks like the game |

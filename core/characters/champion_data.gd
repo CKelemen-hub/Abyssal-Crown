@@ -21,8 +21,11 @@ extends Resource
 @export_group("Kit")
 @export var weapon: WeaponData
 @export var dash: DashData
-## In slot order: 0 = special (RMB), 1 = cast (Q). The ultimate (R) comes later.
+## In slot order: 0 = special (RMB), 1 = cast (Q).
 @export var abilities: Array[AbilityData] = []
+## The ultimate (R). Kept apart from `abilities`: it is paid for with the ultimate
+## gauge (its gauge_cost) rather than gated by a slot cooldown.
+@export var ultimate: AbilityData
 @export var passive_name: String = ""
 @export_multiline var passive_description: String = ""
 ## Extra damage the champion's abilities deal to marked enemies (0.15 = +15%).
@@ -30,6 +33,13 @@ extends Resource
 ## Stacking charges such as Wind Charge (0 = this champion has none).
 @export var max_charges: int = 0
 @export var charge_name: String = ""
+
+@export_group("Ultimate gauge")
+@export var ultimate_gauge_max: float = 100.0
+## Damage dealt per point of gauge (3 = +1 for every 3 damage). The ultimate's own hits don't count.
+@export var damage_per_gauge_point: float = 3.0
+## Gauge gained each time the champion takes a hit.
+@export var gauge_per_hit_taken: float = 5.0
 
 @export_group("Look")
 ## Which placeholder body to build until a real model exists.

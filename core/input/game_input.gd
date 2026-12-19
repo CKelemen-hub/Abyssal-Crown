@@ -15,6 +15,8 @@ func _enter_tree() -> void:
 	_bind("dash", [KEY_SPACE, KEY_SHIFT], [], [JOY_BUTTON_A])
 	_bind("spell_1", [KEY_K], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_RIGHT_SHOULDER])
 	_bind("spell_2", [KEY_Q], [], [JOY_BUTTON_Y])
+	# Gamepad: LB alone. The LB+RB chord would clash with RB (the special) firing first.
+	_bind("ultimate", [KEY_R], [], [JOY_BUTTON_LEFT_SHOULDER])
 
 
 func _bind(action: StringName, keys: Array = [], mouse_buttons: Array = [], joy_buttons: Array = [], joy_axes: Array = []) -> void:

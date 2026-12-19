@@ -45,6 +45,32 @@ ability should mostly be a new list of existing effects.
 - **Effects are fire-and-forget nodes** created through their static `spawn()`
   helpers; gameplay never waits on a visual.
 
+## Champion kit API (A2-S, 2026-12-19)
+
+- **Ultimate:** `ChampionData.ultimate: AbilityData` (separate from
+  `abilities`), `ultimate_gauge_max` (100), `damage_per_gauge_point` (3),
+  `gauge_per_hit_taken` (5). `Player.ultimate_gauge` is a `Mana`;
+  `Player.ultimate_slot` is the caster slot after the abilities (2 for both
+  champions) and is the slot `cast_failed` reports for the ultimate.
+- **Signals:** `Player.ultimate_changed(current, max_value)` fires on every
+  change and once (deferred) after ready. `Player.damage_dealt(target, info)`;
+  `Hits.deal` emits `damage_dealt` on any attacker that declares it.
+- **Abilities:** `AbilityData.gauge_cost`, `opening_slow_motion`,
+  `opening_time_scale`, `cast_pose` (body poses `katana_draw`, `spirit_brace`,
+  `spirit_merge`). `AbilityEffect.check(ctx) -> String` can refuse a cast before
+  anything is paid (`AbilityCaster.blocked_reason`). `DamageInfo.fills_gauge` and
+  `AbilityContext.fills_gauge` keep the ultimates from refilling the gauge.
+  `AbilityCaster.hold_changed(held)` / `is_held()` and `Player.State.HELD` hold
+  the player during a chain dash or leap.
+- **Effects:** `BeamEffect` (beam with optional shocked ground, cut by walls),
+  `ChainDashEffect` (marked enemies first, else the nearest), `LeapEffect`
+  (optional invulnerability, then a landing effect).
+- **Input:** action `ultimate`, R on keyboard, LB on gamepad (waiting for the
+  user's approval, board I-1).
+- **Visual hooks:** the placeholder visuals sit in `_vfx_*` functions in
+  `beam.gd`, `chain_dash.gd`, `leap.gd`, `player.gd` (`_vfx_ultimate_opening`)
+  and `champion_body.gd`; A2-W swaps them for the VX-1 effects.
+
 ## Performance targets
 
 - 60 fps at 1600×900 on the user's PC, with headroom for about 30 enemies and

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://core/combat/effects/buff_effect.gd" id="s_buff"]
 [ext_resource type="Script" path="res://core/combat/effects/delayed_effect.gd" id="s_delayed"]
 [ext_resource type="Script" path="res://core/combat/effects/projectile_effect.gd" id="s_projectile"]
+[ext_resource type="Script" path="res://core/combat/effects/chain_dash_effect.gd" id="s_chain"]
 
 [sub_resource type="Resource" id="fang_1"]
 script = ExtResource("s_step")
@@ -68,8 +69,8 @@ motion = 2
 
 [sub_resource type="Resource" id="twin_fang"]
 script = ExtResource("s_weapon")
-display_name = "Twin Fang"
-description = "Four quick dagger strikes: cross-slash, spin, shadow-step lunge, twin impale. The impale applies Shadow Mark."
+display_name = "Twin Fang Combo"
+description = "A 4-hit chain with twin curved daggers: ink-black slashes edged in shadow teal. The 4th hit leaves a Shadow Mark under the target."
 combo = Array[ExtResource("s_step")]([SubResource("fang_1"), SubResource("fang_2"), SubResource("fang_3"), SubResource("fang_4")])
 combo_reset_time = 0.4
 blade_length = 0.55
@@ -89,7 +90,7 @@ effect = SubResource("remnant_blast")
 [sub_resource type="Resource" id="void_flicker"]
 script = ExtResource("s_dash")
 display_name = "Void Flicker"
-description = "Dash through enemies as a shadow. A Shadow Remnant stays where you started and explodes 0.6 s later."
+description = "Phase through enemies as black-teal shadow mist. The afterimage left where you started implodes after 0.6 s."
 distance = 5.0
 time = 0.15
 cooldown = 0.3
@@ -106,15 +107,15 @@ flash_size = 1.5
 
 [sub_resource type="Resource" id="pact_buff"]
 script = ExtResource("s_buff")
-buff_name = "Crimson Pact"
+buff_name = "Blood Sacrifice"
 duration = 5.0
 attack_speed_bonus = 0.35
 lifesteal = 0.15
 
 [sub_resource type="Resource" id="crimson_pact"]
 script = ExtResource("s_ability")
-display_name = "Crimson Pact"
-description = "Pay 10% of current health. A blood ring hits everything nearby and pulls marked enemies in. For 5 s: +35% attack speed, 15% lifesteal."
+display_name = "Blood Sacrifice"
+description = "Costs 10% of current health. A crimson circle expands across the floor and yanks marked enemies inward. Then 5 s of lifesteal (15%) and haste (+35% attack speed)."
 health_cost_fraction = 0.1
 cooldown = 10.0
 cast_time = 0.2
@@ -137,7 +138,7 @@ pierce = true
 [sub_resource type="Resource" id="shadow_bolt"]
 script = ExtResource("s_ability")
 display_name = "Shadow Bolt"
-description = "A fast void bolt that pierces every enemy in its path. Stand-in until Shadow Legion arrives."
+description = "A fast void bolt that pierces every enemy in its path. Stand-in until the Shadow Soldiers summon arrives."
 mana_cost = 12.0
 cooldown = 0.3
 cast_time = 0.08
@@ -146,6 +147,36 @@ effects = Array[ExtResource("s_effect")]([SubResource("bolt_shot")])
 color = Color(0.486, 0.227, 0.929, 1)
 hit_stop = 0.03
 shake = 0.1
+
+[sub_resource type="Resource" id="severance_dash"]
+script = ExtResource("s_chain")
+max_targets = 6
+search_radius = 10.0
+prefer_marked = true
+slice_damage = 25.0
+slice_knockback = 0.0
+hop_time = 0.08
+pass_distance = 1.0
+burst_delay = 0.35
+burst_damage = 20.0
+burst_knockback = 3.0
+
+[sub_resource type="Resource" id="severance"]
+script = ExtResource("s_ability")
+display_name = "Severance"
+description = "Ultimate. Draws the back-mounted void katana in a 0.25 s frozen beat and zig-zags through up to 6 marked enemies within 10 m (the nearest if none are marked): 25 damage each. The fracture lines shatter as he sheathes the blade: 20 more each."
+gauge_cost = 100.0
+cooldown = 1.0
+cast_time = 0.1
+recovery = 0.1
+cast_move_factor = 0.0
+opening_slow_motion = 0.25
+opening_time_scale = 0.1
+effects = Array[ExtResource("s_effect")]([SubResource("severance_dash")])
+color = Color(0.31, 0.859, 0.784, 1)
+hit_stop = 0.05
+shake = 0.4
+cast_pose = &"katana_draw"
 
 [resource]
 script = ExtResource("s_champion")
@@ -159,8 +190,9 @@ move_speed = 8.0
 weapon = SubResource("twin_fang")
 dash = SubResource("void_flicker")
 abilities = Array[ExtResource("s_ability")]([SubResource("crimson_pact"), SubResource("shadow_bolt")])
+ultimate = SubResource("severance")
 passive_name = "Shadow Mark"
-passive_description = "The 4th hit of Twin Fang marks enemies for 6 s. Marked enemies take +15% damage from his abilities and are pulled by Crimson Pact."
+passive_description = "The 4th hit of Twin Fang Combo marks enemies for 6 s. Marked enemies take +15% damage from his abilities, are pulled in by Blood Sacrifice and are the targets of Severance."
 bonus_vs_marked = 0.15
 body_style = &"shadow"
 base_color = Color(0.043, 0.055, 0.082, 1)

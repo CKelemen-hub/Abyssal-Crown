@@ -6,3 +6,9 @@ extends Resource
 
 func apply(_ctx: AbilityContext) -> void:
 	pass
+
+
+## Why this effect can't go off right now ("" if it can), for example "no target in
+## range". Asked before the ability is paid for, from physics processing.
+func check(_ctx: AbilityContext) -> String:
+	return ""

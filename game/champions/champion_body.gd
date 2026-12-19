@@ -2,8 +2,12 @@ class_name ChampionBody
 extends Node3D
 ## A champion's placeholder body, built from simple shapes in their palette with
 ## the toon look, until a real model replaces it. Plays attack motions, shows the
-## charge orb, and is used both in the dungeon and on the select screen.
-## Its forward is -Z.
+## charge orb, holds cast poses, and is used both in the dungeon and on the select
+## screen. Its forward is -Z.
+##
+## Cast poses (AbilityData.cast_pose), held from begin_pose() until end_pose():
+## &"katana_draw" (Severance), &"spirit_brace" (Dragon's Roar Beam),
+## &"spirit_merge" (Twin Dragon Ascension). Unknown ids do nothing.
 
 var champion: ChampionData
 ## Gentle breathing motion. Off on the select screen until hovered.
@@ -17,6 +21,10 @@ var _weapons: Array[Node3D] = []
 var _rest_rotation: Array[Vector3] = []
 var _rest_position: Array[Vector3] = []
 var _tween: Tween
+var _katana: Node3D
+var _katana_rest: Transform3D
+var _katana_tween: Tween
+var _pose: StringName = &""
 var _charge_orb: MeshInstance3D
 var _charge_material: StandardMaterial3D
 var _eye_materials: Array[StandardMaterial3D] = []
@@ -154,6 +162,66 @@ func set_awake(awake: bool, instant: bool = false) -> void:
 	tween.tween_property(_aura, "light_energy", energy, 0.3)
 
 
+# --- Cast poses (placeholders; task A2-W swaps in the Stitch effects) --------------
+
+## Holds a cast pose until end_pose(). Empty or unknown ids do nothing.
+func begin_pose(pose: StringName) -> void:
+	end_pose()
+	_pose = pose
+	match pose:
+		&"katana_draw":
+			_vfx_severance_draw()
+		&"spirit_brace":
+			_vfx_roar_spirit_brace()
+		&"spirit_merge":
+			_vfx_ascension_merge()
+
+
+## Lets go of the current cast pose. Cheap when there is none.
+func end_pose() -> void:
+	if _pose.is_empty():
+		return
+	match _pose:
+		&"katana_draw":
+			_vfx_severance_sheathe()
+		&"spirit_brace", &"spirit_merge":
+			if spirit:
+				spirit.settle()
+	_pose = &""
+
+
+## The katana leaves his back for his right hand, blade forward.
+func _vfx_severance_draw() -> void:
+	if _katana == null:
+		return
+	# The katana's hilt is its +Y end: turned so the hilt sits in front of his chest.
+	_move_katana(Transform3D(Basis.from_euler(Vector3(deg_to_rad(90.0), 0.0, 0.0)), Vector3(0.35, 1.1, -0.9)), 0.08)
+
+
+func _vfx_severance_sheathe() -> void:
+	if _katana:
+		_move_katana(_katana_rest, 0.2)
+
+
+func _move_katana(to: Transform3D, duration: float) -> void:
+	if _katana_tween:
+		_katana_tween.kill()
+	_katana_tween = create_tween()
+	_katana_tween.tween_property(_katana, "transform", to, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## The spirit moves right behind him and glows, as if pushing her power into the beam.
+func _vfx_roar_spirit_brace() -> void:
+	if spirit:
+		spirit.brace()
+
+
+## The spirit sinks into him and fades, until the leap has landed.
+func _vfx_ascension_merge() -> void:
+	if spirit:
+		spirit.merge()
+
+
 func _return_to_rest(duration: float, chained: bool) -> void:
 	for i in _weapons.size():
 		var first := i == 0
@@ -238,6 +306,8 @@ func _build_shadow() -> void:
 	var hilt := BoxMesh.new()
 	hilt.size = Vector3(0.05, 0.3, 0.05)
 	_toon_part(hilt, Toon.glowing(Color(0.05, 0.05, 0.08), c.primary_color, 1.5, rim), Vector3(0.0, 0.68, 0.0), katana)
+	_katana = katana
+	_katana_rest = katana.transform
 
 	# Twin daggers, held reverse-grip at the sides.
 	for side in [1.0, -1.0]:
