@@ -19,8 +19,7 @@ alongside S-02 to S-05 (different files).
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| S-02 | **Stage 2: base character.** Proportions, head and face structure, silhouette; untextured. Design per DEC-0004 (characters/shadow.md section 7). Review counts are 110k triangles after smoothing: Stage 3 must bring it down to the 31k budget | Blender Artist | Waiting for approval | `art/characters/shadow/**`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Front, side, rear, three-quarter and game-camera previews inspected; **approved by the user** |
-| S-03 | **Stage 3: detailed modelling.** Face, hair, coat and armour, accessories, weapons, chest emblem as its own part | Blender Artist | Backlog | `art/characters/shadow/**` | Previews from all views inspected; counts reported |
+| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair; **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | In progress: 3a | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
 | S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Backlog | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
 | S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Backlog | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
@@ -65,6 +64,7 @@ Designer inside `game/levels/`; reusable effects stay with the VFX Artist.
 | T-0 | Team structure, workflow and shared docs | 2026-12-19 |
 | T-1 | Git repository with LFS (DEC-0002) | 2026-12-19 |
 | S-01 | Shadow champion Stage 1: reference analysis, approved as Option B (DEC-0004) | 2026-12-19 |
+| S-02 | Shadow champion Stage 2: base character, approved by the user (`shadow_stage2_approved.blend`) | 2026-12-19 |
 | L-1 | Blossom pond starter room, playable (room API in the header of `game/levels/blossom_pond/blossom_pond.gd`; previews in `assets/environment/blossom_pond/previews/`) | 2026-12-19 |
 
 ## Bugs

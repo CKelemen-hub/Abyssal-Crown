@@ -1,0 +1,26 @@
+{
+ "source": "docs/characters/shadow-tech.md section 1.5 (approved Stage 1 plan)",
+ "landmarks": [
+  ["Hair spike tips", 1.95],
+  ["Crown (top of skull)", 1.85],
+  ["Eye line", 1.73],
+  ["Collar top", 1.66],
+  ["Chin", 1.60],
+  ["Neck base", 1.55],
+  ["Shoulder joints", 1.50],
+  ["Emblem centre", 1.40],
+  ["Waist", 1.12],
+  ["Hip joints", 0.96],
+  ["Crotch", 0.89],
+  ["Knees", 0.51],
+  ["Coat hem", 0.45],
+  ["Ankles", 0.085]
+ ],
+ "concept": {
+  "file": "art/characters/shadow/reference/concept_stitch.png",
+  "size_px": [896, 1200],
+  "crown_px_y": 137,
+  "soles_px_y": 1170,
+  "face_centre_px_x": 460
+ }
+}

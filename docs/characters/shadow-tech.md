@@ -8,8 +8,9 @@ counts, bones, sockets and animation clips. The design brief is
 | Stage | Status |
 |---|---|
 | 1 Reference analysis | **Approved by the user, 2026-12-19:** Option B "Hollow Crown" and every recommended answer in 1.12 (DEC-0004; summary in shadow.md section 7) |
-| 2 Base character | In progress |
-| 3 to 6 | Not started |
+| 2 Base character | **Approved by the user, 2026-12-19** (`shadow_v012.blend`, kept as `shadow_stage2_approved.blend`; see "Stage 2: base character" below) |
+| 3 Detailed modelling | In progress, in three parts: 3a face and hair, 3b armour (chest and emblem, shoulders, arms, forearm guards, gauntlets), 3c collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts |
+| 4 to 6 | Not started |
 
 ## Words used in this file
 
@@ -714,6 +715,135 @@ All in `art/characters/shadow/reference/crops/`:
 | `12_waist_armour.png`, `13_coat_tails.png` | Belly plate, hip plates, coat tails |
 | `14_legs_knees.png`, `15_boots_feet.png` | Thighs, knee guards, shins; hidden feet |
 | `20_parts_map.png`, `21_proportions.png` | Annotated sheets |
+
+---
+
+## Stage 2: base character
+
+Status: waiting for the user's approval. Latest file:
+`art/characters/shadow/blender/shadow_v012.blend` (A-pose, facing -Y, origin
+on the floor between the feet, metres). `shadow_stage2_approved.blend` is
+made only after approval.
+
+### What was built
+
+Untextured grey model, one numbered script per step in
+`art/characters/shadow/scripts/`, each saving the next version (log:
+`blender/version_log.txt`). Re-running 01 to 06d in order rebuilds it.
+
+| Step | Script | Version | Parts |
+|---|---|---|---|
+| 01 | `01_setup.py` | v001 | Units, collections, concept plane `REF_concept`, landmark guide lines `REF_guide_*` |
+| 02 | `02_body.py` | v002, v003 | `shadow_body`: lofted rings (torso 16, legs 10, arms 8), edge rings on every joint, subdivision 2 |
+| 03 | `03_head.py` | v004 | `shadow_head` (jaw, chin, nose, brow, eye sockets, mouth area), `shadow_ear_L/R` |
+| 04 | `04_hands.py` | v005 | `shadow_hand_L` relaxed, `shadow_hand_R` loose fist (grip frame stored as custom properties) |
+| 05 | `05_eyes.py` | v006 | `shadow_eye_L/R` lens shapes in the sockets |
+| 06a | `06a_hair.py` | v007 | `shadow_hair` (scalp cap, 7 crown locks, 13 filler locks), `shadow_hair_forelock` (separate object) |
+| 06b | `06b_collar_shoulders.py` | v008 | `shadow_collar` (two front points), `shadow_pauldron_L/R` (3 plates with fang edges), `shadow_pauldron_spike_L/R` |
+| 06c | `06c_coat_belt_boots.py` | v009, v011 | `shadow_coat` (6 panels, jagged hem), `shadow_belt` with belly point, `shadow_boot_L/R` |
+| 06d | `06d_weapons.py` | v010, v012 | `shadow_sword`, `shadow_scabbard`, `shadow_sword_tassel` on the back; `shadow_dagger_R` in the right fist, `shadow_dagger_L` standing by the left foot |
+
+Shared helpers in `art/scripts/`: `blend_io.py` (versioned saves, never
+overwrites, refuses "approved" names), `shape_utils.py` (rings, lofts, blades),
+`render_previews.py` (Workbench clay previews, game camera, chart),
+`report.py` (counts), `compose_sheet.py` (review sheets).
+
+Weapons keep their own frame (origin at the grip, or the guard for the sword
+and scabbard; local +Z towards the tip, +X towards the edge), so Stage 5 can
+parent them to sockets. That is why `report.py` lists them as having
+unapplied rotation. That is intended until Stage 6.
+
+### Counts (report.py, v012)
+
+Stage 2 counts are for the review only. Nothing here is optimised yet.
+Full table: `art/characters/shadow/previews/stage2_counts.txt`.
+
+| Collection | Cage tris | After modifiers |
+|---|---|---|
+| HEAD (head 10,800, hair 4,338) | 16,432 | 33,240 |
+| BODY | 2,852 | 28,096 |
+| OUTFIT | 3,352 | 28,576 |
+| ARMOUR | 3,083 | 19,136 |
+| WEAPONS | 1,206 | 1,206 |
+| **Total** | **26,925** | **110,254** |
+
+Materials: none yet (only `M_shadow_ref` on the concept plane). No armature.
+
+### Landmarks measured (chart preview)
+
+Hair tips 1.95 to 1.97 m, crown 1.85, eyes 1.73, collar 1.665 at the sides
+with points to about 1.70, chin 1.60, shoulder joints 1.50, waist/belt 1.12,
+hips 0.96, crotch 0.87, knees 0.51, coat hem 0.45 to 0.50 with points down
+to 0.30 to 0.33, ankles 0.085. Across the guards 0.70 m (plan 0.64). At the
+game camera the character is 100 px tall in a 1600 × 900 window (plan
+estimate 100 to 150 px).
+
+### Deviations from the plan, and why
+
+- **Nose and mouth lower** than table 1.5 (nose base about 1.668, mouth about
+  1.636). I measured the face crop: the nose base is at about 74 % and the
+  mouth at about 87 % of the head height.
+- **Sword angle 65 degrees, not 60.** With a 1.00 m scabbard the plan's
+  numbers can't all hold. I kept the pommel position (about x -0.31,
+  z 1.90). The mouth is at 1.58 behind the right shoulder and the tip is at
+  about 0.68, just outside the left hip. The distance behind the back is
+  fitted to the body with a 1.2 cm gap. A straight scabbard leaves a larger
+  gap at mid-back. The back armour and a strap fill it in Stage 3.
+- **Hair is locks, not one mass.** The plan said a single mass for Stage 2.
+  One mass couldn't show the crown and forelock, so I blocked it as 7 crown
+  locks, fillers and the forelock.
+- **Right hand is a display fist** holding the dagger in reverse grip. It is
+  for the review only. Stage 3 builds both gauntlet hands neutral, and the
+  grip comes from the rig.
+- **Left dagger stands beside the left foot**, because the design has no
+  sheaths.
+- **Shoulder guards a little wider** than 0.64 m (0.70 m across).
+- **Belt and belly point added** as a block, so the coat has something to
+  hang from. The layered waist armour is Stage 3.
+
+### Known weaknesses (Stage 3 work)
+
+- **Face:** reads as a blank grey mask. Brows and irises are painted in
+  Stage 4. Brow, cheek and mouth shapes need the detailed pass. The head is a
+  dense sculpt-style mesh (10.8k triangles). Stage 3 retopologises it to about
+  1.5k with loops round the eyes and mouth for blink and expression shape keys.
+- **Hair:** the locks still read partly as separate horns on a smooth cap.
+  The hairline rim is hard. The back and nape locks are thin. Stage 3 adds
+  25 to 35 layered locks with wider, flatter roots that merge into the mass.
+- **Collar:** a plain band. It needs the folded inner face and the crimson
+  lining.
+- **Shoulder guards:** simple plates. They need bevelled rims and
+  better-shaped fang points.
+- **Torso, arms and legs** are the bare base body. Chest chevron plates, the
+  emblem recess, forearm guards and fins, gauntlets, thigh and knee plates
+  and greaves come in Stage 3.
+- **Coat:** straight panels without drape. Stage 3 adds the cloth drape or
+  lattice shaping and lets the panels overlap more.
+- **Boots:** plain lofted blocks. Toe plates and shin guards are Stage 3.
+- **Weapons:** simple blocks. The broken-ring guard, fang pommel and blade
+  outlines get their real shapes in Stage 3. Glow edges get their own
+  material slots in Stage 4.
+- **Ears:** simple discs.
+- **Counts:** about 110k triangles after modifiers. Stage 3 bakes in
+  subdivision only where needed, then cleans up and counts again toward the
+  budget in 1.7.
+
+### Previews
+
+All in `art/characters/shadow/previews/`:
+
+- `stage2_sheet.png`: overview with labels.
+- `stage2_front/side/rear/tq/tq_l.png`: front, side, rear and both
+  three-quarter views.
+- `stage2_game.png`: game camera, enlarged.
+- `stage2_game_small.png` and `stage2_game_small_x4.png`: real size.
+- `stage2_game_silhouette_x3.png` and `stage2_front_silhouette.png`:
+  silhouettes.
+- `stage2_front_vs_concept.png`: front view next to the concept at the
+  same height.
+- `stage2_chart.png`: height chart with the capsule.
+- `stage2_head_front.png` and `stage2_head_tq.png`: head close-ups.
+- `wip/`: the earlier progress sheet.
 
 ---
 

@@ -1,0 +1,12 @@
+shadow_v001.blend  2026-12-19 02:53  01_setup.py  setup: units, collections, concept plane, landmark guides
+shadow_v002.blend  2026-12-19 02:58  02_body.py  lofted base body, A-pose, subdivision 2
+shadow_v003.blend  2026-12-19 03:07  02_body.py  lofted base body, A-pose, subdivision 2
+shadow_v004.blend  2026-12-19 03:07  03_head.py  head structure (slice field + features), simple ears
+shadow_v005.blend  2026-12-19 03:12  04_hands.py  simple hands: left relaxed, right loose fist (dagger display grip)
+shadow_v006.blend  2026-12-19 03:13  05_eyes.py  eye lenses placed in the sockets
+shadow_v007.blend  2026-12-19 03:18  06a_hair.py  hair block: scalp cap, 7-spike crown, fillers, forelock
+shadow_v008.blend  2026-12-19 03:21  06b_collar_shoulders.py  collar block (front points), layered shoulder guards with spikes
+shadow_v009.blend  2026-12-19 03:23  06c_coat_belt_boots.py  coat tails (6 panels, jagged hem), belt, boot blocks
+shadow_v010.blend  2026-12-19 03:28  06d_weapons.py  weapon blocks: sword, scabbard, tassel on the back; fang knives
+shadow_v011.blend  2026-12-19 03:30  06c_coat_belt_boots.py  coat tails (6 panels, jagged hem), belt, boot blocks
+shadow_v012.blend  2026-12-19 03:30  06d_weapons.py  weapon blocks: sword, scabbard, tassel on the back; fang knives
