@@ -35,3 +35,4 @@ What changes, who is affected, what follows.
 | [0001](0001-team-structure.md) | Team structure, ownership and approvals | Accepted (requested by the user, 2026-12-19) |
 | [0002](0002-version-control.md) | Put the project under Git version control (local, with LFS) | Accepted (by the user, 2026-12-19) |
 | [0003](0003-character-modelling-approach.md) | Characters are modelled in Blender by the Blender Artist, in six stages | Accepted (user's brief, 2026-12-19) |
+| [0004](0004-shadow-design-adjustments.md) | Shadow champion design adjustments at the Stage 1 gate | Accepted (by the user, 2026-12-19) |

@@ -32,6 +32,9 @@ wind-and-lightning dragon martial artist with a spirit companion.
 **Name options** (pick one each, or bring your own):
 - Shadow champion: *Vesper Kael, the Hollow Sovereign* · *Ren Ashgrave, the Night Regent* · *Sable, the Umbral King*
 - Storm champion: *Ryun, the Storm Dragon Disciple* · *Tenkai, the Jade Tempest* · *Sora Lianfeng, Fist of the Gale Dragon*
+  (Note, 2026-12-19: "Storm Dragon" is also the name of a skin for the same
+  blindfolded monk character, so the first option's title should change when
+  final names are picked.)
 - Spirit companion: *Seren* · *Aoi* · *Lumi*
 
 ---

@@ -16,23 +16,26 @@ Blender Artist from Stage 1 on.
 
 ## 2. References
 
-- **Primary:** the user's concept illustration (`image_1.png`). **Not received
-  yet**; it goes into `art/characters/shadow/reference/`.
+- **Primary:** the user's concept illustration,
+  `art/characters/shadow/reference/concept_stitch.png` (received 2026-12-19, from
+  the Stitch export). The user's words: "take it as a reference, you can
+  customise it". It shows the character plus flames, lightning and a dungeon
+  background; only the character is modelled.
 - Written look: champions.md section 2.1, and the model-sheet prompt in
   section 6.
-- Where sources disagree, the concept art wins for appearance and the user
-  decides anything it doesn't settle (section 7).
+- Where sources disagree, the decisions in section 7 win, then the concept
+  art; the user decides anything neither settles.
 
 ## 3. Look
 
 Dark, intimidating supernatural warrior.
 
 - Male, lean and athletic, pale skin, sharp angular face.
-- Spiky black hair: a big part of his silhouette.
+- Spiky black hair shaped as a crown, one swept forelock: a big part of his
+  silhouette (section 7).
 - Heterochromatic glowing eyes (colours: see section 7).
-- Dark high-collared clothing; black segmented armour; pronounced shoulder and
-  forearm armour; layered waist armour with flowing dark cloth (long coat tails
-  in the earlier design).
+- Dark, stiff, high collar; black segmented armour; pronounced shoulder and
+  forearm armour; layered waist armour and long split coat tails.
 - Sword carried on the back, hilt over the right shoulder; shadow-themed weapon
   design. Twin daggers for the combo.
 - A magical emblem on the chest: a **separate emissive part**, with an original
@@ -51,8 +54,8 @@ secondary (`#7C3AED`), cyan-teal accents (`#14B8A6`), crimson used sparingly
 
 - About **1.85 m** to the top of the head, hair to about 1.95 m. That matches the
   gameplay collision capsule (1.8 m tall, 0.4 m radius) and today's placeholder.
-- Heroic anime proportions, around 7 to 7.5 heads tall. Stage 1 confirms them
-  from the concept art.
+- Heroic anime proportions, 7.5 heads tall (decided at Stage 1; landmark
+  heights in shadow-tech.md section 1.5).
 - Readable from the game camera: hair spikes, collar, shoulder armour, the sword
   across the back and glowing accents carry the silhouette.
 
@@ -87,20 +90,37 @@ up or slow them down.
 | `select_idle` | Select-screen pose | yes | |
 | Later | Ultimate (sword draw and dash cuts), summon | | |
 
-## 7. Open questions for Stage 1
+## 7. Design decided at Stage 1 (DEC-0004, accepted by the user 2026-12-19)
 
-The sources disagree here. Stage 1 says what the concept art shows; the user
-decides the rest.
+Option B, "Hollow Crown", with every recommended choice. These override the
+concept art wherever they differ. Details: shadow-tech.md sections 1.4 and 1.5.
 
-1. **Eye colours:** the Blender brief says one red, one violet; champions.md
-   says left teal with a violet ring, right crimson.
-2. **Weapons:** the brief mentions a sword on the back. The game's combo uses
-   twin daggers, and the ultimate the sword. If the art shows no daggers, either
-   daggers are added (worn at the hips) or the combo changes to the sword, which
-   is a design decision.
-3. **Coat or waist cloth:** long split coat tails (earlier design) or layered
-   waist armour with flowing cloth (brief), or both.
-4. **Emblem and armour motifs:** must be original shapes, not borrowed symbols.
+1. **Eyes:** left eye teal with a thin violet outer ring; right eye crimson with
+   one fang-shaped sigil inside a broken circle. No concentric rings. The sigil
+   stays a single shape.
+2. **Weapons:** twin curved daggers ("fang knives", 0.63 m in all) in reverse
+   grip for the combo; a 1.30 m single-edged sword in a scabbard clipped to the
+   back armour, hilt over the right shoulder. During the ultimate the daggers
+   dissolve into shadow (an effect); no sheaths.
+3. **Coat and waist:** both layered waist armour and long split coat tails
+   (6 panels, about mid-calf) with a jagged, angular hem and no see-through
+   holes.
+4. **Emblem and motifs:** an inverted hollow crown on the chest (five points
+   facing down like fangs, empty centre, a crack through the band). Armour
+   plate tips end in downward fang points ("fang crown" motif). Sword guard
+   shaped as a broken ring, pommel as a downward fang, crimson tassel cord with
+   a dark violet stone.
+5. **Hair:** blue-black, a crown of about 7 long blade-like spikes swept up and
+   back; shorter sides showing the ear tips; no curtain of bangs between the
+   eyes. One long forelock from a left parting sweeps to his right and ends at
+   the right cheekbone, with an ash-violet streak.
+6. **Collar:** high, stiff and angular, front edges cut into two sharp points,
+   crimson lining.
+7. **Proportions:** 7.5 heads tall, 1.85 m to the crown, hair tips at 1.95 m.
+8. **Glow:** armour seams glow mostly on the chest around the emblem, the
+   forearms and the blade edges, with only a few lines on the legs.
+9. **Effects:** shadow tears with teal edges and violet cores; no lightning
+   (lightning belongs to the storm champion).
 
 ## 8. Stages and approvals
 
