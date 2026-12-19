@@ -57,8 +57,7 @@ and the final boss lists the map's archetypes. The framework is reusable, in
 ## Scope of the first game
 
 - Two champions (`shadow`, `storm`).
-- One dungeon theme (one map): 3 archetypes × 3 tiers, 3 mini-bosses, 1 final
-  boss.
+- One dungeon theme (first map: **Hollow Abyss**, user's choice 2026-12-19; rooms in `art/environment/hollow_abyss/reference/`): 3 archetypes (`abyss_juggernaut`, `abyss_revenant`, `abyss_wraith`) × 3 tiers, 3 mini-bosses, 1 final boss (**The Hollow Sovereign**).
 - Out of scope: multiplayer, open world, crafting, a story campaign.
 
 ## Roadmap

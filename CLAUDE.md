@@ -82,6 +82,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 - **Approvals settled (`DEC-0006`):** `ultimate` on R / gamepad LB; storm + spirit Stage 1 gate approved (ready for Stage 2); canonical champion/ability names applied.
 - **VFX (`VX-1` + `VX-1b`):** All 10 champion ability VFX are built, upgraded against `art/reference/vfx/*.mp4`, wired in, rendered in `core/feel/gallery/vfx_gallery.tscn`, and verified by the 25-step smoke test.
 - **Models:** Shadow Stage 3a (face & spiky black hair in `shadow_v015.blend`) accepted by the user; **S-03b (armour)** is next. Storm Stage 2 (`ST`) is Ready.
+- **First dungeon map:** **Hollow Abyss** (user's choice 2026-12-19; 4 room concepts pulled in R-7 under `art/environment/hollow_abyss/reference/`).
 - **Next ready tasks:** see `docs/board.md` (`S-03b`, `ST`, `B-1`, `C-1`, `S-0V`, `Q-1`, `L-2`).
 
 ## Team

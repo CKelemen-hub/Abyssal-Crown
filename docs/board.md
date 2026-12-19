@@ -65,7 +65,7 @@ puts the effects into the abilities afterwards.
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Backlog: can start any time (a new `core/` area needs the user's yes) |
-| B-2 | The maps' enemies, mini-bosses and final bosses, built from the Stitch designs (R-3: two maps, the Hollow Abyss and the Frozen Alps) | Systems Engineer, Blender Artist, VFX Artist | Backlog: after B-1 |
+| B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (user's choice 2026-12-19; rooms pulled in R-7 under `art/environment/hollow_abyss/reference/`, enemies/boss in R-3 & R-5) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | Backlog: after B-1 |
 | ST | Storm champion model, Stages 2 to 6 (Stage 1 is ST-1) | Blender Artist | Ready (Stage 1 gate approved, DEC-0006) |
 
 ## Done
@@ -89,6 +89,7 @@ puts the effects into the abilities afterwards.
 | DEC-0006 | Approvals recorded: I-1 (`ultimate` on R / LB), N-2 (storm Stage 1 gate), N-1 (canonical names set in docs & `.tres`) | 2026-12-19 |
 | VX-1b | All 4 remaining VFX built & wired (`SpiritBeam`, `DimensionSlash`, `TempestDragon`, `ShadowPortal`); all 6 existing VFX upgraded against `art/reference/vfx/*.mp4`; gallery rendered & inspected; smoke test 25/25 pass | 2026-12-19 |
 | S-03a | Shadow face and spiky black hair accepted by the user (`shadow_v015.blend`); next is S-03b armour | 2026-12-19 |
+| R-7 | Pulled the 4 Hollow Abyss room concepts (`art/environment/hollow_abyss/reference/stitch_*.jpg`); set Hollow Abyss as the first dungeon map | 2026-12-19 |
 
 ## Bugs
 
