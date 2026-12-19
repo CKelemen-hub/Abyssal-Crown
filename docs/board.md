@@ -13,7 +13,7 @@ Blocked (waiting on something outside the team).
 |---|---|---|
 | I-1 | Input map change (workflow section 6): new action `ultimate` on R (gamepad LB; champions.md said LB+RB, but RB already fires the special on press). Built in A2-S | The user's yes |
 | N-1 | Borrowed words in the Stitch sheets (CLAUDE.md rules 1 and 9): the champion headings "Shadow Monarch", the ability words "Arise", "Monarch's" and "Rasen-", and the notes "Sharingan", "Rinnegan", "Rasengan" and "Kamehameha". Also, the shadow placeholder title "The Hollow Sovereign" is now the name of the Hollow Abyss boss. Until the user renames them in Stitch, the game uses the Stitch names with only the borrowed word left out | The user renames them in Stitch |
-| N-2 | Storm look: the R-4 turnarounds still keep the features that read as a famous game champion (eye band, one dragon arm with a gold gauntlet, white top-knot, open gi, beads). The user is re-pulling everything from Stitch, with the spirit wife floating beside him; storm modelling starts from that pull (read the newest screens in the Stitch project) | The user's new Stitch pull |
+| N-2 | Storm Stage 1 gate (workflow section 6): the re-pull (R-5) is done and storm's turnaround is unchanged (storm, and the spirit companion floating beside him). Before Stage 2: the user's yes to build storm and the spirit as drawn, despite the resemblance in storm-tech.md section 3, and to the plan in section 5 (budgets, separate meshes, sockets, the spirit as her own file) | The user's yes |
 
 ## Shadow champion: model and integration
 
@@ -22,7 +22,7 @@ alongside S-02 to S-05 (different files).
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair; **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | In progress: 3a draft done (`shadow_v015.blend`, head 7,410 triangles). Its hair is spikier and its bangs thinner than the Stitch picture: fix against `stitch_shadow_turnaround` (the user's choice over the 6-view, DEC-0005), then 3b. Waits for the user's re-pull in case the shadow sheets change | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
+| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair; **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | In progress: 3a draft done (`shadow_v015.blend`, head 7,410 triangles). Its hair is spikier and its bangs thinner than the Stitch picture: fix against `stitch_shadow_turnaround` (the user's choice over the 6-view, DEC-0005), then 3b. The re-pull (R-5) kept that sheet unchanged | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
 | S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Backlog | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
 | S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Backlog | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
@@ -35,8 +35,8 @@ in characters/shadow.md section 6. Making them is a later task after S-06.
 
 ## Starter room: the blossom pond
 
-The user's concept (`art/environment/blossom_pond/reference/concept_stitch.webp`,
-drawn as a boss room) becomes the starter room now, with the training dummies.
+The user's concept (an earlier Stitch picture drawn as a boss room, removed in
+R-5 and still in Git history) becomes the starter room now, with the training dummies.
 Runs alongside S-02 (no shared files).
 
 | ID | Task | Owner | Status | Claims | Done when |
@@ -59,7 +59,7 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Part done: effects 1, 2, 3, 6, 7, 8 (in `docs/vfx.md`). VX-1b, effects 9, 5, 10, 4: waits for the user's re-pull | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
+| VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Part done: effects 1, 2, 3, 6, 7, 8 (in `docs/vfx.md`). VX-1b, effects 9, 5, 10, 4: ready (the ability sheets are unchanged in R-5) | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
 | C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Backlog | `core/camera/**` | Screenshot of the leap shows the arena steady |
 
 ## Other work

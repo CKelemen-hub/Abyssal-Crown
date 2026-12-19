@@ -16,9 +16,11 @@ Blender Artist from Stage 1 on.
 
 ## 2. References
 
-- **Primary:** the user's concept illustration,
-  `art/characters/shadow/reference/concept_stitch.png` (received 2026-12-19, from
-  the Stitch export). The user's words: "take it as a reference, you can
+- **Primary (from R-5):** the Stitch shadow turnaround,
+  `art/characters/shadow/reference/stitch_shadow_turnaround.jpg`, and the ability
+  sheet's in-game model picture (DEC-0005). The concept illustration below,
+  `concept_stitch.png`, was removed in R-5 and stays in Git history. It was the
+  first primary reference (received 2026-12-19, from the Stitch export). The user's words: "take it as a reference, you can
   customise it". It shows the character plus flames, lightning and a dungeon
   background; only the character is modelled.
 - Written look: champions.md section 2.1, and the model-sheet prompt in

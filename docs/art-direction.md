@@ -52,7 +52,8 @@ accents bright cyan and electric blue (Turquoise Wind `#22D3EE`, Electric Blue
 **Environment (the blossom pond, the starter room today):** deep teal-green
 stone and moss, near-black silhouettes, a softly glowing pink blossom tree,
 cyan and violet lanterns, cool moonlight from behind, mist and rain. Reference:
-`art/environment/blossom_pond/reference/concept_stitch.webp`.
+the user's earlier concept picture, removed from the project in the R-5 pull
+(still in Git history); Stitch has no map screens yet.
 
 ## Effect colour language
 
