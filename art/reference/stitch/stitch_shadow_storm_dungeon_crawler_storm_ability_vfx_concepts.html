@@ -1,0 +1,382 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dragonmancer — Ability &amp; VFX Concepts</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3bc682e53e4b3bea===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4FDBC8',
+        'on-primary': '#003731',
+        'primary-container': '#14B8A6',
+        'on-primary-container': '#00423B',
+        'secondary': '#5DE6FF',
+        'on-secondary': '#00363E',
+        'secondary-container': '#00CBE6',
+        'on-secondary-container': '#00515D',
+        'tertiary': '#FFB3B6',
+        'on-tertiary': '#68001A',
+        'tertiary-container': '#FF7B86',
+        'on-tertiary-container': '#7A0020',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#10131A',
+        'on-background': '#E0E2EC',
+        'surface': '#10131A',
+        'surface-dim': '#10131A',
+        'surface-bright': '#363941',
+        'surface-container-lowest': '#0B0E15',
+        'surface-container-low': '#191B23',
+        'surface-container': '#1D2027',
+        'surface-container-high': '#272A32',
+        'surface-container-highest': '#32353D',
+        'on-surface': '#E0E2EC',
+        'surface-variant': '#3C4947',
+        'on-surface-variant': '#BBCAC6',
+        'outline': '#859490',
+        'outline-variant': '#3C4947',
+        'inverse-surface': '#E0E2EC',
+        'inverse-on-surface': '#2D3038',
+        'inverse-primary': '#006B5F',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'aura-reveal': '300ms',
+        'panel-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'aura-reveal': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'aura-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    .concept-card { transition: border-color 180ms ease-out, background-color 180ms ease-out, transform 180ms ease-out; }
+    .concept-card:hover { transform: translateY(-2px); }
+    .concept-card.is-picked { border-color: #5DE6FF; background-color: #1D2027; }
+    @keyframes stormPulse {
+      0%, 100% { opacity: 0.7; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .vfx-anim { animation: stormPulse 2.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .vfx-anim { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased p-gutter-xl">
+  <div class="w-full flex flex-col gap-gutter-lg">
+
+    <!-- Header + Color Concept Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+      <div>
+        <span class="font-body text-label-sm text-secondary uppercase tracking-widest" data-design-text-token="label-sm">Wind (Spirit Companion) • Electricity / Dragon Energy</span>
+        <h2 class="font-display text-headline-lg text-on-surface mt-gutter-xs" data-design-text-token="headline-lg">Dragonmancer — 2 Concepts Per Ability</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline-variant">
+          <span class="w-3 h-3 rounded-full bg-secondary"></span>
+          <span class="font-body text-label-sm text-on-surface-variant" style="font-family: &#39;Source Code Pro&#39;, monospace;">#5DE6FF Storm Cyan</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline-variant">
+          <span class="w-3 h-3 rounded-full bg-secondary-container"></span>
+          <span class="font-body text-label-sm text-on-surface-variant" style="font-family: &#39;Source Code Pro&#39;, monospace;">#00CBE6 Turquoise Wind</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline-variant">
+          <span class="w-3 h-3 rounded-full bg-on-surface"></span>
+          <span class="font-body text-label-sm text-on-surface-variant" style="font-family: &#39;Source Code Pro&#39;, monospace;">#E0E2EC Spirit Silver</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ability Rows -->
+    <div class="flex flex-col gap-gutter-md" id="ability-list">
+
+      <!-- 1. LMB: Tempest Palm & Kick -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">LMB</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Tempest Palm &amp; Kick — Basic Attack</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">3-Hit Martial Chain • Builds Wind Stacks</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="lmb" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept A — Dragon-Claw Shockwaves</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M24 34 Q95 8 174 22" stroke="#5DE6FF" stroke-width="3.5" stroke-linecap="round"></path>
+                <path d="M36 22 L150 28" stroke="#00CBE6" stroke-width="2" stroke-dasharray="6 4"></path>
+                <circle cx="164" cy="24" r="9" stroke="#5DE6FF" stroke-width="2"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Translucent turquoise dragon-claw trails on jab and roundhouse kick, ending in a crisp Storm Cyan (<span class="text-secondary">#5DE6FF</span>) thunder-palm cone.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Fist `Trail3D` ribbons + cone shockwave `.glb` + electric sparks.</p>
+          </button>
+
+          <button type="button" data-row="lmb" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept B — Spirit Echo Strikes</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M25 28 C65 10, 125 38, 175 18" stroke="#E0E2EC" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M35 34 C75 16, 130 40, 180 24" stroke="#5DE6FF" stroke-width="2.5" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> His Spirit Wife&#39;s silver-turquoise wind ribbons whip forward on the 2nd &amp; 3rd hit, adding a delayed chain-lightning arc between nearby foes.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Spirit ribbon `ImmediateMesh` + `Line2D/3D` jagged chain lightning.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Space: Gale Step -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">SPACE</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Gale Step — Dash</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Updraft Knockback • +1 Wind-Charged Stack</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="space" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept A — Swirling Wind Cyclone</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <ellipse cx="48" cy="24" rx="18" ry="12" stroke="#00CBE6" stroke-width="2" stroke-dasharray="10 4"></ellipse>
+                <path d="M66 24 L158 24" stroke="#5DE6FF" stroke-width="2.5"></path>
+                <path d="M76 16 L148 16" stroke="#E0E2EC" stroke-width="1" stroke-dasharray="4 4"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Spirit Wife wraps him in a tight turquoise wind-spiral; leaves a spinning mini-cyclone at origin that deflects incoming projectiles.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Rotating cone `.glb` with scrolling wind-streak alpha `.gdshader`.</p>
+          </button>
+
+          <button type="button" data-row="space" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept B — Thunder-Flash Afterimage</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M26 26 L68 18 L92 30 L138 16 L176 24" stroke="#5DE6FF" stroke-width="2.5" stroke-linejoin="round"></path>
+                <circle cx="176" cy="24" r="6" fill="#5DE6FF" fill-opacity="0.5"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Electric-blue bolt dash leaving a translucent silver-cyan wind silhouette of his Spirit Wife that bursts outward with a pressure wave.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: `Line3D` lightning trail + Fresnel-glow afterimage mesh.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. RMB: Spiraling Rasen-Tempest -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">RMB</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Spiraling Rasen-Tempest — Special Ability</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Rasengan-Inspired • Electrified Vortex Pull</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="rmb" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept A — Compressed Storm Sphere</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <circle cx="100" cy="24" r="16" stroke="#5DE6FF" stroke-width="2.5"></circle>
+                <circle cx="100" cy="24" r="10" stroke="#00CBE6" stroke-width="2" stroke-dasharray="6 3"></circle>
+                <circle cx="100" cy="24" r="4" fill="#E0E2EC"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Compresses turquoise wind and white-blue lightning into a tight spinning orb in his palm, slamming down into a lingering vortex dome.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Multi-shell rotating `SphereMesh` + polar UV-swirl `.gdshader`.</p>
+          </button>
+
+          <button type="button" data-row="rmb" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept B — Orbiting Dragon Ring Slam</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <ellipse cx="100" cy="24" rx="44" ry="14" stroke="#5DE6FF" stroke-width="2"></ellipse>
+                <ellipse cx="100" cy="24" rx="28" ry="8" stroke="#00CBE6" stroke-width="1.5" stroke-dasharray="8 4"></ellipse>
+                <circle cx="100" cy="24" r="6" fill="#5DE6FF"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Two miniature turquoise wind-serpents orbit his fist before diving into the floor, creating a flat electrified whirlpool that pulls enemies inward.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Orbiting ribbon trails + ground vortex `Decal` + `GPUParticles3D`.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Q: Dragon's Roar Beam -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">Q</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Dragon&#39;s Roar Beam — Cast</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Kamehameha-Inspired • Piercing Line + Shocked Floor</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="q" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept A — Twin-Helix Spirit Beam</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <line x1="16" y1="24" x2="184" y2="24" stroke="#E0E2EC" stroke-width="6" stroke-linecap="round"></line>
+                <line x1="16" y1="24" x2="184" y2="24" stroke="#5DE6FF" stroke-width="12" stroke-opacity="0.35" stroke-linecap="round"></line>
+                <path d="M22 24 Q60 8 98 24 T174 24" stroke="#00CBE6" stroke-width="2"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Spirit Wife clasps hands behind him; a blinding white-cyan energy core fires forward wrapped in twin spiraling turquoise wind-helices.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: `CylinderMesh` core + outer helix ribbon mesh with UV scroll.</p>
+          </button>
+
+          <button type="button" data-row="q" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept B — Roaring Dragon-Head Torrent</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M18 24 L150 24 L178 14 L168 24 L178 34 L150 24" stroke="#5DE6FF" stroke-width="3" stroke-linejoin="round"></path>
+                <line x1="18" y1="24" x2="150" y2="24" stroke="#E0E2EC" stroke-width="4"></line>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Fires a roaring translucent Eastern dragon head at the tip of the beam that jaws open on impact, leaving electrified scorch marks on the floor.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Stylized dragon-head `.glb` tip + beam cylinder + floor lightning decals.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. R: Twin Dragon Ascension -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">R</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Twin Dragon Ascension — Ultimate</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Spirit Merge • Arena-Wide Dragon Vortex</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="r" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept A — Coiled Tempest Dragon Dive</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M26 36 C56 8, 92 40, 122 14 C146 -4, 166 28, 180 18" stroke="#5DE6FF" stroke-width="3.5" stroke-linecap="round"></path>
+                <path d="M26 30 C56 2, 92 34, 122 8" stroke="#00CBE6" stroke-width="1.5" stroke-dasharray="5 3"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Spirit Wife merges into his aura; a massive coiled turquoise-and-blue Eastern Dragon spirals down from the sky, erupting a towering lightning typhoon.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: `Path3D` dragon spline animation + towering `GPUParticles3D` vortex.</p>
+          </button>
+
+          <button type="button" data-row="r" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-secondary">Concept B — Twin-Spirit Celestial Typhoon</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-secondary text-on-secondary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <ellipse cx="100" cy="24" rx="64" ry="16" stroke="#5DE6FF" stroke-width="2"></ellipse>
+                <ellipse cx="100" cy="24" rx="40" ry="10" stroke="#E0E2EC" stroke-width="1.5" stroke-dasharray="6 4"></ellipse>
+                <line x1="100" y1="4" x2="100" y2="44" stroke="#5DE6FF" stroke-width="2.5"></line>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Dragonmancer and his Spirit Wife orbit in opposite directions, summoning two intertwining dragons (silver-wind &amp; blue-lightning) that slam together.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Dual `PathFollow3D` dragon ribbons + central lightning pillar + hit-stop.</p>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.concept-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = btn.dataset.row;
+        document.querySelectorAll(`.concept-card[data-row="${row}"]`).forEach(sibling => {
+          sibling.classList.remove('is-picked');
+          sibling.querySelector('.badge-pick').classList.add('hidden');
+        });
+        btn.classList.add('is-picked');
+        btn.querySelector('.badge-pick').classList.remove('hidden');
+      });
+    });
+  </script>
+
+
+</body></html>

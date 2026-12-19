@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadow Monarch — Ability &amp; VFX Concepts</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3bc682e53e4b3bea===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4FDBC8',
+        'on-primary': '#003731',
+        'primary-container': '#14B8A6',
+        'on-primary-container': '#00423B',
+        'secondary': '#5DE6FF',
+        'on-secondary': '#00363E',
+        'secondary-container': '#00CBE6',
+        'on-secondary-container': '#00515D',
+        'tertiary': '#FFB3B6',
+        'on-tertiary': '#68001A',
+        'tertiary-container': '#FF7B86',
+        'on-tertiary-container': '#7A0020',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#10131A',
+        'on-background': '#E0E2EC',
+        'surface': '#10131A',
+        'surface-dim': '#10131A',
+        'surface-bright': '#363941',
+        'surface-container-lowest': '#0B0E15',
+        'surface-container-low': '#191B23',
+        'surface-container': '#1D2027',
+        'surface-container-high': '#272A32',
+        'surface-container-highest': '#32353D',
+        'on-surface': '#E0E2EC',
+        'surface-variant': '#3C4947',
+        'on-surface-variant': '#BBCAC6',
+        'outline': '#859490',
+        'outline-variant': '#3C4947',
+        'inverse-surface': '#E0E2EC',
+        'inverse-on-surface': '#2D3038',
+        'inverse-primary': '#006B5F',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'aura-reveal': '300ms',
+        'panel-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'aura-reveal': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'aura-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    .concept-card { transition: border-color 180ms ease-out, background-color 180ms ease-out, transform 180ms ease-out; }
+    .concept-card:hover { transform: translateY(-2px); }
+    .concept-card.is-picked { border-color: #4FDBC8; background-color: #1D2027; }
+    .concept-card.is-picked-crimson { border-color: #FFB3B6; background-color: #1D2027; }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.65; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .vfx-anim { animation: pulseGlow 2.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .vfx-anim { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased p-gutter-xl">
+  <div class="w-full flex flex-col gap-gutter-lg">
+
+    <!-- Header + Color Concept Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+      <div>
+        <span class="font-body text-label-sm text-primary uppercase tracking-widest" data-design-text-token="label-sm">Shadow / Void • Eyes / Blood / Sacrifice</span>
+        <h2 class="font-display text-headline-lg text-on-surface mt-gutter-xs" data-design-text-token="headline-lg">Shadow Monarch — 2 Concepts Per Ability</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline-variant">
+          <span class="w-3 h-3 rounded-full bg-primary"></span>
+          <span class="font-body text-label-sm text-on-surface-variant" style="font-family: &#39;Source Code Pro&#39;, monospace;">#4FDBC8 Shadow Teal</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline-variant">
+          <span class="w-3 h-3 rounded-full bg-tertiary"></span>
+          <span class="font-body text-label-sm text-on-surface-variant" style="font-family: &#39;Source Code Pro&#39;, monospace;">#FFB3B6 Sacrifice Crimson</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline-variant">
+          <span class="w-3 h-3 rounded-full bg-surface-container-lowest border border-outline-variant"></span>
+          <span class="font-body text-label-sm text-on-surface-variant" style="font-family: &#39;Source Code Pro&#39;, monospace;">#0B0E15 Void Obsidian</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ability Rows -->
+    <div class="flex flex-col gap-gutter-md" id="ability-list">
+
+      <!-- 1. LMB: Twin Fang Combo -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">LMB</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Twin Fang Combo — Basic Attack</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Twin Curved Daggers • 4-Hit Chain</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="lmb" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-primary">Concept A — Void Razor Arcs</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M18 36 Q90 4 182 20" stroke="#0B0E15" stroke-width="10" stroke-linecap="round"></path>
+                <path d="M18 36 Q90 4 182 20" stroke="#4FDBC8" stroke-width="3" stroke-linecap="round"></path>
+                <path d="M28 40 Q105 14 176 28" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="6 4"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Pitch-black ink slash ribbons edged in crisp Shadow Teal (<span class="text-primary">#4FDBC8</span>). 4th hit leaves a pulsing teal Shadow Mark sigil under the target.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Curved slash `.glb` mesh + UV-scroll dissolve `.gdshader` + teal sparks.</p>
+          </button>
+
+          <button type="button" data-row="lmb" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-tertiary">Concept B — Crimson Bleed Lacerations</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-tertiary text-on-tertiary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M20 34 L175 14" stroke="#FFB3B6" stroke-width="2.5" stroke-linecap="round"></path>
+                <path d="M25 16 L170 36" stroke="#FF7B86" stroke-width="2" stroke-linecap="round"></path>
+                <circle cx="100" cy="25" r="8" stroke="#FFB3B6" stroke-width="1.5" stroke-dasharray="3 3"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Fast X-shaped crimson-and-black needle slashes that burst into blood-ember droplets; 4th hit triggers a Sharingan-style red eye flash on impact.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: `Trail3D` dagger ribbons + `GPUParticles3D` crimson droplet flipbook.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Space: Void Flicker -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">SPACE</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Void Flicker — Dash</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Phase Through Enemies • 0.6s Remnant</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="space" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-primary">Concept A — Smoke Silhouette Decoy</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <circle cx="42" cy="24" r="14" fill="#0B0E15" stroke="#4FDBC8" stroke-width="2"></circle>
+                <path d="M56 24 L158 24" stroke="#4FDBC8" stroke-width="2" stroke-dasharray="5 5"></path>
+                <circle cx="164" cy="24" r="8" fill="#14B8A6" fill-opacity="0.4" stroke="#4FDBC8" stroke-width="1.5"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Dissolves into black-teal shadow mist, leaving a crouched obsidian afterimage with glowing teal eyes that implodes after 0.6s.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Duplicate `MeshInstance3D` shell with Voronoi dissolve `.gdshader`.</p>
+          </button>
+
+          <button type="button" data-row="space" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-tertiary">Concept B — Rinnegan Spatial Warp</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-tertiary text-on-tertiary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <circle cx="44" cy="24" r="15" stroke="#4FDBC8" stroke-width="1.5"></circle>
+                <circle cx="44" cy="24" r="9" stroke="#FFB3B6" stroke-width="1.5"></circle>
+                <path d="M62 24 L154 24" stroke="#E0E2EC" stroke-width="2"></path>
+                <circle cx="162" cy="24" r="10" stroke="#4FDBC8" stroke-width="1.5" stroke-dasharray="3 3"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Instant blink leaving a spinning concentric eye-ring portal at the origin that snaps shut with a gravity-pull burst at 0.6s.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Decal/Quad portal ring with radial distortion `.gdshader`.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. RMB: Blood Sacrifice -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-tertiary text-on-tertiary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">RMB</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Blood Sacrifice — Special Ability</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">10% HP Cost • Pull + 5s Lifesteal &amp; Haste</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="rmb" data-choice="A" class="concept-card is-picked-crimson text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-tertiary">Concept A — Crimson Sigil Pulse</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-tertiary text-on-tertiary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <ellipse cx="100" cy="24" rx="58" ry="16" stroke="#FFB3B6" stroke-width="2"></ellipse>
+                <ellipse cx="100" cy="24" rx="34" ry="9" stroke="#FF7B86" stroke-width="1.5" stroke-dasharray="4 3"></ellipse>
+                <circle cx="100" cy="24" r="4" fill="#FFB3B6"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> A glowing crimson magic circle expands across the floor, snapping blood-red tethers to marked enemies to yank them inward while his right eye blazes.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Ground `Decal` sigil + `ImmediateMesh` crimson tether beams.</p>
+          </button>
+
+          <button type="button" data-row="rmb" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-primary">Concept B — Black-Blood Spike Eruption</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <polygon points="70,40 82,10 92,40" fill="#0B0E15" stroke="#FFB3B6" stroke-width="1.5"></polygon>
+                <polygon points="94,40 104,6 114,40" fill="#0B0E15" stroke="#4FDBC8" stroke-width="1.5"></polygon>
+                <polygon points="116,40 126,12 136,40" fill="#0B0E15" stroke="#FFB3B6" stroke-width="1.5"></polygon>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Jagged obsidian-and-crimson thorns erupt in a ring and drag enemies toward center, leaving a swirling red-teal aura around his coat.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Instanced spike `.glb` meshes + `AnimationPlayer` scale-in + rim aura.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Q: Arise: Shadow Soldiers -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">Q</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Arise: Shadow Soldiers — Summon</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Raise 2 Shadow Thralls / Wolves • 10s</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="q" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-primary">Concept A — Rising Mist Pillars</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <rect x="58" y="8" width="22" height="34" rx="11" fill="#0B0E15" stroke="#4FDBC8" stroke-width="2"></rect>
+                <rect x="120" y="8" width="22" height="34" rx="11" fill="#0B0E15" stroke="#4FDBC8" stroke-width="2"></rect>
+                <circle cx="69" cy="18" r="2.5" fill="#4FDBC8"></circle>
+                <circle cx="131" cy="18" r="2.5" fill="#4FDBC8"></circle>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Dagger slam sends out a dark shadow-wave; twin vertical pillars of black-teal flame erupt as armored shadow soldiers step out with glowing cyan eyes.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Ground shockwave ring + `GPUParticles3D` rising dark-teal flames.</p>
+          </button>
+
+          <button type="button" data-row="q" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-tertiary">Concept B — Shadow Pool Tendrils</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-tertiary text-on-tertiary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <ellipse cx="100" cy="36" rx="70" ry="8" fill="#0B0E15" stroke="#14B8A6" stroke-width="1.5"></ellipse>
+                <path d="M70 36 Q65 18 78 10" stroke="#4FDBC8" stroke-width="2.5" stroke-linecap="round"></path>
+                <path d="M130 36 Q135 18 122 10" stroke="#FFB3B6" stroke-width="2.5" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> A wide ink-black shadow puddle spreads beneath nearby corpses; clawed shadow tendrils pull thralls upright with teal-crimson rim outlines.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Expanding `Decal` ink pool + animated tendril meshes.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. R: Monarch's Severance -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-tertiary text-on-tertiary text-label-sm" style="font-family: &#39;Source Code Pro&#39;, monospace;">R</span>
+            <h3 class="font-headline text-headline-md text-on-surface">Monarch&#39;s Severance — Ultimate</h3>
+          </div>
+          <span class="font-body text-label-sm text-on-surface-variant">Back-Mounted Void Katana • 0.25s Hit-Stop</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <button type="button" data-row="r" data-choice="A" class="concept-card is-picked text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-primary">Concept A — Shattered Dimension Slash</span>
+              <span class="badge-pick px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M16 36 L68 12 L106 34 L148 10 L184 26" stroke="#4FDBC8" stroke-width="3" stroke-linejoin="round"></path>
+                <path d="M16 36 L68 12 L106 34 L148 10 L184 26" stroke="#E0E2EC" stroke-width="1" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Screen briefly desaturates during the 0.25s katana draw; zig-zag dashes leave frozen white-teal spatial fracture lines that shatter when he sheaths the blade.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: `CanvasLayer` desaturate shader + `Line2D/3D` fracture beams + hit-stop.</p>
+          </button>
+
+          <button type="button" data-row="r" data-choice="B" class="concept-card text-left p-gutter-md rounded border border-outline-variant bg-surface-container flex flex-col gap-gutter-sm cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg text-tertiary">Concept B — Eclipse Moon Crescent</span>
+              <span class="badge-pick hidden px-gutter-sm py-gutter-xs rounded-sm bg-tertiary text-on-tertiary text-label-sm">Selected</span>
+            </div>
+            <div class="h-14 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center overflow-hidden">
+              <svg class="vfx-anim w-48 h-12" viewBox="0 0 200 48" fill="none">
+                <path d="M35 38 C75 4, 125 4, 165 38 C125 22, 75 22, 35 38 Z" fill="#0B0E15" stroke="#FFB3B6" stroke-width="2"></path>
+                <path d="M45 34 C80 12, 120 12, 155 34" stroke="#4FDBC8" stroke-width="2"></path>
+              </svg>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant"><strong class="text-on-surface">Effect:</strong> Unsheathes the Void Katana for one colossal black-crimson-teal crescent wave that sweeps the entire arena, followed by delayed vertical void cuts.</p>
+            <p class="font-body text-label-sm text-on-surface-variant">Godot: Wide crescent `.glb` projectile + camera trauma shake + delayed slash decals.</p>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.concept-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = btn.dataset.row;
+        document.querySelectorAll(`.concept-card[data-row="${row}"]`).forEach(sibling => {
+          sibling.classList.remove('is-picked', 'is-picked-crimson');
+          sibling.querySelector('.badge-pick').classList.add('hidden');
+        });
+        const isCrimson = btn.querySelector('.badge-pick').classList.contains('bg-tertiary');
+        btn.classList.add(isCrimson ? 'is-picked-crimson' : 'is-picked');
+        btn.querySelector('.badge-pick').classList.remove('hidden');
+      });
+    });
+  </script>
+
+
+</body></html>
