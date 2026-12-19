@@ -1,0 +1,51 @@
+class_name AbilityContext
+extends RefCounted
+## Everything an effect needs to know when an ability (or dash) goes off.
+
+var caster: Node3D
+## Chest-height point at the caster when it went off.
+var center: Vector3
+## Flat aim direction.
+var direction: Vector3 = Vector3.FORWARD
+var target_mask: int = PhysicsLayers.ENEMY
+## Where effect nodes (bolts, vortexes, flashes) are added. Must be a Node3D.
+var effects_parent: Node
+var color: Color = Color.WHITE
+## Bigger than 1 when powered up (e.g. by spending charges).
+var size_scale: float = 1.0
+var damage_scale: float = 1.0
+var bonus_vs_marked: float = 0.0
+## Called with the number of targets hit.
+var on_hits: Callable
+
+
+func world() -> World3D:
+	return (effects_parent as Node3D).get_world_3d()
+
+
+func make_damage(amount: float, knockback: Vector3) -> DamageInfo:
+	var source: Node = caster if is_instance_valid(caster) else null
+	var info := DamageInfo.new(amount * damage_scale, knockback, source)
+	info.bonus_vs_marked = bonus_vs_marked
+	return info
+
+
+func report_hits(count: int) -> void:
+	if count > 0 and on_hits.is_valid():
+		on_hits.call(count)
+
+
+## Same context, moved to another point (for effects that fire later, elsewhere).
+func copy_at(point: Vector3) -> AbilityContext:
+	var copy := AbilityContext.new()
+	copy.caster = caster
+	copy.center = point
+	copy.direction = direction
+	copy.target_mask = target_mask
+	copy.effects_parent = effects_parent
+	copy.color = color
+	copy.size_scale = size_scale
+	copy.damage_scale = damage_scale
+	copy.bonus_vs_marked = bonus_vs_marked
+	copy.on_hits = on_hits
+	return copy

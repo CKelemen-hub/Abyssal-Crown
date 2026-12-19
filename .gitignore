@@ -1,0 +1,19 @@
+# Godot's cache folder: rebuilt automatically, never commit it.
+.godot/
+
+# Exported game builds.
+/build/
+
+# Blender's automatic backups and crash saves (we keep numbered versions instead).
+*.blend1
+*.blend2
+*.blend@
+quit.blend
+
+# Personal Claude Code settings (team settings in .claude/ are committed).
+.claude/settings.local.json
+
+# Operating system clutter.
+Thumbs.db
+desktop.ini
+.DS_Store

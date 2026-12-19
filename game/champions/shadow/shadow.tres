@@ -1,0 +1,172 @@
+[gd_resource type="Resource" script_class="ChampionData" format=3]
+
+[ext_resource type="Script" path="res://core/characters/champion_data.gd" id="s_champion"]
+[ext_resource type="Script" path="res://core/combat/weapon_data.gd" id="s_weapon"]
+[ext_resource type="Script" path="res://core/combat/attack_step.gd" id="s_step"]
+[ext_resource type="Script" path="res://core/combat/dash_data.gd" id="s_dash"]
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="s_ability"]
+[ext_resource type="Script" path="res://core/combat/effects/ability_effect.gd" id="s_effect"]
+[ext_resource type="Script" path="res://core/combat/effects/area_effect.gd" id="s_area"]
+[ext_resource type="Script" path="res://core/combat/effects/buff_effect.gd" id="s_buff"]
+[ext_resource type="Script" path="res://core/combat/effects/delayed_effect.gd" id="s_delayed"]
+[ext_resource type="Script" path="res://core/combat/effects/projectile_effect.gd" id="s_projectile"]
+
+[sub_resource type="Resource" id="fang_1"]
+script = ExtResource("s_step")
+damage = 6.0
+reach = 2.0
+arc_degrees = 110.0
+windup = 0.04
+recovery = 0.14
+lunge = 0.4
+knockback = 1.5
+hit_stop = 0.025
+shake = 0.08
+motion = 0
+swing_from = -60.0
+swing_to = 60.0
+
+[sub_resource type="Resource" id="fang_2"]
+script = ExtResource("s_step")
+damage = 6.0
+reach = 2.1
+arc_degrees = 360.0
+windup = 0.06
+recovery = 0.16
+lunge = 0.2
+knockback = 2.0
+hit_stop = 0.03
+shake = 0.1
+motion = 1
+
+[sub_resource type="Resource" id="fang_3"]
+script = ExtResource("s_step")
+damage = 8.0
+reach = 2.4
+arc_degrees = 70.0
+windup = 0.07
+recovery = 0.16
+lunge = 1.6
+knockback = 2.5
+hit_stop = 0.035
+shake = 0.12
+motion = 2
+
+[sub_resource type="Resource" id="fang_4"]
+script = ExtResource("s_step")
+damage = 18.0
+reach = 2.6
+arc_degrees = 60.0
+windup = 0.1
+recovery = 0.3
+lunge = 0.6
+knockback = 7.0
+hit_stop = 0.08
+shake = 0.35
+mark_duration = 6.0
+motion = 2
+
+[sub_resource type="Resource" id="twin_fang"]
+script = ExtResource("s_weapon")
+display_name = "Twin Fang"
+description = "Four quick dagger strikes: cross-slash, spin, shadow-step lunge, twin impale. The impale applies Shadow Mark."
+combo = Array[ExtResource("s_step")]([SubResource("fang_1"), SubResource("fang_2"), SubResource("fang_3"), SubResource("fang_4")])
+combo_reset_time = 0.4
+blade_length = 0.55
+
+[sub_resource type="Resource" id="remnant_blast"]
+script = ExtResource("s_area")
+radius = 2.5
+damage = 12.0
+knockback = 4.0
+flash_size = 1.2
+
+[sub_resource type="Resource" id="remnant"]
+script = ExtResource("s_delayed")
+delay = 0.6
+effect = SubResource("remnant_blast")
+
+[sub_resource type="Resource" id="void_flicker"]
+script = ExtResource("s_dash")
+display_name = "Void Flicker"
+description = "Dash through enemies as a shadow. A Shadow Remnant stays where you started and explodes 0.6 s later."
+distance = 5.0
+time = 0.15
+cooldown = 0.3
+color = Color(0.078, 0.722, 0.651, 1)
+start_effect = SubResource("remnant")
+
+[sub_resource type="Resource" id="pact_ring"]
+script = ExtResource("s_area")
+radius = 5.0
+damage = 10.0
+knockback = 2.0
+pull_marked = true
+flash_size = 1.5
+
+[sub_resource type="Resource" id="pact_buff"]
+script = ExtResource("s_buff")
+buff_name = "Crimson Pact"
+duration = 5.0
+attack_speed_bonus = 0.35
+lifesteal = 0.15
+
+[sub_resource type="Resource" id="crimson_pact"]
+script = ExtResource("s_ability")
+display_name = "Crimson Pact"
+description = "Pay 10% of current health. A blood ring hits everything nearby and pulls marked enemies in. For 5 s: +35% attack speed, 15% lifesteal."
+health_cost_fraction = 0.1
+cooldown = 10.0
+cast_time = 0.2
+recovery = 0.2
+cast_move_factor = 0.2
+effects = Array[ExtResource("s_effect")]([SubResource("pact_ring"), SubResource("pact_buff")])
+color = Color(0.882, 0.114, 0.282, 1)
+hit_stop = 0.05
+shake = 0.3
+
+[sub_resource type="Resource" id="bolt_shot"]
+script = ExtResource("s_projectile")
+damage = 14.0
+knockback = 2.5
+radius = 0.4
+speed = 24.0
+max_range = 15.0
+pierce = true
+
+[sub_resource type="Resource" id="shadow_bolt"]
+script = ExtResource("s_ability")
+display_name = "Shadow Bolt"
+description = "A fast void bolt that pierces every enemy in its path. Stand-in until Shadow Legion arrives."
+mana_cost = 12.0
+cooldown = 0.3
+cast_time = 0.08
+recovery = 0.12
+effects = Array[ExtResource("s_effect")]([SubResource("bolt_shot")])
+color = Color(0.486, 0.227, 0.929, 1)
+hit_stop = 0.03
+shake = 0.1
+
+[resource]
+script = ExtResource("s_champion")
+id = &"shadow"
+display_name = "Vesper Kael"
+title = "The Hollow Sovereign"
+role = "Assassin · Shadow & Blood"
+description = "Fast and fragile. Marks prey with his daggers, pays for power in his own blood, and wins it back by striking."
+max_health = 90.0
+move_speed = 8.0
+weapon = SubResource("twin_fang")
+dash = SubResource("void_flicker")
+abilities = Array[ExtResource("s_ability")]([SubResource("crimson_pact"), SubResource("shadow_bolt")])
+passive_name = "Shadow Mark"
+passive_description = "The 4th hit of Twin Fang marks enemies for 6 s. Marked enemies take +15% damage from his abilities and are pulled by Crimson Pact."
+bonus_vs_marked = 0.15
+body_style = &"shadow"
+base_color = Color(0.043, 0.055, 0.082, 1)
+primary_color = Color(0.078, 0.722, 0.651, 1)
+secondary_color = Color(0.486, 0.227, 0.929, 1)
+accent_color = Color(0.882, 0.114, 0.282, 1)
+ui_accent = Color(0.31, 0.859, 0.784, 1)
+ui_on_accent = Color(0, 0.216, 0.192, 1)
+select_confirm_text = "Enter the Abyss"

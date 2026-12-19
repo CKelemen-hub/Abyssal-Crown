@@ -1,0 +1,166 @@
+# Team and workflow
+
+How the seven roles split the work, who may change which files, how tasks move,
+and what needs the user's approval. Decided in
+[DEC-0001](decisions/0001-team-structure.md).
+
+## 1. What the team really is
+
+- The **Game Director** is the main Claude session, the one the user talks to.
+- The six **specialists** are Claude subagents with a focused brief, defined in
+  `.claude/agents/`. The Director starts one per task; it works in the
+  background and reports back when it finishes.
+- A specialist **starts with no memory** of earlier tasks. Everything it needs
+  must be in the docs or in its brief. That is why the docs are kept current.
+- Specialists **cannot talk to each other or to the user**, and cannot start
+  other agents. All communication goes through the Director (hub and spoke).
+- Starting a specialist costs a fresh read of the project. Small fixes are
+  cheaper done by the Director directly; specialists are for real tasks in their
+  area (a feature, a shader, a modelling stage, a test pass).
+
+## 2. Roles
+
+| Role | Responsible for | Delivers | Not theirs |
+|---|---|---|---|
+| **Game Director** (main session) | Talking to the user; turning requests into tasks; architecture; keeping docs and board consistent; briefing and reviewing specialists; integrating across areas; bringing proposals to the user | Board, briefs, decision records, updated docs, summaries for the user | Approval-gated decisions on its own |
+| **Systems Engineer** | Gameplay, combat, abilities and effects, status, champion data and controller, enemy AI, progression, later saving | GDScript and `.tres` data in its paths; API notes in technical-standards.md; what QA should test | Shaders and particles (calls effect APIs only), UI layout, level geometry, art assets |
+| **Blender Artist** | Characters, weapons and props in Blender: reference analysis, modelling, sculpting, retopology, UVs, textures, materials, rigging, skin weights, animation, export to Godot | `.blend` versions, scripts, preview renders, `.glb` exports, model wrapper scenes with attachment points, technical report per character | Gameplay code, magical effects (auras, lightning, energy: those are VFX), changing approved designs |
+| **VFX Artist** | Shaders (toon, outline, dissolve, energy, swirl), particles, trails, lighting presets, post-processing, all magical effects, effects attached to character sockets | Shaders and effect scripts in `core/feel/`, effect textures, before/after screenshots, cost notes | Gameplay numbers, timing and hit logic, models |
+| **Level Designer** | Room layouts, dungeon structure, procedural generation, encounter and spawn placement, environment dressing, navigation, room lights | Room and generator code, layout notes, top-down screenshots | Modelling props (requests them from the Blender Artist), enemy AI, UI |
+| **UI/UX Designer** | Menus, HUD, character select, inventory, pause and settings, icons, theme, fonts, keyboard and gamepad navigation, readability | UI code and theme, icons, screenshots at more than one window size | Gameplay code (asks Systems for signals or data) |
+| **QA Engineer** | Smoke and regression tests, screenshot tour, bug reports, performance checks, asset budget checks, scanning for borrowed names | Tests in `tools/`, test results, bug reports, performance reports | Fixing game code (reports bugs to the owner instead) |
+
+## 3. Who may write where
+
+One owner per path. Other roles read anything but write only their own paths.
+
+| Path | Owner | Notes |
+|---|---|---|
+| `CLAUDE.md`, `docs/**`, `project.godot`, `.claude/**` | Game Director | Specialists may draft docs for their area (see docs/README.md). `project.godot` changes are approval-gated |
+| `core/combat/**`, `core/characters/**`, `core/input/**`, `core/physics_layers.gd`, `core/camera/**` | Systems Engineer | In `projectile.gd`, `vortex.gd` and `delayed_trigger.gd` the visual parts belong to the VFX Artist: they edit them only on a task that claims the file |
+| `game/player/**`, `game/enemies/**`, `game/champions/**` (scripts and data), `game/game_state.gd` | Systems Engineer | Includes the placeholder bodies (`champion_body.gd`, `spirit_companion.gd`) until real models replace them |
+| `core/feel/**`, `assets/vfx/**` | VFX Artist | Shaders, glow, lightning, slashes, bursts, hit-stop, damage numbers |
+| `game/levels/**`, `core/levels/**`, `assets/environment/**` (layouts, tilesets) | Level Designer | `game/main.gd` is shared: the Level Designer owns the room-building functions, Systems owns player spawning, UI owns HUD setup. Edits go through the board one at a time |
+| `art/**`, `assets/characters/**`, `assets/models/**` | Blender Artist | Includes props and environment meshes; the Level Designer places them |
+| `game/ui/**`, `game/character_select.tscn`, `assets/fonts/**`, `assets/ui/**` | UI/UX Designer | |
+| `tools/**` | QA Engineer | Other roles describe what to test; QA writes the test |
+
+New paths: whoever needs one asks the Director, who adds it to this table first.
+
+## 4. How a task moves
+
+```
+Backlog → Ready → In progress → Review → Done
+                       ↘ Waiting for approval ↗
+```
+
+1. **Plan.** The Director writes the task on the board: ID, goal, owner, files
+   claimed, dependencies, and "done when".
+2. **Brief.** The Director starts the specialist with a brief (section 5).
+3. **Work.** The specialist works only inside its claimed files and checks its
+   own result (tests, renders, screenshots).
+4. **Report.** The specialist ends with a report (section 5). If it hit an
+   approval-gated choice, it drafts a decision record and stops that part.
+5. **Review.** The Director checks the result, and asks QA for tests where the
+   change affects gameplay or loading. Approval-gated items go to the user.
+6. **Done.** The Director updates the board and docs and saves the work as one
+   Git commit ([DEC-0002](decisions/0002-version-control.md); rules in
+   technical-standards.md).
+
+Tasks run **in parallel only when their claims don't overlap**, for example the
+Blender Artist on `art/` while the VFX Artist works on `core/feel/`. Anything
+touching the same files runs one after the other.
+
+## 5. Brief and report formats
+
+**Brief (Director → specialist):**
+
+```
+Task: S-02 Shadow champion: Stage 2 base character
+Goal: what to achieve, in one or two sentences.
+Read first: CLAUDE.md, docs/asset-pipeline.md, docs/characters/shadow.md
+You may write: art/characters/shadow/**
+Do not touch: everything else.
+Done when: concrete checks (previews rendered and inspected, counts reported…).
+Stop and report if: anything needs approval or the brief is unclear.
+```
+
+**Report (specialist → Director), always in this shape:**
+
+```
+## Report: <task ID> <title>
+Status: done | blocked | needs approval
+Changed: every file created, edited or deleted
+Checked: tests run and results; images rendered and looked at (paths)
+Decided within my area: small choices others should know about
+Needs approval: docs/decisions/NNNN-… (or "none")
+Problems and risks:
+Docs updated:
+Suggested next tasks:
+```
+
+**Bug report (QA → board):** ID, steps to reproduce, expected, actual, file and
+line if known, severity (blocker, major, minor), owner.
+
+## 6. What needs the user's approval
+
+Write a decision record ([decisions/README.md](decisions/README.md)), set it to
+Proposed, and wait. The Director brings it to the user.
+
+**Architecture**
+- New autoloads, changes to `project.godot`, the input map, collision layers,
+  physics or rendering settings
+- New top-level folders, changes to the folder rules or this ownership table
+- A new core system, or changing (not just adding to) a public API other areas
+  use: `Hits.deal`, `AbilityEffect`, `ChampionData`, `Health`, signals
+- Plugins, add-ons, third-party code, MCP servers, any download, any external
+  service or account
+- Save-data formats (once saving exists)
+
+**Art and design**
+- Any change to art-direction.md: palettes, shading, outline, proportions
+- Each character's stage gates: **Stage 1** (reference analysis and plan),
+  **Stage 2** (base model previews), and the **final previews** before a model
+  replaces its placeholder in the game
+- Deviating from an approved design or reference
+- Names and titles, and anything that could borrow from existing works
+- New abilities or removing ones (tuning numbers within the design is free)
+- Big changes to the look or layout of the select screen or HUD
+
+**Destructive**
+- Deleting assets, features or tests; overwriting an approved file (keep a backup)
+
+**Free within your own area:** bug fixes, tuning numbers, refactors that keep
+public APIs, new effects within the art direction, tests.
+
+## 7. Avoiding duplicated work and conflicts
+
+- One writer per file at a time, enforced by claims on the board.
+- No drive-by edits: spotted a problem outside your area? Report it.
+- No renames, moves or deletes outside your area.
+- Check the board and docs before starting: if something similar exists, extend
+  it instead of writing a second version.
+- Approved art files are never overwritten: save a new version
+  (`shadow_v004.blend`) and keep the approved one (`shadow_stage2_approved.blend`).
+- A parallel session gets its own copy of the project (a Git worktree on its
+  own branch), so two writers can't collide even by mistake.
+- Every accepted task is one commit, so any change can be traced and undone.
+
+## 8. Handoffs between roles
+
+| From → to | What is handed over | Where it's written |
+|---|---|---|
+| Blender Artist → Systems Engineer | Exported model, animation clip names and lengths, contact frames, loop flags | characters/<id>-tech.md |
+| Blender Artist → VFX Artist | Attachment points (eyes, chest emblem, hands, palms, weapons, back), emissive material slots | characters/<id>-tech.md |
+| Systems Engineer → UI/UX Designer | Signals and data the UI reads (`Health.changed`, cooldowns, charges) | technical-standards.md |
+| Systems Engineer → VFX Artist | Which effect classes an ability uses and their parameters | champion `.tres` files, champions.md |
+| Level Designer → Systems Engineer | Spawn points, room exits, navigation | the room code |
+| QA Engineer → owner | Bug reports | board.md, Bugs section |
+
+## 9. Running work in separate sessions
+
+Specialists normally run as subagents and report back within the same
+conversation. A long stream of work (for example the shadow champion's modelling
+stages) can instead run in its own Claude session that the user can open and
+steer. Two sessions that write must never share files: each gets its own Git
+worktree and branch, and the Director merges it into `main` after review.

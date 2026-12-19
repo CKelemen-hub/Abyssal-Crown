@@ -1,0 +1,396 @@
+class_name ChampionBody
+extends Node3D
+## A champion's placeholder body, built from simple shapes in their palette with
+## the toon look, until a real model replaces it. Plays attack motions, shows the
+## charge orb, and is used both in the dungeon and on the select screen.
+## Its forward is -Z.
+
+var champion: ChampionData
+## Gentle breathing motion. Off on the select screen until hovered.
+var idle_enabled := true
+## Shape used for dash afterimages.
+var ghost_mesh: Mesh
+var spirit: SpiritCompanion
+
+var _rig: Node3D
+var _weapons: Array[Node3D] = []
+var _rest_rotation: Array[Vector3] = []
+var _rest_position: Array[Vector3] = []
+var _tween: Tween
+var _charge_orb: MeshInstance3D
+var _charge_material: StandardMaterial3D
+var _eye_materials: Array[StandardMaterial3D] = []
+var _eye_colors: Array[Color] = []
+var _aura: OmniLight3D
+var _time := 0.0
+var _awake := 1.0
+
+const SKIN := Color(0.86, 0.74, 0.66)
+
+
+static func create(data: ChampionData) -> ChampionBody:
+	var body := ChampionBody.new()
+	body.name = "Body"
+	body.champion = data
+	return body
+
+
+func _ready() -> void:
+	_rig = Node3D.new()
+	_rig.name = "Rig"
+	add_child(_rig)
+
+	# Orb that grows in front of the champion while an ability charges.
+	_charge_orb = MeshInstance3D.new()
+	var orb := SphereMesh.new()
+	orb.radius = 0.22
+	orb.height = 0.44
+	_charge_orb.mesh = orb
+	_charge_orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_charge_material = Glow.material(Color.WHITE)
+	_charge_orb.material_override = _charge_material
+	_charge_orb.visible = false
+	_rig.add_child(_charge_orb)
+
+	match champion.body_style:
+		&"storm":
+			_build_storm()
+		_:
+			_build_shadow()
+	for w in _weapons:
+		_rest_rotation.append(w.rotation)
+		_rest_position.append(w.position)
+
+	_aura = OmniLight3D.new()
+	_aura.light_color = champion.primary_color
+	_aura.light_energy = 0.9
+	_aura.omni_range = 3.0
+	_aura.position = Vector3(0.0, 1.3, -0.5)
+	add_child(_aura)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if idle_enabled:
+		_rig.position.y = sin(_time * 2.2) * 0.025
+	for i in _eye_materials.size():
+		var c := _eye_colors[i]
+		var energy := (2.0 + sin(_time * 3.0 + i) * 0.4) * (0.6 + 0.4 * _awake)
+		_eye_materials[i].albedo_color = Color(c.r * energy, c.g * energy, c.b * energy, 1.0)
+
+
+# --- Animation -----------------------------------------------------------------
+
+## Plays one combo hit. `speed` above 1 makes it faster (attack speed buffs).
+func play_attack(step: AttackStep, speed: float = 1.0) -> void:
+	_kill_tween()
+	_rig.rotation.y = 0.0
+	var strike := (step.windup + 0.04) / speed
+	var hold := step.recovery * 0.5 / speed
+	_tween = create_tween().set_parallel(true)
+	for i in _weapons.size():
+		var w := _weapons[i]
+		var side := 1.0 if i == 0 else -1.0
+		match step.motion:
+			AttackStep.Motion.SWING:
+				w.position = _rest_position[i]
+				w.rotation = Vector3(0.0, deg_to_rad(step.swing_from * side), 0.0)
+				_tween.tween_property(w, "rotation:y", deg_to_rad(step.swing_to * side), strike).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			AttackStep.Motion.SPIN:
+				w.position = _rest_position[i]
+				w.rotation = Vector3(0.0, deg_to_rad(-80.0 * side), 0.0)
+			AttackStep.Motion.THRUST:
+				w.rotation = Vector3(0.0, deg_to_rad(-6.0 * side), 0.0)
+				w.position = _rest_position[i] + Vector3(0.0, 0.0, 0.3)
+				_tween.tween_property(w, "position:z", _rest_position[i].z - 0.4, strike).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if step.motion == AttackStep.Motion.SPIN:
+		_tween.tween_property(_rig, "rotation:y", -TAU, strike + 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if spirit:
+		spirit.flare()
+	_tween.chain().tween_interval(hold)
+	_tween.chain().tween_callback(func() -> void: _rig.rotation.y = 0.0)
+	_return_to_rest(0.15 / speed, true)
+
+
+## Puts the weapons back at rest straight away (e.g. when a dash cancels a swing).
+func rest() -> void:
+	_kill_tween()
+	_rig.rotation.y = 0.0
+	for i in _weapons.size():
+		_weapons[i].rotation = _rest_rotation[i]
+		_weapons[i].position = _rest_position[i]
+
+
+## Shows the charge orb at `amount` (0 to 1) of its full size.
+func show_charge(color: Color, amount: float) -> void:
+	_charge_material.albedo_color = Color(color.r * 2.5, color.g * 2.5, color.b * 2.5, 0.9)
+	_charge_orb.scale = Vector3.ONE * lerpf(0.2, 1.0, clampf(amount, 0.0, 1.0))
+	_charge_orb.visible = true
+
+
+func hide_charge() -> void:
+	_charge_orb.visible = false
+
+
+## 0 to 1: how full the champion's charges are (the spirit glows brighter).
+func set_charge_level(amount: float) -> void:
+	if spirit:
+		spirit.set_power(amount)
+
+
+## Select screen: "asleep" is dim and still, "awake" glows and breathes.
+func set_awake(awake: bool, instant: bool = false) -> void:
+	idle_enabled = awake
+	var glow := 1.0 if awake else 0.0
+	var energy := 2.2 if awake else 0.6
+	if not awake:
+		_rig.position.y = 0.0
+	if instant:
+		_awake = glow
+		_aura.light_energy = energy
+		return
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(self, "_awake", glow, 0.3)
+	tween.tween_property(_aura, "light_energy", energy, 0.3)
+
+
+func _return_to_rest(duration: float, chained: bool) -> void:
+	for i in _weapons.size():
+		var first := i == 0
+		var rot_tween := _tween.chain() if (chained and first) else _tween
+		rot_tween.tween_property(_weapons[i], "rotation", _rest_rotation[i], duration)
+		_tween.tween_property(_weapons[i], "position", _rest_position[i], duration)
+
+
+func _kill_tween() -> void:
+	if _tween:
+		_tween.kill()
+		_tween = null
+
+
+# --- Shadow champion: tall, narrow, long coat, twin daggers, katana on the back ---
+
+func _build_shadow() -> void:
+	var c := champion
+	var coat := Color(0.07, 0.085, 0.12)
+	var trim := c.secondary_color.darkened(0.55)
+	var rim := c.primary_color
+
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.34
+	torso.height = 1.64
+	_toon_part(torso, Toon.material(coat, rim, 1.1), Vector3(0.0, 0.82, 0.0))
+	ghost_mesh = torso
+
+	# Split coat-tails flaring out behind.
+	for side in [-1.0, 1.0]:
+		var tail := BoxMesh.new()
+		tail.size = Vector3(0.24, 0.95, 0.05)
+		var part := _toon_part(tail, Toon.material(trim, rim, 0.9), Vector3(side * 0.14, 0.5, 0.3))
+		part.rotation = Vector3(deg_to_rad(18.0), 0.0, deg_to_rad(side * 9.0))
+
+	# High collar.
+	var collar := CylinderMesh.new()
+	collar.top_radius = 0.27
+	collar.bottom_radius = 0.22
+	collar.height = 0.32
+	_toon_part(collar, Toon.material(trim, rim, 1.0), Vector3(0.0, 1.58, 0.02))
+
+	# Armour plates on the shoulders.
+	for side in [-1.0, 1.0]:
+		var plate := BoxMesh.new()
+		plate.size = Vector3(0.2, 0.08, 0.3)
+		var part := _toon_part(plate, Toon.material(trim, rim, 1.0), Vector3(side * 0.34, 1.45, 0.0))
+		part.rotation.z = deg_to_rad(-side * 20.0)
+
+	var head := SphereMesh.new()
+	head.radius = 0.21
+	head.height = 0.42
+	_toon_part(head, Toon.material(Color(0.78, 0.73, 0.72), rim, 0.6), Vector3(0.0, 1.8, 0.0))
+	# Messy black hair.
+	var hair := SphereMesh.new()
+	hair.radius = 0.235
+	hair.height = 0.4
+	_toon_part(hair, Toon.material(Color(0.04, 0.04, 0.07), c.secondary_color, 0.9), Vector3(0.0, 1.87, 0.05))
+	for spike in [Vector3(-0.12, 1.98, 0.12), Vector3(0.1, 2.0, 0.1), Vector3(0.0, 1.95, 0.2)]:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.08
+		cone.height = 0.22
+		var part := _toon_part(cone, Toon.material(Color(0.04, 0.04, 0.07), c.secondary_color, 0.9), spike)
+		part.rotation.x = deg_to_rad(55.0)
+
+	# Asymmetric eyes: left (-X) void teal-violet, right (+X) blood crimson.
+	_add_eye(Vector3(-0.075, 1.82, -0.19), c.primary_color.lerp(c.secondary_color, 0.3))
+	_add_eye(Vector3(0.075, 1.82, -0.19), c.accent_color)
+
+	# Katana across the back, hilt over the right shoulder.
+	var katana := Node3D.new()
+	katana.position = Vector3(0.0, 1.25, 0.37)
+	katana.rotation.z = deg_to_rad(-40.0)
+	_rig.add_child(katana)
+	var scabbard := BoxMesh.new()
+	scabbard.size = Vector3(0.07, 1.0, 0.07)
+	_toon_part(scabbard, Toon.glowing(Color(0.03, 0.03, 0.05), c.secondary_color, 0.6, rim), Vector3.ZERO, katana)
+	var guard := BoxMesh.new()
+	guard.size = Vector3(0.16, 0.03, 0.16)
+	_toon_part(guard, Toon.material(trim, rim, 0.8), Vector3(0.0, 0.52, 0.0), katana)
+	var hilt := BoxMesh.new()
+	hilt.size = Vector3(0.05, 0.3, 0.05)
+	_toon_part(hilt, Toon.glowing(Color(0.05, 0.05, 0.08), c.primary_color, 1.5, rim), Vector3(0.0, 0.68, 0.0), katana)
+
+	# Twin daggers, held reverse-grip at the sides.
+	for side in [1.0, -1.0]:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(side * 0.12, 1.05, 0.0)
+		pivot.rotation = Vector3(deg_to_rad(-70.0), deg_to_rad(-120.0 * side), 0.0)
+		_rig.add_child(pivot)
+		var blade := BoxMesh.new()
+		blade.size = Vector3(0.05, 0.02, 0.55)
+		var part := _toon_part(blade, Toon.glowing(Color(0.03, 0.03, 0.05), c.primary_color, 3.0, rim, false), Vector3(0.0, 0.0, -0.6), pivot)
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_weapons.append(pivot)
+
+	_charge_orb_position(Vector3(0.0, 1.1, -0.65))
+
+
+# --- Storm champion: broad martial artist, glowing dragon arm, spirit companion ---
+
+func _build_storm() -> void:
+	var c := champion
+	var gi := c.base_color.lightened(0.12)
+	var rim := c.primary_color
+
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.44
+	torso.height = 1.56
+	var body := _toon_part(torso, Toon.material(gi, rim, 0.9), Vector3(0.0, 0.78, 0.0))
+	body.scale = Vector3(1.12, 1.0, 0.95)
+	ghost_mesh = torso
+
+	# Gold-trimmed belt and prayer beads.
+	var belt := TorusMesh.new()
+	belt.inner_radius = 0.42
+	belt.outer_radius = 0.5
+	var belt_part := _toon_part(belt, Toon.glowing(c.accent_color.darkened(0.2), c.accent_color, 0.5, rim), Vector3(0.0, 0.98, 0.0))
+	belt_part.scale = Vector3(1.12, 1.0, 0.95)
+	var beads := TorusMesh.new()
+	beads.inner_radius = 0.4
+	beads.outer_radius = 0.46
+	var beads_part := _toon_part(beads, Toon.material(Color(0.32, 0.18, 0.1), rim, 0.5), Vector3(0.0, 0.88, -0.02))
+	beads_part.rotation.x = deg_to_rad(12.0)
+	beads_part.scale = Vector3(1.15, 1.0, 1.0)
+
+	var head := SphereMesh.new()
+	head.radius = 0.23
+	head.height = 0.46
+	_toon_part(head, Toon.material(SKIN, rim, 0.6), Vector3(0.0, 1.72, 0.0))
+	# Windswept white hair, swept back.
+	var hair := SphereMesh.new()
+	hair.radius = 0.25
+	hair.height = 0.42
+	_toon_part(hair, Toon.material(Color(0.92, 0.94, 0.97), rim, 0.7), Vector3(0.0, 1.8, 0.07))
+	for spike in [Vector3(-0.12, 1.84, 0.26), Vector3(0.12, 1.84, 0.26), Vector3(0.0, 1.9, 0.28)]:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.09
+		cone.height = 0.3
+		var part := _toon_part(cone, Toon.material(Color(0.92, 0.94, 0.97), rim, 0.7), spike)
+		part.rotation.x = deg_to_rad(100.0)
+
+	# Jade-and-gold dragon-horn circlet.
+	var circlet := TorusMesh.new()
+	circlet.inner_radius = 0.22
+	circlet.outer_radius = 0.255
+	_toon_part(circlet, Toon.glowing(c.accent_color.darkened(0.1), c.accent_color, 0.8, rim), Vector3(0.0, 1.8, 0.0))
+	for side in [-1.0, 1.0]:
+		var horn := CylinderMesh.new()
+		horn.top_radius = 0.0
+		horn.bottom_radius = 0.045
+		horn.height = 0.26
+		var part := _toon_part(horn, Toon.glowing(Color(0.1, 0.55, 0.45), Color(0.2, 0.9, 0.7), 1.2, rim), Vector3(side * 0.17, 1.95, 0.05))
+		part.rotation = Vector3(deg_to_rad(35.0), 0.0, deg_to_rad(-side * 25.0))
+
+	_add_eye(Vector3(-0.075, 1.74, -0.2), c.primary_color)
+	_add_eye(Vector3(0.075, 1.74, -0.2), c.primary_color)
+
+	# Right arm: translucent dragon-scale energy crackling with lightning.
+	var right := Node3D.new()
+	right.position = Vector3(0.52, 1.38, 0.0)
+	right.rotation = Vector3(deg_to_rad(-80.0), deg_to_rad(-12.0), 0.0)
+	_rig.add_child(right)
+	var arm := CapsuleMesh.new()
+	arm.radius = 0.14
+	arm.height = 0.8
+	var arm_part := _glow_part(arm, Glow.material(c.primary_color, 1.4, 0.75), Vector3(0.0, 0.0, -0.4), right)
+	arm_part.rotation.x = deg_to_rad(90.0)
+	var core := CapsuleMesh.new()
+	core.radius = 0.06
+	core.height = 0.7
+	var core_part := _glow_part(core, Glow.material(c.secondary_color, 2.5, 0.9), Vector3(0.0, 0.0, -0.4), right)
+	core_part.rotation.x = deg_to_rad(90.0)
+	var claw := SphereMesh.new()
+	claw.radius = 0.17
+	claw.height = 0.34
+	_glow_part(claw, Glow.material(c.primary_color, 2.2, 0.85), Vector3(0.0, 0.0, -0.85), right)
+	var fist_light := OmniLight3D.new()
+	fist_light.light_color = c.primary_color
+	fist_light.light_energy = 1.2
+	fist_light.omni_range = 2.5
+	fist_light.position = Vector3(0.0, 0.0, -0.85)
+	right.add_child(fist_light)
+	_weapons.append(right)
+
+	# Left arm: plain, wrapped fist.
+	var left := Node3D.new()
+	left.position = Vector3(-0.52, 1.38, 0.0)
+	left.rotation = Vector3(deg_to_rad(-80.0), deg_to_rad(12.0), 0.0)
+	_rig.add_child(left)
+	var left_arm := CapsuleMesh.new()
+	left_arm.radius = 0.11
+	left_arm.height = 0.72
+	var left_part := _toon_part(left_arm, Toon.material(SKIN, rim, 0.6), Vector3(0.0, 0.0, -0.36), left)
+	left_part.rotation.x = deg_to_rad(90.0)
+	var fist := SphereMesh.new()
+	fist.radius = 0.13
+	fist.height = 0.26
+	_toon_part(fist, Toon.material(Color(0.85, 0.82, 0.75), rim, 0.6), Vector3(0.0, 0.0, -0.76), left)
+	_weapons.append(left)
+
+	spirit = SpiritCompanion.new()
+	spirit.name = "Spirit"
+	spirit.anchor = self
+	add_child(spirit)
+
+	_charge_orb_position(Vector3(0.35, 1.2, -0.85))
+
+
+# --- Building blocks -------------------------------------------------------------
+
+func _toon_part(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = mat
+	part.position = pos
+	(parent if parent else _rig).add_child(part)
+	return part
+
+
+func _glow_part(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
+	var part := _toon_part(mesh, mat, pos, parent)
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return part
+
+
+func _add_eye(pos: Vector3, color: Color) -> void:
+	var eye := SphereMesh.new()
+	eye.radius = 0.04
+	eye.height = 0.06
+	var mat := Glow.material(color, 2.0)
+	_glow_part(eye, mat, pos)
+	_eye_materials.append(mat)
+	_eye_colors.append(color)
+
+
+func _charge_orb_position(pos: Vector3) -> void:
+	_charge_orb.position = pos

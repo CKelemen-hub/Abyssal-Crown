@@ -1,0 +1,42 @@
+class_name AbilityData
+extends Resource
+## An ability described as data: what it costs, how it's timed, and the list of
+## effects it triggers. A new ability is usually just a new file.
+
+@export var display_name: String = "Ability"
+@export_multiline var description: String = ""
+## Optional picture for the ability slot. A coloured square is shown without one.
+@export var icon: Texture2D
+
+@export_group("Cost")
+@export var mana_cost: float = 0.0
+## Share of your CURRENT health it costs (0.1 = 10%). Never enough to kill you.
+@export_range(0.0, 0.9) var health_cost_fraction: float = 0.0
+@export var cooldown: float = 1.0
+
+@export_group("Timing")
+## Charge time before it goes off.
+@export var cast_time: float = 0.1
+## Time after it goes off before you can act freely again.
+@export var recovery: float = 0.15
+## How fast you can drift while charging, compared with walking (0 = rooted).
+@export_range(0.0, 1.0) var cast_move_factor: float = 0.3
+## Lunge this far forward after charging. It goes off at the end, or on contact.
+@export var lunge_distance: float = 0.0
+@export var lunge_time: float = 0.15
+
+@export_group("Charges")
+## Spends all charges (e.g. Wind Charge) to power up.
+@export var consumes_charges: bool = false
+## Per charge spent: +25% size by default.
+@export var size_per_charge: float = 0.25
+## Per charge spent: +15% damage by default.
+@export var damage_per_charge: float = 0.15
+
+@export_group("Effects")
+@export var effects: Array[AbilityEffect] = []
+
+@export_group("Feel")
+@export var color: Color = Color(0.6, 0.4, 1.0)
+@export var hit_stop: float = 0.03
+@export_range(0.0, 1.0) var shake: float = 0.1

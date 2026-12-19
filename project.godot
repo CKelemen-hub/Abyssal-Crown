@@ -1,0 +1,39 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Abyssal Crown"
+config/description="Top-down dark-fantasy anime action roguelite. Grey-box prototype."
+run/main_scene="res://game/character_select.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[autoload]
+
+GameInput="*res://core/input/game_input.gd"
+HitStop="*res://core/feel/hit_stop.gd"
+GameState="*res://game/game_state.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="player"
+3d_physics/layer_3="enemy"
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=1
