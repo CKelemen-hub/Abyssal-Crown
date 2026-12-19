@@ -58,14 +58,14 @@ puts the effects into the abilities afterwards.
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
 | VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Done (all 10 effects built, upgraded against `art/reference/vfx/*.mp4`, wired in, gallery rendered & inspected, smoke test passing) | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
-| C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Backlog | `core/camera/**` | Screenshot of the leap shows the arena steady |
+| C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Done (`FollowCamera.follow_y = false`, covered in smoke test) | `core/camera/**` | Screenshot of the leap shows the arena steady |
 
 ## Other work
 
 | ID | Task | Owner | Status |
 |---|---|---|---|
-| B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Backlog: can start any time (a new `core/` area needs the user's yes) |
-| B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (user's choice 2026-12-19; rooms pulled in R-7 under `art/environment/hollow_abyss/reference/`, enemies/boss in R-3 & R-5) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | Backlog: after B-1 |
+| B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Done (`core/enemies/`, `game/enemies/hollow_abyss_roster.gd`, `Player.State.DEAD` + restart in `main.gd`, covered in smoke test) |
+| B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (user's choice 2026-12-19; rooms pulled in R-7 under `art/environment/hollow_abyss/reference/`, enemies/boss in R-3 & R-5) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | Ready (B-1 done) |
 | ST | Storm champion model, Stages 2 to 6 (Stage 1 is ST-1) | Blender Artist | Ready (Stage 1 gate approved, DEC-0006) |
 
 ## Done
@@ -90,6 +90,8 @@ puts the effects into the abilities afterwards.
 | VX-1b | All 4 remaining VFX built & wired (`SpiritBeam`, `DimensionSlash`, `TempestDragon`, `ShadowPortal`); all 6 existing VFX upgraded against `art/reference/vfx/*.mp4`; gallery rendered & inspected; smoke test 25/25 pass | 2026-12-19 |
 | S-03a | Shadow face and spiky black hair accepted by the user (`shadow_v015.blend`); next is S-03b armour | 2026-12-19 |
 | R-7 | Pulled the 4 Hollow Abyss room concepts (`art/environment/hollow_abyss/reference/stitch_*.jpg`); set Hollow Abyss as the first dungeon map | 2026-12-19 |
+| C-1 | `FollowCamera.follow_y = false` keeps arena steady during Twin Dragon Ascension leap | 2026-12-19 |
+| B-1 | Reusable enemy framework (`core/enemies/`), Hollow Abyss roster stand-ins, fighting AI + telegraphs, player death & restart flow | 2026-12-19 |
 
 ## Bugs
 

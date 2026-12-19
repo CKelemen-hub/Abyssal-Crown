@@ -5,6 +5,7 @@ extends Node3D
 ## Plays as the champion picked on the select screen (GameState.champion).
 
 const SELECT_SCENE := "res://game/character_select.tscn"
+const MAIN_SCENE := "res://game/main.tscn"
 const QUEST_GOAL := 5
 
 var player: Player
@@ -12,6 +13,7 @@ var camera: FollowCamera
 var hud: Hud
 var room: BlossomPond
 var _broken_count := 0
+var _player_dead := false
 
 
 func _ready() -> void:
@@ -23,6 +25,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind_player(player)
+	player.died.connect(_on_player_died)
 	_update_quest()
 	hud.show_message("System", "%s enters the Blossom Pond.\nBreak %d training dummies." % [player.champion.display_name, QUEST_GOAL], 5.0)
 
@@ -31,6 +34,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file(SELECT_SCENE)
+		return
+	if _player_dead and (event.is_action_pressed("dash") or event.is_action_pressed("ultimate")):
+		restart_run()
+
+
+func restart_run() -> void:
+	Engine.time_scale = 1.0
+	get_tree().change_scene_to_file(MAIN_SCENE)
+
+
+func _on_player_died() -> void:
+	_player_dead = true
+	hud.set_quest("Fallen   Press Space or R to restart")
+	hud.show_message("System", "%s has fallen.\nPress Space or R to try again, or Esc for champion select." % player.champion.display_name, 30.0)
 
 
 # --- Mood and room: the blossom pond builds itself (lights, mist, rain) --------

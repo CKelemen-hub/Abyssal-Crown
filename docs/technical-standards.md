@@ -78,6 +78,17 @@ ability should mostly be a new list of existing effects.
   `DelayedTrigger.spawn` take an optional switch to hide their own visuals.
   The beam, Severance, Twin Dragon Ascension and Shadow Bolt still use the
   `_vfx_*` placeholder functions until VX-1b.
+- **VX-1b & B-1 additions (2026-12-19):**
+  - `BeamEffect.vfx_id`, `ChainDashEffect.vfx_id`, `LeapEffect.vfx_id` follow
+    the same `ctx.show_vfx()` hook as `AreaEffect` and `VortexEffect`. All 10
+    champion ability VFX are wired in `ChampionVfx`.
+  - `FollowCamera.follow_y` defaults to `false` so vertical leaps keep the
+    arena steady (C-1).
+  - `core/enemies/`: `EnemyArchetype` (basic + skill 1 + skill 2; T1–T3 inherit),
+    `BossData` (`all_abilities()` combines a map's archetypes), and `Enemy`
+    (chase, telegraph ring, `AbilityCaster` with `target_mask = PLAYER`, death).
+  - `Player.State.DEAD` and `Player.died`; `game/main.gd` handles death message
+    and run restart (`restart_run()`).
 
 ## Performance targets
 

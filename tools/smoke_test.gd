@@ -63,6 +63,8 @@ func _ready() -> void:
 		GameState.select(id)
 		print("-- %s --" % id)
 		await _run_step(String(id), _test_champion.bind(id))
+	await _run_step("camera steady on leap", _test_camera_steady_on_leap)
+	await _run_step("enemy framework and player death", _test_enemy_framework_and_death)
 	_finish()
 
 
@@ -576,6 +578,68 @@ func _tap(action: StringName) -> void:
 func _physics_frames(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
+
+
+func _test_camera_steady_on_leap() -> bool:
+	print("-- camera steady on leap (C-1) --")
+	var target := Node3D.new()
+	add_child(target)
+	target.global_position = Vector3.ZERO
+	var cam := FollowCamera.new()
+	cam.target = target
+	add_child(cam)
+	await _physics_frames(2)
+	var base_y := cam.global_position.y
+	target.global_position = Vector3(0.0, 3.5, 0.0)
+	await _physics_frames(20)
+	_check(absf(cam.global_position.y - base_y) < 0.05, "camera y should stay steady during a 3.5 m leap (was %.2f, now %.2f)" % [base_y, cam.global_position.y])
+	cam.queue_free()
+	target.queue_free()
+	await _physics_frames(2)
+	return true
+
+
+func _test_enemy_framework_and_death() -> bool:
+	print("-- enemy framework & player death (B-1) --")
+	var jugg := HollowAbyssRoster.make_juggernaut()
+	_check(jugg.abilities_for_tier(1).size() == 1, "T1 Normal should have 1 ability (basic only)")
+	_check(jugg.abilities_for_tier(2).size() == 2, "T2 Epic should have 2 abilities (basic + skill 1)")
+	_check(jugg.abilities_for_tier(3).size() == 3, "T3 Boss should have 3 abilities (basic + skill 1 + skill 2)")
+	var boss := HollowAbyssRoster.make_hollow_sovereign()
+	_check(boss.all_abilities().size() == 9, "Hollow Sovereign should inherit all 9 abilities from 3 archetypes (has %d)" % boss.all_abilities().size())
+
+	GameState.select(&"shadow")
+	var main: Node3D = load("res://game/main.tscn").instantiate()
+	add_child(main)
+	await _physics_frames(5)
+	var player: Player = main.get_node("Player")
+	player.global_position = Vector3(0.0, 0.0, 4.0)
+
+	var enemy := Enemy.from_archetype(jugg, EnemyArchetype.TIER_EPIC, player)
+	main.add_child(enemy)
+	enemy.global_position = Vector3(0.0, 0.0, 2.2)
+	await _physics_frames(3)
+	_check(enemy.caster.abilities.size() == 2, "spawned T2 enemy should load 2 abilities into AbilityCaster")
+
+	var start_hp := player.health.current
+	var hurt := await _wait_until(func() -> bool: return player.health.current < start_hp, 180)
+	_check(hurt, "fighting enemy should attack and damage the player (hp %.1f -> %.1f)" % [start_hp, player.health.current])
+
+	var enemy_died := [false]
+	enemy.died.connect(func(_e: Enemy) -> void: enemy_died[0] = true)
+	Hits.deal(enemy, DamageInfo.new(999.0, Vector3.ZERO, player))
+	await _physics_frames(3)
+	_check(enemy_died[0], "killing an enemy should emit Enemy.died")
+
+	var player_died := [false]
+	player.died.connect(func() -> void: player_died[0] = true)
+	Hits.deal(player, DamageInfo.new(999.0))
+	await _physics_frames(3)
+	_check(player_died[0] and player.state == Player.State.DEAD, "fatal damage should put player in State.DEAD and emit Player.died")
+
+	main.queue_free()
+	await _physics_frames(3)
+	return true
 
 
 ## Waits until `condition` is true, at most `max_frames` physics frames. Returns it.

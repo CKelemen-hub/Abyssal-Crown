@@ -12,9 +12,11 @@ signal cast_failed(slot: int, reason: String)
 signal ultimate_changed(current: float, max_value: float)
 ## Every hit this player lands, from any source. Hits.deal() emits it.
 signal damage_dealt(target: Node, info: DamageInfo)
+## Emitted when the player's health reaches 0.
+signal died
 
 ## HELD: an ability effect is moving the hero (Severance's chain dash, a leap).
-enum State { MOVE, ATTACK, DASH, CAST, HELD }
+enum State { MOVE, ATTACK, DASH, CAST, HELD, DEAD }
 
 const GRAVITY := 30.0
 const ABILITY_ACTIONS := ["spell_1", "spell_2"]
@@ -75,6 +77,7 @@ func _ready() -> void:
 	health.name = "Health"
 	health.max_health = champion.max_health
 	add_child(health)
+	health.died.connect(_on_died)
 
 	mana = Mana.new()
 	mana.name = "Mana"
@@ -151,6 +154,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if state == State.DEAD:
+		return
 	_state_time += delta
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
 	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
@@ -578,6 +583,19 @@ func _end_dash() -> void:
 func _on_dash_hits(_count: int) -> void:
 	if camera:
 		camera.add_shake(0.15)
+
+
+func _on_died(_info: DamageInfo) -> void:
+	if state == State.DEAD:
+		return
+	state = State.DEAD
+	velocity = Vector3.ZERO
+	collision_layer = 0
+	Engine.time_scale = 1.0
+	body.end_pose()
+	var tw := create_tween()
+	tw.tween_property(body, "scale", Vector3(1.25, 0.08, 1.25), 0.22).set_ease(Tween.EASE_IN)
+	died.emit()
 
 
 func _spawn_afterimage(color: Color) -> void:
