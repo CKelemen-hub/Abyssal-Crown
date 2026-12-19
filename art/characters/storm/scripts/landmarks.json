@@ -1,0 +1,22 @@
+{
+  "character": "storm",
+  "height_m": 1.85,
+  "concept": {
+    "file": "art/characters/storm/reference/stitch_storm_turnaround.jpg",
+    "size_px": [1100, 619]
+  },
+  "landmarks": [
+    ["Crown", 1.850],
+    ["Eye line / Blindfold", 1.730],
+    ["Chin", 1.600],
+    ["Neck base", 1.555],
+    ["Shoulder joint", 1.495],
+    ["Chest / Pecs", 1.350],
+    ["Waist / Sash top", 1.120],
+    ["Hip / Beads", 0.960],
+    ["Crotch", 0.875],
+    ["Knee", 0.510],
+    ["Ankle", 0.085],
+    ["Soles", 0.000]
+  ]
+}

@@ -14,9 +14,9 @@ is planned here because she belongs to this champion.
 
 | Stage | Status |
 |---|---|
-| 1 Reference analysis | **In progress** (task ST-1). Analysis only, no modelling. Stops at the gate in section 6 |
-| 2 Base character | Not started. Waits for the Stitch changes in section 6 (board item N-2) |
-| 3 to 6 | Not started |
+| 1 Reference analysis | **Approved** (DEC-0006, 2026-12-19) |
+| 2 Base character | **Built — awaiting Stage 2 approval** (`storm_v007.blend`, `spirit_v005.blend`) |
+| 3 to 6 | Not started (waits for Stage 2 approval) |
 
 ---
 
@@ -556,9 +556,97 @@ the script copies sources to a temporary folder first).
 
 ---
 
+## 7. Stage 2 — Base character (Ryun & Seren)
+
+Built from the approved Stitch turnarounds (`stitch_storm_turnaround.jpg`,
+`stitch_storm_spirit_turnaround.jpg`, `stitch_storm_duo_turnaround.jpg`) in
+Blender 5.3 via numbered step scripts in `art/characters/storm/scripts/`.
+Both models use metric units (1 unit = 1 m), facing `-Y`, `+X` = character's
+left, `Z` up, neutral A-pose, with zero objects having unapplied rotation or
+scale.
+
+### 7.1 Storm champion (Ryun) — `storm_v007.blend`
+
+- **Height:** 1.85 m crown to soles (matches Shadow's 1.85 m scale); 100 px tall in the game-camera preview.
+- **Version history (`art/characters/storm/blender/version_log.txt`):**
+  - `storm_v001.blend` (`01_setup.py`): metric units, standard collections, turnaround reference plane, landmark guides (`landmarks.json`).
+  - `storm_v002.blend` (`02_body.py`): athletic lean-muscular martial-artist A-pose body (`storm_body`, Subsurf 1).
+  - `storm_v003.blend` (`03_head_hands.py`): anime-stylised head/face SDF, ears, eyes, blue cloth blindfold, A-pose hands.
+  - `storm_v004.blend` (`04_hair.py`): center-parted swept white hair, flared temple locks, high swept ponytail + blue hair tie.
+  - `storm_v005.blend` (`05_outfit.py`): dark neck collar, white fur shoulder collar, dark back capelet & long white back streamer, asymmetric open purple gi top + diagonal gold lapel + left sleeve, wide purple sash, 12 purple prayer beads, front & side tabards, bloused martial-arts trousers, sleek dark shoes.
+  - `storm_v006.blend` (`06_armour_dragon_arm.py`): layered gold left pauldron, silver-gold left bracer, bronze shin guards, glowing turquoise dragon-scale right arm energy shell (`storm_arm_shell`).
+  - `storm_v007.blend` (`07_storm_polish.py`): visual-inspection polish pass (blindfold front clearance over eyes, wider bangs + cohesive ponytail volume, plush sculpted fur collar roll, flush gi/lapel alignment, softly draped tabards).
+- **Previews (`art/characters/storm/previews/`):**
+  - `storm_stage2_front.png`, `storm_stage2_side.png`, `storm_stage2_rear.png`, `storm_stage2_tq.png`, `storm_stage2_game.png`
+
+**Measured triangle counts (`storm_v007.blend` — target 28,000, cap 31,000):**
+
+| Object | Collection | Cage tris | Evaluated tris | Verts | Modifiers |
+|---|---|---:|---:|---:|---|
+| `storm_beads` | ACCESSORIES | 2,016 | 2,016 | 1,032 | — |
+| `storm_blindfold` | ACCESSORIES | 332 | 792 | 404 | solidify |
+| `storm_hair_tie` | ACCESSORIES | 92 | 92 | 48 | — |
+| `storm_arm_shell` | ARMOUR | 434 | 434 | 225 | — |
+| `storm_bracer_L` | ARMOUR | 96 | 240 | 120 | solidify |
+| `storm_pauldron_L` | ARMOUR | 144 | 392 | 200 | solidify |
+| `storm_shin_guards` | ARMOUR | 96 | 272 | 140 | solidify |
+| `storm_body` | BODY | 1,380 | 5,552 | 2,780 | subsurf:1 |
+| `storm_hand_L` | BODY | 316 | 316 | 170 | — |
+| `storm_hand_R` | BODY | 316 | 316 | 170 | — |
+| `storm_ear_L` | HEAD | 100 | 100 | 52 | — |
+| `storm_ear_R` | HEAD | 100 | 100 | 52 | — |
+| `storm_eye_L` | HEAD | 168 | 168 | 86 | — |
+| `storm_eye_R` | HEAD | 168 | 168 | 86 | — |
+| `storm_hair` | HEAD | 1,780 | 1,780 | 926 | — |
+| `storm_head` | HEAD | 2,352 | 2,352 | 1,178 | — |
+| `storm_back_capelet` | OUTFIT | 36 | 108 | 56 | solidify |
+| `storm_back_streamer` | OUTFIT | 48 | 136 | 70 | solidify |
+| `storm_fur_collar` | OUTFIT | 436 | 436 | 220 | — |
+| `storm_gi_lapel` | OUTFIT | 52 | 52 | 28 | — |
+| `storm_gi_top` | OUTFIT | 156 | 388 | 196 | solidify |
+| `storm_neck_collar` | OUTFIT | 96 | 256 | 128 | solidify |
+| `storm_sash` | OUTFIT | 120 | 320 | 160 | solidify |
+| `storm_shoes` | OUTFIT | 280 | 280 | 144 | — |
+| `storm_sleeve_L` | OUTFIT | 72 | 192 | 96 | solidify |
+| `storm_tabards` | OUTFIT | 88 | 268 | 140 | solidify |
+| `storm_trousers` | OUTFIT | 608 | 608 | 308 | — |
+| **TOTAL** | | **11,882** | **18,134** | | **Within 28k target (~9.9k headroom for Stage 3)** |
+
+### 7.2 Spirit companion (Seren) — `spirit_v005.blend`
+
+- **Height:** ~1.75 m crown (1.89 m ear tips, 1.96 m ponytail crest) down to wisp tip hovering at `Z = 0.05 m`; 77 px tall in the game-camera preview.
+- **Version history (`art/characters/storm/blender/version_log.txt`):**
+  - `spirit_v001.blend` (`10_spirit_setup.py`): metric units, collections, Seren turnaround reference plane (`stitch_storm_spirit_turnaround.jpg`).
+  - `spirit_v002.blend` (`11_spirit_body_head.py`): floating slender female upper body (Subsurf 1), graceful open hands, female head/face SDF, eyes, upright pointed fox/spirit ears.
+  - `spirit_v003.blend` (`12_spirit_hair.py`): silver-white cranial hair, soft bangs/cheek locks, voluminous long sweeping high ponytail + tie.
+  - `spirit_v004.blend` (`13_spirit_outfit_ribbons.py`): halter-neck open-back dark bodice, glowing cyan back wing mark, forearm bracers + right armband, ornate belt, pleated skirt, split flaring dark coat-tails, translucent glowing cyan spirit wisp tail, and 6 swirling wind ribbons.
+  - `spirit_v005.blend` (`14_spirit_polish.py`): visual-inspection polish pass (+6 mm bodice surface clearance, wider rear coat-tails tapering to crisp points, all 6 wind ribbons rooted cleanly beneath skirt hem with non-clipping S-curves).
+- **Previews (`art/characters/storm/previews/`):**
+  - `spirit_stage2_front.png`, `spirit_stage2_side.png`, `spirit_stage2_rear.png`, `spirit_stage2_tq.png`, `spirit_stage2_game.png`
+
+**Measured triangle counts (`spirit_v005.blend` — target 14,000, cap 16,000):**
+
+| Object | Collection | Cage tris | Evaluated tris | Verts | Modifiers |
+|---|---|---:|---:|---:|---|
+| `storm_spirit_back_mark` | ACCESSORIES | 136 | 136 | 76 | — |
+| `storm_spirit_hair_tie` | ACCESSORIES | 56 | 56 | 30 | — |
+| `storm_spirit_ribbons` | ACCESSORIES | 708 | 708 | 366 | — |
+| `storm_spirit_bracers` | ARMOUR | 140 | 400 | 200 | solidify |
+| `storm_spirit_body` | BODY | 732 | 2,992 | 1,500 | subsurf:1 |
+| `storm_spirit_hand_L` | BODY | 296 | 296 | 160 | — |
+| `storm_spirit_hand_R` | BODY | 296 | 296 | 160 | — |
+| `storm_spirit_ears` | HEAD | 164 | 164 | 86 | — |
+| `storm_spirit_eye_L` | HEAD | 140 | 140 | 72 | — |
+| `storm_spirit_eye_R` | HEAD | 140 | 140 | 72 | — |
+| `storm_spirit_hair` | HEAD | 1,400 | 1,400 | 724 | — |
+| `storm_spirit_head` | HEAD | 1,728 | 1,728 | 866 | — |
+| `storm_spirit_bodice` | OUTFIT | 158 | 444 | 224 | solidify |
+| `storm_spirit_skirt_belt` | OUTFIT | 256 | 760 | 384 | solidify |
+| `storm_spirit_tail` | OUTFIT | 254 | 254 | 129 | — |
+| **TOTAL** | | **6,604** | **9,914** | | **Within 14k target (~4.1k headroom for Stage 3)** |
+
+---
+
 ## Later stages
 
-Filled in as each stage is done: measured triangle counts per object,
-materials, textures and sizes, bone names, sockets with exact positions,
-animation clips with contact frames, export settings, and limits other roles
-need to know.
+Filled in as each stage is done: Stage 3 detailed modelling, Stage 4 UVs/materials/textures, Stage 5 rig/weights/sockets, Stage 6 Godot export.

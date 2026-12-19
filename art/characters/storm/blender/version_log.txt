@@ -1,0 +1,12 @@
+storm_v001.blend  2026-12-19 21:51  01_setup.py  setup: metric units, collections, turnaround ref, landmark guides
+storm_v002.blend  2026-12-19 21:51  02_body.py  athletic martial-artist base body, A-pose, subsurf 1
+storm_v003.blend  2026-12-19 21:52  03_head_hands.py  head/face SDF, ears, eyes, blue blindfold, A-pose hands
+storm_v004.blend  2026-12-19 21:52  04_hair.py  swept white hair, front bangs, flared side locks, high ponytail + blue tie
+storm_v005.blend  2026-12-19 21:53  05_outfit.py  gi top, lapel, fur collar, back streamer, sash, 12 beads, tabards, trousers, shoes
+storm_v006.blend  2026-12-19 21:54  06_armour_dragon_arm.py  left pauldron, left bracer, shin guards, glowing dragon-scale right arm shell
+storm_v007.blend  2026-12-19 21:55  07_storm_polish.py  polish: blindfold clearance, wider bangs + lush ponytail, plush fur collar, flush gi lapel, draped tabards
+spirit_v001.blend  2026-12-19 21:56  10_spirit_setup.py  spirit setup: metric units, collections, Seren turnaround ref
+spirit_v002.blend  2026-12-19 21:57  11_spirit_body_head.py  Seren base floating body, hands, female head/face, eyes, pointed fox ears
+spirit_v003.blend  2026-12-19 21:57  12_spirit_hair.py  Seren silver-white hair, soft bangs, and voluminous sweeping high ponytail
+spirit_v004.blend  2026-12-19 21:58  13_spirit_outfit_ribbons.py  Seren bodice, back wing mark, bracers, belt/skirt/coat-tails, glowing spirit tail, wind ribbons
+spirit_v005.blend  2026-12-19 21:59  14_spirit_polish.py  polish: bodice clearance, pointed flaring coat-tails, clean skirt-rooted ribbons
