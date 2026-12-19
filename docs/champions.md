@@ -25,29 +25,26 @@ wind-and-lightning dragon martial artist with a spirit companion.
 
 | Brief says | Problem | Ours |
 |---|---|---|
-| "Shadow Monarch" | Jin-Woo's exact title | A new title (options below) |
+| "Shadow Monarch" | Jin-Woo's exact title | **Vesper Kael, The Night Regent** (DEC-0006; also avoids colliding with the Hollow Abyss boss, The Hollow Sovereign) |
 | "Arise: Shadow Soldiers" | His catchphrase and signature power | **Shadow Soldiers**: raising the fallen is a general necromancer idea; the name and look are new |
-| "Monarch's Severance" | Uses the title | **Severance** (or matches the final name) |
-| Sasuke-style eye pattern | Specific design | Our own eye sigils (described in 2.1) |
-| "Dragonmancer" | Name of a Riot skin line | A new name |
-| Blindfolded dragon monk | Reads as Lee Sin | Jade-and-gold dragon-horn circlet plus glowing storm eyes instead |
+| "Monarch's Severance" | Uses the title | **Void Severance** (DEC-0006) |
+| Sasuke-style eye pattern | Specific design | Our own eye sigils (described in 2.1; overridden by DEC-0005 for the Stitch model) |
+| "Dragonmancer" | Name of a Riot skin line | **Ryun, Gale Dragon Disciple** (DEC-0006; also replaces "Storm Dragon") |
+| Blindfolded dragon monk | Reads as Lee Sin | Approved as drawn in Stitch (DEC-0006) |
 | "Rasen-Tempest" | Rasengan in the name | **Spiraling Tempest** |
 | Kamehameha cupped-hands beam | Iconic pose | **Dragon's Roar Beam**: the beam fires from his dragon arm as a dragon-head projection, which also fits his theme better |
 
-**Name options** (pick one each, or bring your own):
-- Shadow champion: *Vesper Kael, the Hollow Sovereign* · *Ren Ashgrave, the Night Regent* · *Sable, the Umbral King*
-- Storm champion: *Ryun, the Storm Dragon Disciple* · *Tenkai, the Jade Tempest* · *Sora Lianfeng, Fist of the Gale Dragon*
-  (Note, 2026-12-19: "Storm Dragon" is also the name of a skin for the same
-  blindfolded monk character, so the first option's title should change when
-  final names are picked.)
-- Spirit companion: *Seren* · *Aoi* · *Lumi*
+**Canonical names** (set in DEC-0006):
+- Shadow champion (`shadow`): **Vesper Kael, The Night Regent**
+- Storm champion (`storm`): **Ryun, Gale Dragon Disciple**
+- Spirit companion: **Seren**
 
 ---
 
 ## 1. Shared rules
 
 **Controls (both champions):** LMB attack combo · Space dash · RMB special ·
-Q cast · R ultimate. Gamepad: X attack · A dash · RB special · Y cast · LB+RB ultimate.
+Q cast · R ultimate. Gamepad: X attack · A dash · RB special · Y cast · LB ultimate (DEC-0006).
 
 **Ultimate gauge (new, shared):** 0–100. Fills +1 per 3 damage you deal and +5
 each time you're hit. Press R at 100. Both ultimates open with a short slow-motion
@@ -94,7 +91,7 @@ what keep AI-made models looking like one game.
 | Space | **Void Flicker** | Dash as a black-teal silhouette, through enemies. Leaves a **Shadow Remnant** where he started, which explodes 0.6 s later. | 5 m; remnant 12 damage, 2.5 m radius |
 | RMB | **Blood Sacrifice** | Pays 10% of *current* HP (so it can never kill him). A blood ring bursts around him and pulls Marked enemies in. For 5 s: +35% attack speed and 15% lifesteal. | Ring 10 damage, 5 m; cooldown 10 s |
 | Q | **Shadow Soldiers** | Drives a dagger into the floor. Up to 2 shades rise from enemies killed in the last 8 s nearby (or 2 shadow wolves if none) and fight for 10 s. | 40 mana; cooldown 14 s. Needs enemy AI, so it comes in Phase B |
-| R | **Severance** | Slow-motion beat, draws the katana, then zig-zags through up to 6 Marked (or nearest) enemies within 10 m, slicing each. The cuts burst again as he sheathes. | 25 per slice + 20 delayed burst |
+| R | **Void Severance** | Slow-motion beat, draws the katana, then zig-zags through up to 6 Marked (or nearest) enemies within 10 m, slicing each. The cuts burst again as he sheathes. | 25 per slice + 20 delayed burst |
 
 **How he plays:** dart in, combo to Mark, Pact to pull the Marked together and
 speed up, finish with Severance. Low health, high reward.

@@ -11,9 +11,7 @@ Blocked (waiting on something outside the team).
 
 | ID | Item | Needs |
 |---|---|---|
-| I-1 | Input map change (workflow section 6): new action `ultimate` on R (gamepad LB; champions.md said LB+RB, but RB already fires the special on press). Built in A2-S | The user's yes |
-| N-1 | Borrowed words in the Stitch sheets (CLAUDE.md rules 1 and 9): the champion headings "Shadow Monarch", the ability words "Arise", "Monarch's" and "Rasen-", and the notes "Sharingan", "Rinnegan", "Rasengan" and "Kamehameha". Also, the shadow placeholder title "The Hollow Sovereign" is now the name of the Hollow Abyss boss. Until the user renames them in Stitch, the game uses the Stitch names with only the borrowed word left out | The user renames them in Stitch |
-| N-2 | Storm Stage 1 gate (workflow section 6): the re-pull (R-5) is done and storm's turnaround is unchanged (storm, and the spirit companion floating beside him). Before Stage 2: the user's yes to build storm and the spirit as drawn, despite the resemblance in storm-tech.md section 3, and to the plan in section 5 (budgets, separate meshes, sockets, the spirit as her own file) | The user's yes |
+| *(none)* | — | — |
 
 ## Shadow champion: model and integration
 
@@ -68,7 +66,7 @@ puts the effects into the abilities afterwards.
 |---|---|---|---|
 | B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Backlog: can start any time (a new `core/` area needs the user's yes) |
 | B-2 | The maps' enemies, mini-bosses and final bosses, built from the Stitch designs (R-3: two maps, the Hollow Abyss and the Frozen Alps) | Systems Engineer, Blender Artist, VFX Artist | Backlog: after B-1 |
-| ST | Storm champion model, Stages 2 to 6 (Stage 1 is ST-1) | Blender Artist | Backlog: after N-2 |
+| ST | Storm champion model, Stages 2 to 6 (Stage 1 is ST-1) | Blender Artist | Ready (Stage 1 gate approved, DEC-0006) |
 
 ## Done
 
@@ -87,6 +85,8 @@ puts the effects into the abilities afterwards.
 | ST-1 | Storm Stage 1: reference analysis (`docs/characters/storm-tech.md`, crops in `art/characters/storm/reference/crops/`); stops at the gate in section 6 (N-2) | 2026-12-19 |
 | R-3 | Stitch enemy and boss sheets for the Hollow Abyss and Frozen Alps pulled | 2026-12-19 |
 | L-1 | Blossom pond starter room, playable (room API in the header of `game/levels/blossom_pond/blossom_pond.gd`; previews in `assets/environment/blossom_pond/previews/`) | 2026-12-19 |
+| R-6 | Stitch pull: shadow dagger 4-view + infused + VFX, single-view references, `stitch-pull` skill | 2026-12-19 |
+| DEC-0006 | Approvals recorded: I-1 (`ultimate` on R / LB), N-2 (storm Stage 1 gate), N-1 (canonical names set in docs & `.tres`) | 2026-12-19 |
 
 ## Bugs
 

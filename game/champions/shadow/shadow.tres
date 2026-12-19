@@ -172,7 +172,7 @@ burst_knockback = 3.0
 
 [sub_resource type="Resource" id="severance"]
 script = ExtResource("s_ability")
-display_name = "Severance"
+display_name = "Void Severance"
 description = "Ultimate. Draws the back-mounted void katana in a 0.25 s frozen beat and zig-zags through up to 6 marked enemies within 10 m (the nearest if none are marked): 25 damage each. The fracture lines shatter as he sheathes the blade: 20 more each."
 gauge_cost = 100.0
 cooldown = 1.0
@@ -191,7 +191,7 @@ cast_pose = &"katana_draw"
 script = ExtResource("s_champion")
 id = &"shadow"
 display_name = "Vesper Kael"
-title = "The Hollow Sovereign"
+title = "The Night Regent"
 role = "Assassin · Shadow & Blood"
 description = "Fast and fragile. Marks prey with his daggers, pays for power in his own blood, and wins it back by striking."
 max_health = 90.0
@@ -201,7 +201,7 @@ dash = SubResource("void_flicker")
 abilities = Array[ExtResource("s_ability")]([SubResource("crimson_pact"), SubResource("shadow_bolt")])
 ultimate = SubResource("severance")
 passive_name = "Shadow Mark"
-passive_description = "The 4th hit of Twin Fang Combo marks enemies for 6 s. Marked enemies take +15% damage from his abilities, are pulled in by Blood Sacrifice and are the targets of Severance."
+passive_description = "The 4th hit of Twin Fang Combo marks enemies for 6 s. Marked enemies take +15% damage from his abilities, are pulled in by Blood Sacrifice and are the targets of Void Severance."
 bonus_vs_marked = 0.15
 body_style = &"shadow"
 base_color = Color(0.043, 0.055, 0.082, 1)

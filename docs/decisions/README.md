@@ -37,3 +37,4 @@ What changes, who is affected, what follows.
 | [0003](0003-character-modelling-approach.md) | Characters are modelled in Blender by the Blender Artist, in six stages | Accepted (user's brief, 2026-12-19) |
 | [0004](0004-shadow-design-adjustments.md) | Shadow champion design adjustments at the Stage 1 gate | Superseded by 0005 |
 | [0005](0005-shadow-follows-stitch.md) | The shadow champion follows the Stitch model picture exactly | Accepted (by the user, 2026-12-19) |
+| [0006](0006-storm-controls-and-naming.md) | Ultimate input (I-1), storm Stage 1 gate (N-2), and canonical champion names (N-1) | Accepted (by the user, 2026-12-19) |
