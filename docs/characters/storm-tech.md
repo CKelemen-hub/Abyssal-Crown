@@ -16,8 +16,9 @@ is planned here because she belongs to this champion.
 |---|---|
 | 1 Reference analysis | **Approved** (DEC-0006, 2026-12-19) |
 | 2 Base character | **Approved & committed** (`storm_v007.blend`, `spirit_v005.blend`) |
-| 3 Detailed modelling | **Built — awaiting review** (`storm_v011.blend`, `spirit_v008.blend`; all modifiers applied) |
-| 4 to 6 | Not started |
+| 3 Detailed modelling | **Approved & committed** (`storm_v011.blend`, `spirit_v008.blend`; all modifiers applied) |
+| 4 Materials and textures | **Built — awaiting Stage 4 approval** (`storm_v012.blend`, `spirit_v009.blend`) |
+| 5 to 6 | Not started (waits for Stage 4 approval) |
 
 ---
 
@@ -732,6 +733,49 @@ triangle targets.
 
 ---
 
+## 9. Stage 4 — UVs, materials and textures (Ryun & Seren)
+
+Clean non-overlapping UVs generated on every mesh object (Smart UV Project,
+padded into dedicated atlas tiles per material) with painterly dark-fantasy
+anime PNG textures saved in `art/characters/storm/textures/` (linked via
+relative paths). Zero UV seam/border artifacts after visual polish
+(`20_s4_texture_polish.py`).
+
+### 9.1 Storm champion (Ryun) — `storm_v012.blend` (22,620 tris)
+
+- **Scripts:** `12_s4_storm_uv_materials.py`, `20_s4_texture_polish.py`
+- **Materials (5 export materials + `M_storm_ref` in `REF`):**
+
+| Material | Assigned objects | Textures (in `art/characters/storm/textures/`) | Key settings |
+|---|---|---|---|
+| `M_storm_skin` | `storm_body`, `storm_head`, `storm_ear_L/R`, `storm_hand_R` | `storm_skin_col.png` (1024×1024) | Roughness 0.58 |
+| `M_storm_hair` | `storm_hair`, `storm_hair_tie` | `storm_hair_col.png` (512×512) | Roughness 0.45 |
+| `M_storm_outfit` | `storm_blindfold`, `storm_gi_top`, `storm_gi_lapel`, `storm_fur_collar`, `storm_neck_collar`, `storm_back_capelet`, `storm_back_streamer`, `storm_sash`, `storm_beads`, `storm_tabards`, `storm_trousers`, `storm_shoes`, `storm_sleeve_L`, `storm_pauldron_L`, `storm_bracer_L`, `storm_hand_L`, `storm_shin_guards`, `storm_neck_chains` | `storm_outfit_col.png` (2048×2048, 4×4 atlas) | Roughness 0.48, Metallic 0.18 |
+| `M_storm_emissive` | `storm_eye_L`, `storm_eye_R` | `storm_emissive_col.png` (512×512), `storm_emissive_mask.png` (512×512) | Emission 2.6 |
+| `M_storm_energy` | `storm_arm_shell` | `storm_energy_col.png` (1024×1024), `storm_energy_mask.png` (1024×1024) | Translucent Alpha 0.86, Emission 2.2 (scale seams & dorsal fins) |
+
+- **Previews (`art/characters/storm/previews/`):**
+  - EEVEE studio textured: `storm_stage4_mat_front.png`, `storm_stage4_mat_tq.png`, `storm_stage4_mat_rear.png`
+  - Turnaround & game cam: `storm_stage4_front.png`, `storm_stage4_side.png`, `storm_stage4_rear.png`, `storm_stage4_tq.png`, `storm_stage4_game.png`
+
+### 9.2 Spirit companion (Seren) — `spirit_v009.blend` (11,932 tris)
+
+- **Scripts:** `18_s4_spirit_uv_materials.py`, `20_s4_texture_polish.py`
+- **Materials (4 export materials + `M_spirit_ref` in `REF`):**
+
+| Material | Assigned objects | Textures (in `art/characters/storm/textures/`) | Key settings |
+|---|---|---|---|
+| `M_storm_spirit_body` | `storm_spirit_body`, `storm_spirit_head`, `storm_spirit_ears`, `storm_spirit_hand_L/R`, `storm_spirit_bodice`, `storm_spirit_bracers`, `storm_spirit_skirt_belt`, `storm_spirit_ear_ornament`, `storm_spirit_hair_tie`, `storm_spirit_lashes` | `spirit_body_col.png` (1024×1024, 3×3 atlas) | Roughness 0.48, Metallic 0.14, soft Emission 0.12 |
+| `M_storm_spirit_hair` | `storm_spirit_hair` | `spirit_hair_col.png` (512×512) | Roughness 0.40, soft Emission 0.22 |
+| `M_storm_spirit_emissive` | `storm_spirit_eye_L/R`, `storm_spirit_back_mark` | `spirit_emissive_col.png` (256×256), `spirit_emissive_mask.png` (256×256) | Emission 2.8 |
+| `M_storm_spirit_energy` | `storm_spirit_tail`, `storm_spirit_ribbons` | `spirit_energy_col.png` (512×512), `spirit_energy_mask.png` (512×512) | Translucent Alpha 0.78, Emission 1.8 |
+
+- **Previews (`art/characters/storm/previews/`):**
+  - EEVEE studio textured: `spirit_stage4_mat_front.png`, `spirit_stage4_mat_tq.png`, `spirit_stage4_mat_rear.png`
+  - Turnaround & game cam: `spirit_stage4_front.png`, `spirit_stage4_side.png`, `spirit_stage4_rear.png`, `spirit_stage4_tq.png`, `spirit_stage4_game.png`
+
+---
+
 ## Later stages
 
-Filled in as each stage is done: Stage 4 UVs/materials/textures, Stage 5 rig/weights/sockets, Stage 6 Godot export.
+Filled in as each stage is done: Stage 5 rig/weights/sockets, Stage 6 Godot export.

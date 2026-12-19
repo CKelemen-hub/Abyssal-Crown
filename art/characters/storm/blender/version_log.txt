@@ -17,3 +17,5 @@ storm_v011.blend  2026-12-19 22:21  11_s3_storm_finalize.py  S3 finalize: applie
 spirit_v006.blend  2026-12-19 22:23  15_s3_spirit_head_ears_hair.py  S3: refined Seren face/lashes, sculpted fox ears + ear ornament, enriched flowing ponytail
 spirit_v007.blend  2026-12-19 22:23  16_s3_spirit_outfit_tail_ribbons.py  S3: detailed Seren bodice+brooch, bracer straps, ornate belt/skirt/coat-tails, fluted spirit tail, 6 smooth ribbons
 spirit_v008.blend  2026-12-19 22:23  17_s3_spirit_finalize.py  S3 finalize: applied all modifiers (cage == evaluated), cleaned normals
+storm_v012.blend  2026-12-19 22:26  12_s4_storm_uv_materials.py  S4: clean non-overlapping UVs, painterly anime textures, 5 PBR/emissive materials
+spirit_v009.blend  2026-12-19 22:26  18_s4_spirit_uv_materials.py  S4: clean non-overlapping UVs, painterly Seren textures, 4 PBR/emissive/translucent materials

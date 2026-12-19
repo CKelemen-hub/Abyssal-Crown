@@ -10,8 +10,9 @@ counts, bones, sockets and animation clips. The design brief is
 | 1 Reference analysis | Approved 2026-12-19 with Option B (DEC-0004). **Design superseded by DEC-0005 (2026-12-19): the model follows the Stitch model picture exactly.** Sections 1.4, 1.12 and the Option B choices are history; the description of the picture in 1.1 (the same design) is what we build. Proportions, budgets, rig and pipeline plans (1.5 to 1.10) still apply |
 | 2 Base character | **Approved by the user, 2026-12-19** (`shadow_v012.blend`, kept as `shadow_stage2_approved.blend`; see "Stage 2: base character" below) |
 | 3 Detailed modelling | **Done (`shadow_v028.blend`, 20,740 tris, zero modifiers — well under the 31k budget).** 3a face & hair (`shadow_v015.blend`), 3b armour (`shadow_v023.blend`), 3c collar, under-suit, waist/coat, legs/boots, weapons & cleanup (`shadow_v028.blend`). Ready for Stage 4 (UVs, materials & textures) |
-| 4 Materials and textures | **Done (`shadow_v031.blend`, ready for Stage 4 gate approval).** All 31 meshes UV-unwrapped, 11 PBR/painterly materials with separate emissive slots, 14 PNG textures in `art/characters/shadow/textures/`, EEVEE previews rendered & inspected (section "Stage 4" below) |
-| 5 to 6 | Not started |
+| 4 Materials and textures | **Done (`shadow_v031.blend`).** All 31 meshes UV-unwrapped, 11 PBR/painterly materials with separate emissive slots, 14 PNG textures in `art/characters/shadow/textures/`, EEVEE previews rendered & inspected (section "Stage 4" below) |
+| 5 Rig | **Done (`shadow_v033.blend`, saved in neutral A-pose).** Godot-compatible humanoid armature `shadow_rig` (55 bones: 44 deforming + `Root` + 10 attachment sockets), all 31 meshes skin-weighted (max 4 weights/vert), deformation-tested in run/slash/dash poses (section "Stage 5" below) |
+| 6 Godot export | Ready to start from `shadow_v033.blend` |
 
 ## Words used in this file
 
@@ -1178,6 +1179,56 @@ File: `art/characters/shadow/blender/shadow_v031.blend`. References:
   crimson right eye, concentric-ringed pale violet left eye, dark-black spiky
   hair, and slender crimson collar piping.
 - `stage4_game.png`: 55° top-down gameplay camera view.
+
+---
+
+## Stage 5: humanoid armature, skin weights, sockets & deformation tests
+
+Status: **done — ready for Stage 6 Godot export**. File:
+`art/characters/shadow/blender/shadow_v033.blend` (saved cleanly in neutral
+A-pose rest pose).
+
+### Steps
+
+| Step | Script | Version | What |
+|---|---|---|---|
+| 18 | `18_rig_sockets.py` | v032 | Built Godot 4.8 humanoid-compatible armature `shadow_rig` in `RIG` collection (55 bones: 44 deforming + `Root` + 10 non-deforming `socket_*` bones) |
+| 19 | `19_skin_weights.py` | v033 | Bound and skin-weighted all 31 meshes to `shadow_rig` (`Armature` modifier with `preserve_volume = True`, strictly max 4 normalized weights per vertex for Godot 4.8) |
+| — | `render_stage5_poses.py` | — | Non-destructive EEVEE deformation test renderer (run, cross-slash, crouch/dash poses; never saves over `shadow_v033.blend`) |
+
+### Bone hierarchy (`shadow_rig` — 55 bones total: 44 deforming, 11 non-deforming)
+
+- **Core spine (7):** `Root` (non-deform) → `Hips` → `Spine` → `Chest` → `UpperChest` → `Neck` → `Head`
+- **Face & hair (4):** `LeftEye`, `RightEye` (parent `Head`), `Forelock_01` → `Forelock_02` (parent `Head`)
+- **Arms L & R (8):** `Left/RightShoulder` (parent `UpperChest`) → `Left/RightUpperArm` → `Left/RightLowerArm` → `Left/RightHand`
+- **Legs L & R (8):** `Left/RightUpperLeg` (parent `Hips`) → `Left/RightLowerLeg` → `Left/RightFoot` → `Left/RightToes`
+- **Coat tails (18):** 6 chains × 3 bones (`Coat_{Front,Side,Back}_{L,R}_01` → `_02` → `_03`, parent `Hips`)
+- **Attachment sockets (10, non-deforming `use_deform = False`):**
+
+| Socket bone | Parent | World position in A-pose `(X, Y, Z)` m | Use |
+|---|---|---|---|
+| `socket_hand_L` | `LeftHand` | `(+0.642, +0.000, +1.011)` | Left dagger / hand weapon attachment |
+| `socket_hand_R` | `RightHand` | `(-0.642, +0.000, +1.011)` | Right dagger / katana attachment |
+| `socket_palm_L` | `LeftHand` | `(+0.624, +0.000, +1.017)` | Left-hand spell casting VFX |
+| `socket_palm_R` | `RightHand` | `(-0.624, +0.000, +1.017)` | Right-hand spell casting VFX |
+| `socket_back_weapon` | `UpperChest` | `(-0.150, +0.152, +1.565)` | Back-mounted katana & scabbard |
+| `socket_chest_emblem` | `UpperChest` | `(+0.000, -0.142, +1.403)` | Star emblem pulse & transformation VFX |
+| `socket_eye_L` | `Head` | `(+0.040, -0.079, +1.729)` | Left ringed-violet eye flare VFX |
+| `socket_eye_R` | `Head` | `(-0.040, -0.079, +1.729)` | Right crimson eye flare VFX |
+| `socket_feet` | `Root` | `(+0.000, +0.000, +0.000)` | Footstep, dash trail & ground aura VFX |
+| `socket_crown` | `Head` | `(+0.000, +0.000, +2.020)` | Ultimate crown / status VFX above hair |
+
+### Skin-weighting summary (max 4 influences/vertex, normalized)
+
+- **Rigid plates & weapons (zero armour collapse):** `shadow_head`/`ear`/`lash`/`hair` (`Head 1.0`), `shadow_eye_L/R` (`Left/RightEye 1.0`), `shadow_chest_emblem` (`UpperChest 1.0`), `shadow_pauldron_L/R` (`0.72 Shoulder + 0.28 UpperArm`), `shadow_upper_arm_L/R` (`UpperArm 1.0`), `shadow_forearm_L/R` (`LowerArm 1.0`), `shadow_gauntlet_L/R` (`Hand 1.0`), `shadow_dagger_L/R` (`Left/RightHand 1.0`), `shadow_katana`/`shadow_scabbard` (`UpperChest 1.0`).
+- **Articulated & cloth parts (smooth weights):** `shadow_chest_armour` (`Spine`/`Chest`/`UpperChest`), `shadow_belt` (`Hips`/`Spine`), `shadow_collar` (`UpperChest`/`Neck`/`Head`), `shadow_leg_armour_L/R` (rigid thigh/greave, 50/50 knee poleyn tracking), `shadow_boot_L/R` (`Foot`/`Toes`/`LowerLeg`), `shadow_coat` (`Hips` + 6 coat-tail chains), `shadow_hair_forelock` (`Head` → `Forelock_01..02`), `shadow_body` (analytical limb/torso capsule weights).
+
+### Deformation tests (`art/characters/shadow/previews/`, EEVEE)
+
+- `stage5_pose_run.png`: sprint stride with opposite arm/leg swing, bent knees, and trailing coat tails — clean joint bending, zero tearing.
+- `stage5_pose_slash.png`: wide combat lunge with raised slashing arm and twisted torso — clean pauldron clearance, rigid dagger tracking.
+- `stage5_pose_dash.png`: deep 88° crouch/dash with swept-back arms and flaring coat — diamond knee guards track cleanly, zero armour collapse.
+- `stage5_counts.txt`: full count & armature report (`20,740` tris, `55` bones).
 
 ---
 

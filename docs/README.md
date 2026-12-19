@@ -16,8 +16,8 @@ from the same picture. Read `CLAUDE.md` first, then the docs your task needs.
 | [technical-standards.md](technical-standards.md) | Code style, folders, data, signals, performance, testing | Game Director |
 | [asset-pipeline.md](asset-pipeline.md) | Blender to Godot: folders, units, rig, sockets, animation, export, import | Blender Artist drafts, Game Director approves |
 | [characters/shadow.md](characters/shadow.md) | The shadow champion's model brief: what to build | Game Director |
-| [characters/shadow-tech.md](characters/shadow-tech.md) | The shadow champion's analysis and technical report: budgets, counts, bones, sockets, clips (Stage 4 complete: `shadow_v031.blend`, 20,740 tris, 14 textures; Stage 5 rigging in progress) | Blender Artist |
-| [characters/storm-tech.md](characters/storm-tech.md) | The storm champion and spirit companion technical report (Stage 3 complete: `storm_v011.blend` 22,620 tris, `spirit_v008.blend` 11,932 tris; Stage 4 ready) | Blender Artist |
+| [characters/shadow-tech.md](characters/shadow-tech.md) | The shadow champion's analysis and technical report: budgets, counts, bones, sockets, clips (Stage 5 rigged: `shadow_v033.blend`, 20,740 tris, 55 bones, 10 sockets; Stage 6 GLB export ready) | Blender Artist |
+| [characters/storm-tech.md](characters/storm-tech.md) | The storm champion and spirit companion technical report (Stage 4 textured: `storm_v012.blend` 22,620 tris, `spirit_v009.blend` 11,932 tris; Stage 5 rigging ready) | Blender Artist |
 
 **The newest Stitch pull beats every doc** on looks, descriptions and
 abilities ([stitch.md](stitch.md)). **When docs disagree** otherwise, the more
