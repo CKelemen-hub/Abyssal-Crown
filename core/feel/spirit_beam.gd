@@ -1,0 +1,302 @@
+class_name SpiritBeam
+extends Node3D
+## Effect 9 (Dragon's Roar Beam): a blinding energy beam with a roaring spirit
+## dragon-head muzzle projection, twin-helix wind spirals coiling along its
+## length, electric arcs, and a lingering strip of crackling electrified floor
+## cracks after the beam ends. Purely visual: damage stays in Beam.
+## SpiritBeam.spawn(parent, origin, direction, length, width, duration, ground_duration, color, core, lightning)
+
+const BEAM_SHADER := preload("res://core/feel/shaders/energy_beam.gdshader")
+const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
+const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
+const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
+const SHOOT_TIME := 0.08
+const BEAM_FADE := 0.16
+const GROUND_FADE := 0.45
+const BEAM_HEIGHT := 1.0
+
+var _length := 14.0
+var _width := 1.2
+var _duration := 0.6
+var _ground_duration := 3.0
+var _age := 0.0
+var _color := Color.CYAN
+var _core := Color.WHITE
+var _lightning := Color.WHITE
+var _beam_root: Node3D
+var _beam_mats: Array[ShaderMaterial] = []
+var _helix_root: Node3D
+var _helix_mats: Array[ShaderMaterial] = []
+var _dragon_mat: ShaderMaterial
+var _dragon_head: Node3D
+var _ground_mat: ShaderMaterial
+var _light: OmniLight3D
+var _arc_timer := 0.0
+var _beam_ended := false
+
+
+## origin: floor point at the muzzle. direction: horizontal aim vector.
+## length and width: beam dimensions in metres.
+static func spawn(parent: Node, origin: Vector3, direction: Vector3, length: float, width: float,
+		duration: float, ground_duration: float, color: Color, core: Color,
+		lightning: Color = Color(0.0, 0.0, 0.0, 0.0), accent: Color = Color(0.23, 0.51, 0.96)) -> SpiritBeam:
+	var fx := SpiritBeam.new()
+	fx._length = maxf(length, 1.0)
+	fx._width = maxf(width, 0.4)
+	fx._duration = maxf(duration, 0.15)
+	fx._ground_duration = maxf(ground_duration, 0.0)
+	fx._color = color
+	fx._core = core
+	fx._lightning = lightning if lightning.a > 0.0 else core
+	parent.add_child(fx)
+	fx.global_position = origin
+	fx.rotation.y = FxKit.yaw(direction)
+	fx._build(accent)
+	return fx
+
+
+func _build(accent: Color) -> void:
+	_beam_root = Node3D.new()
+	_beam_root.position.y = BEAM_HEIGHT
+	add_child(_beam_root)
+
+	# Inner bright core + wider translucent cyan sheath lying along -Z.
+	for layer in [[0.18, 1.75, 8.0], [0.42, 0.85, 5.0]]:
+		var mat := FxKit.shader_material(BEAM_SHADER, {
+			"core_color": _core,
+			"edge_color": _color,
+			"energy": layer[1],
+			"scroll": layer[2],
+			"reach": 0.0,
+			"fade": 1.0,
+		})
+		var tube := _beam_tube(_width * layer[0], _length, 20)
+		FxKit.mesh_node(_beam_root, tube, mat)
+		_beam_mats.append(mat)
+
+	# Twin-helix wind spirals coiling tightly around the beam.
+	_helix_root = Node3D.new()
+	_beam_root.add_child(_helix_root)
+	var turns := maxf(_length / 3.0, 2.0)
+	for strand in 2:
+		var points := PackedVector3Array()
+		var sides := PackedVector3Array()
+		var steps := 48
+		for k in steps + 1:
+			var t := float(k) / steps
+			var a := t * TAU * turns + PI * strand
+			var r := _width * lerpf(0.45, 0.72, t)
+			points.append(Vector3(cos(a) * r, sin(a) * r, -t * _length))
+		for k in steps + 1:
+			var tangent := points[mini(k + 1, steps)] - points[maxi(k - 1, 0)]
+			var radial := Vector3(points[k].x, points[k].y, 0.0).normalized()
+			sides.append(radial.cross(tangent).normalized())
+		var hmat := FxKit.shader_material(WIND_SHADER, {
+			"color": _color,
+			"core_color": _core,
+			"energy": 1.25,
+			"core_energy": 1.55,
+			"rows": 2.0,
+			"streak_length": 2.6,
+			"scroll": 7.0,
+			"gaps": 0.25,
+			"taper": 0.6,
+			"reveal": 0.0,
+			"fade": 1.0,
+			"seed": randf() * 10.0,
+		})
+		FxKit.mesh_node(_helix_root, FxKit.ribbon(points, sides, _width * 0.26), hmat)
+		_helix_mats.append(hmat)
+
+	# Stylized translucent dragon-head projection roaring at the muzzle.
+	_build_dragon_muzzle(accent)
+
+	# Electrified floor cracks along the beam path.
+	if _ground_duration > 0.0:
+		_ground_mat = FxKit.shader_material(CRACKS_SHADER, {
+			"color": _color,
+			"hot_color": _core,
+			"energy": 2.6,
+			"shape": 0.0,
+			"cells": Vector2(maxf(_length * 1.1, 4.0), maxf(_width * 1.6, 2.0)),
+			"width": 0.065,
+			"flicker": 1.0,
+			"reveal": 0.0,
+			"fade": 1.0,
+			"seed": randf() * 10.0,
+		})
+		var strip := _floor_strip(_width * 1.85, _length)
+		var gnode := FxKit.mesh_node(self, strip, _ground_mat)
+		gnode.position.y = FxKit.FLOOR_LIFT
+
+	_light = OmniLight3D.new()
+	_light.light_color = _color
+	_light.light_energy = 4.2
+	_light.omni_range = _length * 0.55 + 3.0
+	_light.shadow_enabled = false
+	_light.position = Vector3(0.0, BEAM_HEIGHT + 0.6, -_length * 0.45)
+	add_child(_light)
+
+	# Muzzle flash + rising cyan embers along the corridor.
+	BurstEffect.ball(get_parent(), global_transform * Vector3(0.0, BEAM_HEIGHT, -0.3), _width * 1.1, _core, 0.22)
+	var embers := FxKit.Burst.new()
+	embers.amount = 26
+	embers.lifetime = _duration + minf(_ground_duration, 1.4)
+	embers.explosiveness = 0.25
+	embers.color = FxKit.hdr(_core, 2.8)
+	embers.end_color = Color(_color.r, _color.g, _color.b, 0.0)
+	embers.size = 0.08
+	embers.shape = 2
+	embers.box = Vector3(_width * 0.65, 0.35, _length * 0.48)
+	embers.direction = Vector3.UP
+	embers.spread = 28.0
+	embers.speed_min = 0.8
+	embers.speed_max = 2.6
+	embers.gravity = Vector3(0.0, 0.6, 0.0)
+	embers.damping = 0.8
+	FxKit.burst(get_parent(), global_transform * Vector3(0.0, 0.25, -_length * 0.5), embers, global_transform.basis)
+
+
+func _build_dragon_muzzle(accent: Color) -> void:
+	_dragon_head = Node3D.new()
+	_dragon_head.position = Vector3(0.0, 0.0, -0.25)
+	_beam_root.add_child(_dragon_head)
+	_dragon_mat = FxKit.shader_material(SPIRIT_SHADER, {
+		"body_color": _color,
+		"edge_color": _core,
+		"accent_color": accent,
+		"energy": 1.2,
+		"scales": 24.0,
+		"fade": 1.0,
+	})
+	var s := clampf(_width * 0.8, 0.7, 1.8)
+	# Upper snout / brow crest opening toward -Z.
+	var upper := PrismMesh.new()
+	upper.size = Vector3(0.95 * s, 0.55 * s, 1.35 * s)
+	var u_node := FxKit.mesh_node(_dragon_head, upper, _dragon_mat)
+	u_node.position = Vector3(0.0, 0.28 * s, -0.35 * s)
+	u_node.rotation_degrees = Vector3(78.0, 0.0, 0.0)
+	# Lower jaw angled downward.
+	var lower := PrismMesh.new()
+	lower.size = Vector3(0.75 * s, 0.38 * s, 1.1 * s)
+	var l_node := FxKit.mesh_node(_dragon_head, lower, _dragon_mat)
+	l_node.position = Vector3(0.0, -0.26 * s, -0.3 * s)
+	l_node.rotation_degrees = Vector3(-108.0, 0.0, 0.0)
+	# Swept-back horns (left and right).
+	for side in [-1.0, 1.0]:
+		var horn := CylinderMesh.new()
+		horn.top_radius = 0.02 * s
+		horn.bottom_radius = 0.11 * s
+		horn.height = 1.15 * s
+		horn.radial_segments = 8
+		var h_node := FxKit.mesh_node(_dragon_head, horn, _dragon_mat)
+		h_node.position = Vector3(side * 0.46 * s, 0.42 * s, 0.25 * s)
+		h_node.rotation_degrees = Vector3(58.0, 0.0, -side * 28.0)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	var shoot := ease(clampf(_age / SHOOT_TIME, 0.0, 1.0), 0.35)
+	if not _beam_ended:
+		_helix_root.rotation.z += delta * 11.0
+		var pulse := 1.0 + 0.08 * sin(_age * 65.0)
+		_beam_root.scale = Vector3(pulse, pulse, 1.0)
+		var beam_fade := 1.0 - clampf((_age - _duration) / BEAM_FADE, 0.0, 1.0)
+		for mat in _beam_mats:
+			mat.set_shader_parameter("reach", shoot)
+			mat.set_shader_parameter("fade", beam_fade)
+		for mat in _helix_mats:
+			mat.set_shader_parameter("reveal", shoot)
+			mat.set_shader_parameter("fade", beam_fade)
+		if _dragon_mat:
+			_dragon_mat.set_shader_parameter("fade", beam_fade)
+			var jaw_open := lerpf(0.7, 1.15, shoot)
+			_dragon_head.scale = Vector3(jaw_open, jaw_open, jaw_open)
+		if _ground_mat:
+			_ground_mat.set_shader_parameter("reveal", shoot)
+		_arc_timer -= delta
+		if _arc_timer <= 0.0 and _age < _duration:
+			_arc_timer = 0.075
+			_beam_bolt()
+		if _age >= _duration + BEAM_FADE:
+			_beam_ended = true
+			_beam_root.visible = false
+			BurstEffect.ball(get_parent(), global_transform * Vector3(0.0, BEAM_HEIGHT, -_length), _width * 1.2, _color, 0.22)
+
+	var total := _duration + _ground_duration
+	if _ground_mat:
+		var gfade := 1.0 - clampf((_age - (total - GROUND_FADE)) / GROUND_FADE, 0.0, 1.0)
+		_ground_mat.set_shader_parameter("fade", gfade)
+		if _beam_ended and gfade > 0.2:
+			_arc_timer -= delta
+			if _arc_timer <= 0.0:
+				_arc_timer = randf_range(0.14, 0.26)
+				_ground_spark()
+
+	if _light:
+		if not _beam_ended:
+			_light.light_energy = 4.0 + 0.6 * sin(_age * 50.0)
+		else:
+			var gfade := 1.0 - clampf((_age - (total - GROUND_FADE)) / GROUND_FADE, 0.0, 1.0)
+			_light.light_energy = 1.1 * gfade
+
+	if _age >= total + 0.05:
+		queue_free()
+
+
+func _beam_bolt() -> void:
+	var a := global_transform * Vector3(randf_range(-0.3, 0.3) * _width, BEAM_HEIGHT + randf_range(-0.25, 0.25), -0.3)
+	var b := global_transform * Vector3(randf_range(-0.35, 0.35) * _width, BEAM_HEIGHT + randf_range(-0.25, 0.25), -_length)
+	LightningArc.spawn(get_parent(), a, b, _lightning, 0.1, 0.07, _width * 0.45)
+
+
+func _ground_spark() -> void:
+	var p := Vector3(randf_range(-0.45, 0.45) * _width, 0.14, -randf() * _length)
+	var q := p + Vector3(randf_range(-0.4, 0.4) * _width, randf_range(0.0, 0.25), randf_range(-1.2, 1.2))
+	LightningArc.spawn(get_parent(), global_transform * p, global_transform * q, _lightning, 0.12, 0.05, 0.18)
+
+
+## Tube lying along -Z (from z = 0 to z = -length), UV.y 0..1 along length.
+static func _beam_tube(radius: float, length: float, sides: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := 8
+	for row in rows:
+		var v0 := float(row) / rows
+		var v1 := float(row + 1) / rows
+		for side in sides:
+			var u0 := float(side) / sides
+			var u1 := float(side + 1) / sides
+			var a0 := u0 * TAU
+			var a1 := u1 * TAU
+			var p00 := Vector3(cos(a0) * radius, sin(a0) * radius, -v0 * length)
+			var p10 := Vector3(cos(a1) * radius, sin(a1) * radius, -v0 * length)
+			var p11 := Vector3(cos(a1) * radius, sin(a1) * radius, -v1 * length)
+			var p01 := Vector3(cos(a0) * radius, sin(a0) * radius, -v1 * length)
+			st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+			st.set_uv(Vector2(u1, v0)); st.add_vertex(p10)
+			st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+			st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+			st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+			st.set_uv(Vector2(u0, v1)); st.add_vertex(p01)
+	st.generate_normals()
+	return st.commit()
+
+
+## Floor quad lying along -Z (z = 0 to z = -length), UV.x 0..1 along length, UV.y 0..1 across.
+static func _floor_strip(width: float, length: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hw := width * 0.5
+	var a := Vector3(-hw, 0.0, 0.0)
+	var b := Vector3(-hw, 0.0, -length)
+	var c := Vector3(hw, 0.0, -length)
+	var d := Vector3(hw, 0.0, 0.0)
+	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(a)
+	st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(b)
+	st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(c)
+	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(a)
+	st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(c)
+	st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(d)
+	st.generate_normals()
+	return st.commit()

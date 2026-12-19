@@ -10,7 +10,7 @@ const RIBBON_SHADER := preload("res://core/feel/shaders/ink_ribbon.gdshader")
 const EXTENT := 1.25
 const GROW_TIME := 0.3
 const FADE_TIME := 0.35
-const BLADES := 4
+const BLADES := 6
 
 var _duration := 0.9
 var _age := 0.0
@@ -54,11 +54,11 @@ func _build_blades(radius: float, main: Color, hot: Color, fill: Color) -> void:
 	for i in BLADES:
 		var mat := FxKit.shader_material(RIBBON_SHADER, {
 			"ink_color": Color(fill.r, fill.g, fill.b, 0.9),
-			"edge_color": main,
-			"edge_energy": 2.2,
-			"core_color": Color(main.r, main.g, main.b, 0.15),
+			"edge_color": main.lerp(hot, 0.25),
+			"edge_energy": 2.9,
+			"core_color": Color(main.r, main.g, main.b, 0.28),
 			"taper": 1.0,
-			"edge_width": 0.25,
+			"edge_width": 0.28,
 			"reveal": 0.0,
 			"noise_scale": 6.0,
 			"seed": randf() * 10.0,
@@ -71,18 +71,19 @@ func _build_blades(radius: float, main: Color, hot: Color, fill: Color) -> void:
 
 func _embers(radius: float, main: Color, hot: Color) -> void:
 	var s := FxKit.Burst.new()
-	s.amount = 28
+	s.amount = 34
 	s.lifetime = _duration
-	s.explosiveness = 0.6
-	s.color = FxKit.hdr(main.lerp(hot, 0.3), 3.0)
+	s.explosiveness = 0.55
+	s.color = FxKit.hdr(main.lerp(Color(1.0, 0.45, 0.12), 0.35), 3.2)
 	s.end_color = Color(main.r, main.g, main.b, 0.0)
-	s.size = 0.08
+	s.size = 0.09
 	s.shape = 1
-	s.radius = radius * 0.85
+	s.radius = radius * 0.88
 	s.direction = Vector3.UP
 	s.spread = 35.0
 	s.speed_min = 1.0
-	s.speed_max = 2.8
+	s.speed_max = 3.0
+	s.orbit = 0.65
 	s.gravity = Vector3(0.0, 0.5, 0.0)
 	s.damping = 1.0
 	FxKit.burst(get_parent(), global_position, s)

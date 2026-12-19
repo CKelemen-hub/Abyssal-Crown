@@ -14,9 +14,11 @@ task needs. Agents start with no memory of earlier work: the docs are the memory
    titles, catchphrases, signature designs or likenesses (Solo Leveling, Naruto,
    League of Legends, Dragon Ball and so on). Briefs and Stitch reference files
    may mention them as mood references; if a design leans on one, flag it and
-   the user changes it in Stitch (rule 9). In files the champions
-   are `shadow` and `storm`; their display names are placeholders until the user
-   picks final ones (`docs/champions.md` section 0).
+   the user changes it in Stitch (rule 9). In files the champions are `shadow`
+   and `storm`. Their canonical in-game names are set in
+   `docs/decisions/0006-storm-controls-and-naming.md` and `docs/champions.md`
+   section 0: **Vesper Kael, The Night Regent** (`shadow`) and **Ryun, Gale
+   Dragon Disciple** (`storm`, spirit companion **Seren**).
 2. **Stay in your lane.** Write only inside the paths your role owns
    (`docs/workflow.md`, section 3). If you need a change elsewhere, say so in
    your report; the Game Director arranges it.
@@ -69,9 +71,18 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `core/` | Reusable kit: combat, abilities, status, input, camera, feel (shaders, effects) |
 | `game/` | This game: champions, player, enemies, UI, rooms |
 | `tools/` | Smoke test and screenshot tour |
-| `art/` | Blender sources, references, scripts, previews. Godot ignores it (`art/.gdignore`) |
+| `art/` | Blender sources, Stitch references (`art/reference/stitch/`), ability motion reference videos (`art/reference/vfx/*.mp4`, Git LFS), scripts, previews. Godot ignores it (`art/.gdignore`) |
 | `assets/` | Files Godot imports: exported models, textures, fonts, audio |
-| `docs/` | Design, standards, workflow, task board, decisions |
+| `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
+| `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
+
+## Current state (2026-12-19)
+
+- **Repo moved to:** `C:\Users\Raiki\Projects\ShadowStorm` (permanent folder, branch `main`, Git LFS active).
+- **Approvals settled (`DEC-0006`):** `ultimate` on R / gamepad LB; storm + spirit Stage 1 gate approved (ready for Stage 2); canonical champion/ability names applied.
+- **VFX (`VX-1` + `VX-1b`):** All 10 champion ability VFX are built, upgraded against `art/reference/vfx/*.mp4`, wired in, rendered in `core/feel/gallery/vfx_gallery.tscn`, and verified by the 25-step smoke test.
+- **Models:** Shadow Stage 3a (face & spiky black hair in `shadow_v015.blend`) accepted by the user; **S-03b (armour)** is next. Storm Stage 2 (`ST`) is Ready.
+- **Next ready tasks:** see `docs/board.md` (`S-03b`, `ST`, `B-1`, `C-1`, `S-0V`, `Q-1`, `L-2`).
 
 ## Team
 

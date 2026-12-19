@@ -30,7 +30,7 @@ func attack(parent: Node, step: AttackStep, floor_origin: Vector3, facing: Vecto
 			var violet := color(&"glow", champion.secondary_color)
 			var edge := color(&"edge", champion.primary_color)
 			InkSlash.spawn(parent, floor_origin, facing, step.reach, step.arc_degrees, color(&"ink", champion.base_color), edge,
-				0.32, Color(violet, 0.2), edge, step.vfx_mirror, 0.9)
+				0.32, Color(violet, 0.28), edge, step.vfx_mirror, 0.9, violet)
 		&"claw_trail":
 			var arc := 0.0 if step.motion == AttackStep.Motion.THRUST else step.arc_degrees
 			ClawTrail.spawn(parent, floor_origin, facing, step.reach, arc, color(&"wind", champion.primary_color),
@@ -61,12 +61,14 @@ func dash_start(parent: Node, hero: Node3D, from: Vector3, to: Vector3, dash: Da
 			style.lightning = style.rim
 			style.eye_points = body.eye_points
 			AfterimageDecoy.spawn(parent, body, style, lifetime)
+			AfterimageDecoy.trail(parent, from, to, style.eyes, style.rim, dash.time + 0.35)
 		&"wind_cyclone":
 			var wind := color(&"wind", champion.primary_color)
 			var silver := color(&"silver", Color.WHITE)
+			var bolt := color(&"lightning", champion.secondary_color)
 			WindCyclone.wrap(hero, 0.75, 2.0, wind, silver, dash.time)
-			WindCyclone.trail(parent, from, to, 0.6, wind, silver, dash.time, 0.45, 0.9)
-			WindCyclone.spawn(parent, from, 1.2, 2.0, wind, silver, 1.0)
+			WindCyclone.trail(parent, from, to, 0.6, wind, silver, dash.time, 0.45, 0.9, bolt)
+			WindCyclone.spawn(parent, from, 1.2, 2.0, wind, silver, 1.0, bolt)
 
 
 # --- Ability effects (AbilityContext.vfx) ----------------------------------------------
@@ -83,3 +85,39 @@ func effect(parent: Node, id: StringName, data: Dictionary) -> void:
 			else:
 				VortexDome.spawn(parent, data["center"], data["radius"], data["duration"], color(&"wind", champion.primary_color),
 					color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color))
+		&"spirit_beam":
+			SpiritBeam.spawn(parent, data["origin"], data["direction"], data["length"], data["width"],
+				data["duration"], data["ground_duration"], color(&"cyan", champion.primary_color),
+				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), champion.secondary_color)
+		&"dimension_slash":
+			var edge := color(&"edge", champion.primary_color)
+			var glow := color(&"glow", champion.secondary_color)
+			var blood := color(&"blood", champion.accent_color)
+			match data.get("stage", &""):
+				&"draw":
+					DimensionSlash.draw(parent, data["center"], edge, glow, color(&"ink", champion.base_color))
+				&"hop":
+					DimensionSlash.cut(parent, data["from"], data["to"], edge, glow, data.get("hold_time", 0.45), blood)
+				&"slice":
+					InkSlash.spawn(parent, data["center"], data["direction"], 2.0, 70.0,
+						color(&"ink", champion.base_color), edge, 0.24, Color(glow, 0.35), edge, false, 1.0, glow)
+				&"burst":
+					DimensionSlash.shatter(parent, data["center"], edge, glow, blood)
+		&"tempest_dragon":
+			var wind := color(&"wind", champion.primary_color)
+			var silver := color(&"silver", Color.WHITE)
+			var bolt := color(&"lightning", champion.secondary_color)
+			if data.get("stage", &"") == &"takeoff":
+				TempestDragon.takeoff(parent, data["center"], 2.4, wind, silver, bolt, data.get("duration", 0.65))
+		&"tempest_dragon_vortex":
+			TempestDragon.dive(parent, data["center"], data["radius"], data["duration"],
+				color(&"wind", champion.primary_color), color(&"silver", Color.WHITE),
+				color(&"lightning", champion.secondary_color), champion.secondary_color)
+		&"shadow_portal":
+			var edge := color(&"edge", champion.primary_color)
+			var glow := color(&"glow", champion.secondary_color)
+			var ink := color(&"ink", champion.base_color)
+			if data.get("stage", &"") == &"slam":
+				ShadowPortal.slam(parent, data["center"], edge, glow)
+			else:
+				ShadowPortal.spawn(parent, data["center"], data.get("radius", 1.15), edge, glow, ink, data.get("duration", 1.6))

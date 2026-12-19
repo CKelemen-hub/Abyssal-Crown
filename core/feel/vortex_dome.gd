@@ -6,17 +6,22 @@ extends Node3D
 
 const SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
+const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const GROW_TIME := 0.18
 const FADE_TIME := 0.3
 
 var _radius := 3.0
 var _duration := 2.0
 var _age := 0.0
+var _color := Color.CYAN
+var _core := Color.WHITE
 var _lightning := Color(0.0, 0.0, 0.0, 0.0)
 var _materials: Array[ShaderMaterial] = []
 var _shells: Array[Node3D] = []
+var _orbiters: Node3D
 var _light: OmniLight3D
 var _arc_timer := 0.0
+var _burst_done := false
 
 
 ## center: floor point. radius: the vortex reach in metres. lightning: fork
@@ -26,6 +31,8 @@ static func spawn(parent: Node, center: Vector3, radius: float, duration: float,
 	var fx := VortexDome.new()
 	fx._radius = radius
 	fx._duration = maxf(duration, GROW_TIME + FADE_TIME)
+	fx._color = color
+	fx._core = core
 	fx._lightning = lightning
 	parent.add_child(fx)
 	fx.global_position = center + Vector3.UP * FxKit.FLOOR_LIFT
@@ -54,6 +61,51 @@ static func spawn(parent: Node, center: Vector3, radius: float, duration: float,
 	var swirl := FxKit.shader_material(SWIRL_SHADER, {"color": color, "core_color": core, "energy": 0.9, "arms": 6.0, "seed": randf()})
 	FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.1), swirl)
 	fx._materials.append(swirl)
+	# Electrified ground cracks beneath the vortex (from storm_rmb.mp4).
+	var cracks := FxKit.shader_material(CRACKS_SHADER, {
+		"color": color,
+		"hot_color": core,
+		"energy": 2.0,
+		"shape": 1.0,
+		"cells": Vector2(5.0, 5.0),
+		"width": 0.06,
+		"flicker": 1.0,
+		"reveal": 1.0,
+		"fade": 1.0,
+		"seed": randf() * 10.0,
+	})
+	var crack_node := FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.05), cracks)
+	crack_node.position.y = 0.02
+	fx._materials.append(cracks)
+	# Two orbiting lightning-serpent wind ribbons circling inside the dome.
+	fx._orbiters = Node3D.new()
+	fx.add_child(fx._orbiters)
+	for strand in 2:
+		var pts := PackedVector3Array()
+		var sides := PackedVector3Array()
+		var segs := 24
+		for k in segs + 1:
+			var t := float(k) / segs
+			var a := t * PI * 1.15 + PI * strand
+			var r := radius * lerpf(0.55, 0.85, sin(t * PI))
+			var y := lerpf(0.25, radius * 0.48, t) + sin(t * PI * 2.0) * 0.18
+			pts.append(Vector3(cos(a) * r, y, sin(a) * r))
+			sides.append(Vector3.UP)
+		var omat := FxKit.shader_material(SHADER, {
+			"color": color,
+			"core_color": core,
+			"energy": 2.6,
+			"core_energy": 3.0,
+			"taper": 1.0,
+			"rows": 2.0,
+			"streak_length": 2.0,
+			"scroll": 5.0,
+			"gaps": 0.25,
+			"fade": 1.0,
+			"seed": randf() * 10.0,
+		})
+		FxKit.mesh_node(fx._orbiters, FxKit.ribbon(pts, sides, 0.34), omat)
+		fx._materials.append(omat)
 	fx._light = OmniLight3D.new()
 	fx._light.light_color = color
 	fx._light.light_energy = 1.5
@@ -86,6 +138,8 @@ func _process(delta: float) -> void:
 	_age += delta
 	_shells[0].rotation.y -= delta * 3.5
 	_shells[1].rotation.y -= delta * 6.0
+	if _orbiters:
+		_orbiters.rotation.y -= delta * 7.5
 	var grow := ease(clampf(_age / GROW_TIME, 0.0, 1.0), 0.3)
 	var fade := 1.0 - clampf((_age - (_duration - FADE_TIME)) / FADE_TIME, 0.0, 1.0)
 	scale = Vector3(lerpf(0.3, 1.0, grow), lerpf(0.2, 1.0, grow), lerpf(0.3, 1.0, grow))
@@ -97,6 +151,12 @@ func _process(delta: float) -> void:
 		if _arc_timer <= 0.0:
 			_arc_timer = randf_range(0.07, 0.14)
 			_fork()
+	# Finale cyan shockwave burst as the vortex collapses (from storm_rmb.mp4).
+	if not _burst_done and _age >= _duration - FADE_TIME:
+		_burst_done = true
+		BurstEffect.ring(get_parent(), global_position, _radius * 1.15, _core, 0.3)
+		BurstEffect.ball(get_parent(), global_position + Vector3.UP * 0.6, _radius * 0.45, _color, 0.2)
+		FxKit.flash_light(get_parent(), global_position + Vector3.UP * 1.0, _core, 3.2, _radius + 3.0, 0.25)
 	if _age >= _duration:
 		queue_free()
 

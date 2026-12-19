@@ -85,6 +85,8 @@ func _set_holding(on: bool) -> void:
 
 func _vfx_takeoff() -> void:
 	var feet := ctx.caster.global_position
+	if ctx.show_vfx(data.vfx_id, {"stage": &"takeoff", "center": feet, "duration": data.rise_time + data.hang_time + data.fall_time}):
+		return
 	BurstEffect.ring(ctx.effects_parent, feet, 2.5, ctx.color, 0.3)
 	BurstEffect.ball(ctx.effects_parent, feet + Vector3.UP * 0.8, 1.4, ctx.color, 0.25)
 
@@ -92,6 +94,8 @@ func _vfx_takeoff() -> void:
 ## Bolts from the sky onto the landing point, then a wide shockwave.
 func _vfx_landing(point: Vector3) -> void:
 	var floor_point := Vector3(point.x, ctx.caster.global_position.y, point.z)
+	if ctx.show_vfx(data.vfx_id, {"stage": &"landing", "center": floor_point}):
+		return
 	for i in 5:
 		var angle := TAU * i / 5.0
 		var ground := floor_point + Vector3(cos(angle), 0.1, sin(angle)) * randf_range(0.5, 2.5)

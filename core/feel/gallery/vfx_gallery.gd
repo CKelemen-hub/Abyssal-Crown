@@ -57,7 +57,10 @@ func _process(_delta: float) -> void:
 
 
 func _tour() -> void:
-	var steps: Array[Callable] = [_ink_slash, _decoy, _sigil_pulse, _claw_and_cone, _wind_cyclone, _storm_sphere]
+	var steps: Array[Callable] = [
+		_ink_slash, _decoy, _sigil_pulse, _shadow_portal, _dimension_slash,
+		_claw_and_cone, _wind_cyclone, _storm_sphere, _spirit_beam, _tempest_dragon,
+	]
 	for i in steps.size():
 		var number := i + 1
 		if not _only.is_empty() and not _only.has(number):
@@ -77,15 +80,15 @@ func _ink_slash() -> void:
 	await _wait(0.3)
 	var ink := Color(OBSIDIAN, 0.92)
 	var core := Color(VIOLET, 0.2)
-	InkSlash.spawn(_stage, Vector3.ZERO, Vector3.FORWARD, 2.2, 150.0, ink, TEAL, 0.32, core, TEAL)
+	InkSlash.spawn(_stage, Vector3.ZERO, Vector3.FORWARD, 2.2, 150.0, ink, TEAL, 0.32, core, TEAL, false, 0.9, VIOLET)
 	await _wait(0.1)
 	await _shot("01a_ink_slash_sweep")
 	await _wait(0.25)
-	InkSlash.spawn(_stage, Vector3.ZERO, Vector3.FORWARD, 2.0, 360.0, ink, TEAL, 0.36, core, TEAL, true)
+	InkSlash.spawn(_stage, Vector3.ZERO, Vector3.FORWARD, 2.0, 360.0, ink, TEAL, 0.36, core, TEAL, true, 0.9, VIOLET)
 	await _wait(0.12)
 	await _shot("01b_ink_slash_spin")
 	await _wait(0.3)
-	InkSlash.spawn(_stage, Vector3.ZERO, Vector3.FORWARD, 2.8, 50.0, ink, TEAL, 0.3, core, TEAL)
+	InkSlash.spawn(_stage, Vector3.ZERO, Vector3.FORWARD, 2.8, 50.0, ink, TEAL, 0.3, core, TEAL, false, 0.9, VIOLET)
 	FloorSigil.attach(dummy, 1.25, TEAL, Color(0.08, 0.03, 0.16, 0.6), 6.0, Color(VIOLET, 0.5))
 	await _wait(0.16)
 	await _shot("01c_ink_slash_mark_and_burn")
@@ -104,6 +107,7 @@ func _decoy() -> void:
 	style.wisps = TEAL
 	style.lightning = VIOLET
 	AfterimageDecoy.spawn(_stage, _actor, style, 0.6)
+	AfterimageDecoy.trail(_stage, Vector3(-2.0, 0.0, 0.0), Vector3(3.0, 0.0, 0.0), TEAL, VIOLET, 0.55)
 	var tween := _actor.create_tween()
 	tween.tween_property(_actor, "position", Vector3(3.0, 0.0, 0.0), 0.2)
 	await _wait(0.15)
@@ -136,6 +140,44 @@ func _sigil_pulse() -> void:
 	await _shot("03c_sigil_fading")
 
 
+func _shadow_portal() -> void:
+	_title("04 ShadowPortal (Shadow Soldiers)")
+	_actor = _mannequin(OBSIDIAN, VIOLET, Vector3(-1.8, 0.0, 0.5), Vector3.RIGHT)
+	_focus = Vector3(0.0, 0.0, 0.0)
+	await _wait(0.3)
+	ShadowPortal.slam(_stage, Vector3(-0.6, 0.0, 0.5), TEAL, VIOLET, 0.9)
+	await _wait(0.12)
+	await _shot("04a_portal_slam")
+	ShadowPortal.spawn(_stage, Vector3(1.4, 0.0, -0.8), 1.15, TEAL, VIOLET, Color(OBSIDIAN, 0.92), 1.6)
+	ShadowPortal.spawn(_stage, Vector3(1.8, 0.0, 1.3), 1.15, TEAL, VIOLET, Color(OBSIDIAN, 0.92), 1.6)
+	await _wait(0.45)
+	await _shot("04b_portal_pillars")
+
+
+func _dimension_slash() -> void:
+	_title("05 DimensionSlash (Void Severance)")
+	_actor = _mannequin(OBSIDIAN, VIOLET, Vector3(-2.5, 0.0, 1.5), Vector3.FORWARD)
+	var spots := [Vector3(-1.5, 0.0, -1.8), Vector3(2.2, 0.0, -1.2), Vector3(0.5, 0.0, 1.2)]
+	for sp in spots:
+		_dummy(sp)
+	_focus = Vector3(0.0, 0.0, -0.3)
+	await _wait(0.3)
+	DimensionSlash.draw(_stage, Vector3(-2.5, 0.0, 1.5), TEAL, VIOLET)
+	await _wait(0.12)
+	DimensionSlash.cut(_stage, Vector3(-2.5, 0.0, 1.5), spots[0], TEAL, VIOLET, 0.55, BLOOD)
+	await _wait(0.09)
+	DimensionSlash.cut(_stage, spots[0], spots[1], TEAL, VIOLET, 0.46, BLOOD)
+	await _wait(0.09)
+	DimensionSlash.cut(_stage, spots[1], spots[2], TEAL, VIOLET, 0.37, BLOOD)
+	await _wait(0.12)
+	await _shot("05a_dimension_cuts")
+	await _wait(0.35)
+	for sp in spots:
+		DimensionSlash.shatter(_stage, sp, TEAL, VIOLET, BLOOD)
+	await _wait(0.1)
+	await _shot("05b_dimension_shatter")
+
+
 func _claw_and_cone() -> void:
 	_title("06 ClawTrail + ThunderCone")
 	_actor = _mannequin(Color(0.12, 0.16, 0.23), CYAN, Vector3.ZERO, Vector3.FORWARD)
@@ -163,8 +205,8 @@ func _wind_cyclone() -> void:
 	_actor = _mannequin(Color(0.12, 0.16, 0.23), CYAN, start, Vector3.RIGHT)
 	_focus = Vector3(0.0, 0.0, 0.0)
 	await _wait(0.3)
-	WindCyclone.spawn(_stage, start, 1.2, 2.0, TURQUOISE, SILVER, 1.0)
-	WindCyclone.trail(_stage, start, end, 0.6, TURQUOISE, SILVER, 0.2, 0.45)
+	WindCyclone.spawn(_stage, start, 1.2, 2.0, TURQUOISE, SILVER, 1.0, BOLT)
+	WindCyclone.trail(_stage, start, end, 0.6, TURQUOISE, SILVER, 0.2, 0.45, 0.9, BOLT)
 	WindCyclone.wrap(_actor, 0.75, 2.0, TURQUOISE, SILVER, 0.3)
 	var tween := _actor.create_tween()
 	tween.tween_property(_actor, "position", end, 0.2)
@@ -189,6 +231,34 @@ func _storm_sphere() -> void:
 	await _shot("08b_vortex_dome_impact")
 	await _wait(0.8)
 	await _shot("08c_vortex_dome_linger")
+
+
+func _spirit_beam() -> void:
+	_title("09 SpiritBeam (Dragon's Roar Beam)")
+	_actor = _mannequin(Color(0.12, 0.16, 0.23), CYAN, Vector3(-4.0, 0.0, 0.0), Vector3.RIGHT)
+	_focus = Vector3(1.0, 0.0, 0.0)
+	await _wait(0.3)
+	SpiritBeam.spawn(_stage, Vector3(-3.4, 0.0, 0.0), Vector3.RIGHT, 11.0, 1.4, 0.65, 2.2, CYAN, SILVER, BOLT, ELECTRIC_BLUE)
+	await _wait(0.25)
+	await _shot("09a_spirit_beam_fire")
+	await _wait(0.75)
+	await _shot("09b_spirit_beam_ground")
+
+
+func _tempest_dragon() -> void:
+	_title("10 TempestDragon (Twin Dragon Ascension)")
+	_actor = _mannequin(Color(0.12, 0.16, 0.23), CYAN, Vector3.ZERO, Vector3.FORWARD)
+	_focus = Vector3(0.0, 0.0, 0.0)
+	await _wait(0.3)
+	TempestDragon.takeoff(_stage, Vector3.ZERO, 2.4, TURQUOISE, SILVER, BOLT, 0.6)
+	await _wait(0.2)
+	await _shot("10a_tempest_takeoff")
+	await _wait(0.35)
+	TempestDragon.dive(_stage, Vector3.ZERO, 5.5, 3.0, TURQUOISE, SILVER, BOLT, ELECTRIC_BLUE)
+	await _wait(0.22)
+	await _shot("10b_tempest_dragon_dive")
+	await _wait(0.85)
+	await _shot("10c_tempest_dragon_coil")
 
 
 # --- World and stand-ins ----------------------------------------------------------

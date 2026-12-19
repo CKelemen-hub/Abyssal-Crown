@@ -20,6 +20,8 @@ extends AbilityEffect
 @export var ground_duration: float = 3.0
 @export var ground_tick_interval: float = 0.5
 @export var ground_tick_damage: float = 3.0
+## Game visual to show instead of the beam's placeholder tubes (gets origin, direction, length, width, duration, ground_duration).
+@export var vfx_id: StringName = &""
 
 
 func apply(ctx: AbilityContext) -> void:

@@ -18,9 +18,11 @@ var _duration := 0.32
 ## core: optional tint inside the ink (alpha = how much), for example violet.
 ## sparks: spark colour (alpha 0 = no sparks). mirror: sweep the other way.
 ## height: how far above the floor the ribbon flies.
+## lightning: optional crackling arc colour skimming the slash (alpha 0 = none).
 static func spawn(parent: Node, origin: Vector3, facing: Vector3, reach: float, arc_degrees: float,
 		ink: Color, edge: Color, duration: float = 0.32, core: Color = Color(0.0, 0.0, 0.0, 0.0),
-		sparks: Color = Color(0.0, 0.0, 0.0, 0.0), mirror: bool = false, height: float = 0.9) -> InkSlash:
+		sparks: Color = Color(0.0, 0.0, 0.0, 0.0), mirror: bool = false, height: float = 0.9,
+		lightning: Color = Color(0.0, 0.0, 0.0, 0.0)) -> InkSlash:
 	var fx := InkSlash.new()
 	fx._duration = maxf(duration, 0.05)
 	var arc := clampf(arc_degrees, 10.0, 359.0)
@@ -65,6 +67,17 @@ static func spawn(parent: Node, origin: Vector3, facing: Vector3, reach: float, 
 			s.direction = dir
 			s.spread = minf(arc * 0.5, 90.0)
 			FxKit.burst(parent, origin + dir * reach * 0.8 + Vector3.UP * height, s)
+	if lightning.a > 0.0:
+		var basis := Basis(Vector3.UP, FxKit.yaw(facing))
+		var half := deg_to_rad(arc) * 0.5
+		var bolts := 3 if full else 2
+		for i in bolts:
+			var t0 := lerpf(-half, half, float(i) / bolts)
+			var t1 := lerpf(-half, half, float(i + 1) / bolts)
+			var r := reach * randf_range(0.76, 0.96)
+			var a := origin + Vector3.UP * height + basis * Vector3(-sin(t0) * r, randf_range(-0.1, 0.1), -cos(t0) * r)
+			var b := origin + Vector3.UP * height + basis * Vector3(-sin(t1) * r, randf_range(-0.1, 0.1), -cos(t1) * r)
+			LightningArc.spawn(parent, a, b, lightning.lerp(Color.WHITE, 0.3), 0.16, 0.055, 0.18)
 	return fx
 
 

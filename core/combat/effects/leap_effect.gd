@@ -13,6 +13,8 @@ extends AbilityEffect
 @export var invulnerable: bool = true
 ## Runs at the landing point, centred at chest height.
 @export var landing_effect: AbilityEffect
+## Game visual to show instead of the placeholder takeoff/landing (gets stage: takeoff/landing).
+@export var vfx_id: StringName = &""
 
 
 func apply(ctx: AbilityContext) -> void:

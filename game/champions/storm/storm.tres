@@ -131,6 +131,7 @@ forward_offset = 0.6
 ground_duration = 3.0
 ground_tick_interval = 0.5
 ground_tick_damage = 3.0
+vfx_id = &"spirit_beam"
 
 [sub_resource type="Resource" id="dragons_roar"]
 script = ExtResource("s_ability")
@@ -155,6 +156,7 @@ duration = 4.0
 tick_interval = 0.25
 tick_damage = 8.0
 forward_offset = 0.0
+vfx_id = &"tempest_dragon_vortex"
 
 [sub_resource type="Resource" id="ascension_leap"]
 script = ExtResource("s_leap")
@@ -164,6 +166,7 @@ hang_time = 0.15
 fall_time = 0.15
 invulnerable = true
 landing_effect = SubResource("ascension_vortex")
+vfx_id = &"tempest_dragon"
 
 [sub_resource type="Resource" id="twin_dragon_ascension"]
 script = ExtResource("s_ability")

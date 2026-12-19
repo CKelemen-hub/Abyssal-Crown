@@ -6,7 +6,9 @@ in the ability that should call it, and how long it lasts. The Systems Engineer
 wires them in (task A2-W).
 
 Source: the Stitch ability sheets and paintings in `art/reference/stitch/`
-(`*_ability_vfx_concepts.*`, `*_vfx_<key>.jpg`). Concept A of every card.
+(`*_ability_vfx_concepts.*`, `*_vfx_<key>.jpg`, Concept A of every card) and
+the 11 motion reference videos in `art/reference/vfx/` (`shadow_*.mp4`,
+`storm_*.mp4`, `shadow_dagger_vfx.mp4`).
 
 ## Rules for every effect
 
@@ -55,7 +57,7 @@ target it marks.
 ```gdscript
 InkSlash.spawn(parent, origin, facing, reach, arc_degrees, ink, edge,
     duration = 0.32, core = Color(0,0,0,0), sparks = Color(0,0,0,0),
-    mirror = false, height = 0.9) -> InkSlash
+    mirror = false, height = 0.9, lightning = Color(0,0,0,0)) -> InkSlash
 FloorSigil.attach(target, radius, edge, fill, duration = 6.0,
     inner = Color(0,0,0,0), spikes = 7, pulse_period = 1.1) -> FloorSigil   # keep the node
 ```
@@ -81,6 +83,7 @@ round the ring. At `lifetime` it collapses into the chest and flashes.
 ```gdscript
 var style := AfterimageDecoy.Style.new()   # body, rim, eyes, mist, wisps, lightning, crouch, eye_points, ring_radius
 AfterimageDecoy.spawn(parent, source, style = null, lifetime = 0.6) -> AfterimageDecoy
+AfterimageDecoy.trail(parent, from, to, edge, glow, duration = 0.5) -> void   # smoke-lightning trail + purple landing rune ring
 ```
 
 - **`source`** is the node whose meshes are copied: today the placeholder
@@ -121,7 +124,34 @@ TetherBeam.spawn(parent, anchor, target, color, hot, duration = 0.5,
 - **Not built:** "his right eye blazes" needs the real model's eye socket and
   emissive slot.
 - **Lasts:** 0.9 s (tethers 0.54 s).
-- **Cost:** 28 embers + 10 per tether latch; one light for about 0.6 s.
+- **Cost:** 34 embers + 10 per tether latch; 6 swirling blood blades; one light for about 0.6 s.
+
+### 4. Q, Shadow Soldiers: `ShadowPortal`
+
+Dagger-into-stone ground slam with radial violet-teal `floor_cracks` and
+lightning shockwave (`slam`), plus glowing purple `rune_circle` summoning
+portals with rising dark-violet `flame_column` pillars and teal spirit wisps
+(`spawn`). Wired as `vfx_id = &"shadow_portal"` (ready for Phase B summon AI).
+
+```gdscript
+ShadowPortal.slam(parent, center, edge, glow, duration = 0.85) -> ShadowPortal
+ShadowPortal.spawn(parent, position, radius, edge, glow,
+    ink = Color(0.04, 0.03, 0.08, 0.92), duration = 1.6) -> ShadowPortal
+```
+
+### 5. R, Void Severance: `DimensionSlash`
+
+Katana draw ring (`draw`), jagged `fracture` dimensional tears hanging in the
+air along each zig-zag hop with crackling purple lightning (`cut`), and an
+X-shaped floor fracture + `floor_cracks` disc bursting with purple lightning
+and triangle shatter shards (`shatter`). Wired into `ChainDash` via
+`vfx_id = &"dimension_slash"`.
+
+```gdscript
+DimensionSlash.draw(parent, center, edge, glow, ink) -> void
+DimensionSlash.cut(parent, from, to, edge, glow, hold_time = 0.45, accent) -> DimensionSlash
+DimensionSlash.shatter(parent, center, edge, glow, accent) -> DimensionSlash
+```
 
 ## Storm
 
@@ -196,10 +226,35 @@ VortexDome.spawn(parent, center, radius, duration, color, core, lightning = Colo
   sparks plus a 0.3 s light; dome 20 particles, one light for its life, a fork
   about every 0.1 s.
 
-## Not built yet (VX-1 second half)
+## Storm (VX-1b additions)
 
-9 (storm Q, Twin-Helix Spirit Beam with shocked floor), 5 (shadow R, Shattered
-Dimension Slash), 10 (storm R, Coiled Tempest Dragon Dive) and 4 (shadow Q,
-Rising Mist Pillars). Their shaders are drafted but not yet used or checked:
-`energy_beam`, `floor_cracks`, `fracture`, `desaturate`, `spirit_body`,
-`flame_column` (in `core/feel/shaders/`).
+### 9. Q, Dragon's Roar Beam: `SpiritBeam`
+
+Blinding cyan `energy_beam` core and outer sheath, counter-spiraling twin-helix
+`wind_streak` ribbons, a roaring translucent `spirit_body` dragon-head muzzle
+projection, electric bolts, rising embers, and a lingering strip of crackling
+`floor_cracks` after the beam ends. Wired into `Beam` via
+`vfx_id = &"spirit_beam"`.
+
+```gdscript
+SpiritBeam.spawn(parent, origin, direction, length, width, duration,
+    ground_duration, color, core, lightning, accent) -> SpiritBeam
+```
+
+### 10. R, Twin Dragon Ascension: `TempestDragon`
+
+Takeoff swirling wind cyclone + blossom petals (`takeoff`), followed by a
+sky-to-ground lightning strike, electrified `floor_cracks` + `floor_swirl`,
+layered spinning wind funnels, a coiled translucent `spirit_body` storm dragon
+rising out of the vortex, and drifting blossom petals (`dive`). Wired into
+`Leap` (`vfx_id = &"tempest_dragon"`) and `Vortex`
+(`vfx_id = &"tempest_dragon_vortex"`).
+
+```gdscript
+TempestDragon.takeoff(parent, center, radius, color, core, lightning, duration = 0.65) -> void
+TempestDragon.dive(parent, center, radius, duration, color, core, lightning, accent) -> TempestDragon
+```
+
+*(All 10 champion ability effects are built, upgraded against the reference
+videos in `art/reference/vfx/`, rendered in `vfx_gallery.tscn`, and verified
+by the smoke test.)*

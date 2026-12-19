@@ -169,6 +169,7 @@ pass_distance = 1.0
 burst_delay = 0.35
 burst_damage = 20.0
 burst_knockback = 3.0
+vfx_id = &"dimension_slash"
 
 [sub_resource type="Resource" id="severance"]
 script = ExtResource("s_ability")

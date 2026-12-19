@@ -179,22 +179,31 @@ func _set_holding(on: bool) -> void:
 # --- Visuals (placeholders; the Stitch effects replace these) --------------------
 
 func _vfx_draw() -> void:
-	if is_instance_valid(ctx.caster):
-		BurstEffect.ring(ctx.effects_parent, ctx.caster.global_position, 1.6, ctx.color, 0.25)
+	if not is_instance_valid(ctx.caster):
+		return
+	if ctx.show_vfx(data.vfx_id, {"stage": &"draw", "center": ctx.caster.global_position}):
+		return
+	BurstEffect.ring(ctx.effects_parent, ctx.caster.global_position, 1.6, ctx.color, 0.25)
 
 
 ## A thin, nearly straight line left along the dash, which lasts until the cuts burst.
 func _vfx_hop(from: Vector3, to: Vector3, time_left: float) -> void:
+	if ctx.show_vfx(data.vfx_id, {"stage": &"hop", "from": from, "to": to, "hold_time": time_left}):
+		return
 	var lift := Vector3.UP * 1.0
 	LightningArc.spawn(ctx.effects_parent, from + lift, to + lift, ctx.color.lerp(Color.WHITE, 0.45), time_left + 0.1, 0.05, 0.06)
 
 
 func _vfx_slice(target: Node3D) -> void:
+	if ctx.show_vfx(data.vfx_id, {"stage": &"slice", "center": target.global_position, "direction": _hop_dir}):
+		return
 	var origin := target.global_position + Vector3.UP * 1.0 - _hop_dir * 0.6
 	SlashEffect.spawn(ctx.effects_parent, origin, _hop_dir, 1.8, 50.0, ctx.color)
 
 
 func _vfx_burst(target: Node3D) -> void:
+	if ctx.show_vfx(data.vfx_id, {"stage": &"burst", "center": target.global_position}):
+		return
 	var point := target.global_position + Vector3.UP * 1.0
 	BurstEffect.ball(ctx.effects_parent, point, 0.8, ctx.color, 0.2)
 	LightningArc.spawn(ctx.effects_parent, point + Vector3(-0.7, 0.6, 0.0), point + Vector3(0.7, -0.6, 0.0), ctx.color.lerp(Color.WHITE, 0.45), 0.18, 0.06, 0.08)

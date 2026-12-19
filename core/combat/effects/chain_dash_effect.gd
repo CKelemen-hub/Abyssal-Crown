@@ -22,6 +22,8 @@ extends AbilityEffect
 @export var burst_knockback: float = 3.0
 ## The caster can't be hurt while it runs.
 @export var invulnerable: bool = false
+## Game visual to show instead of the placeholder lines (gets stage: draw/hop/slice/burst).
+@export var vfx_id: StringName = &""
 
 
 func check(ctx: AbilityContext) -> String:

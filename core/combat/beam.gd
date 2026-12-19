@@ -20,6 +20,7 @@ var _beam_parts: Array[MeshInstance3D] = []
 var _beam_materials: Array[StandardMaterial3D] = []
 var _ground_material: StandardMaterial3D
 var _light: OmniLight3D
+var _own_look := true
 
 ## Beam height above the floor.
 const BEAM_HEIGHT := 1.0
@@ -40,6 +41,14 @@ static func spawn(p_ctx: AbilityContext, p_data: BeamEffect) -> Beam:
 func _begin() -> void:
 	_width = data.width * ctx.size_scale
 	_length = _length_to_wall()
+	_own_look = not ctx.show_vfx(data.vfx_id, {
+		"origin": global_position,
+		"direction": -global_transform.basis.z,
+		"length": _length,
+		"width": _width,
+		"duration": data.duration,
+		"ground_duration": data.ground_duration,
+	})
 	_vfx_beam_start()
 	_beam_ticks = 1
 	_hurt_beam()
@@ -142,6 +151,8 @@ func _beam_end_point() -> Vector3:
 
 ## A bright core inside a softer shell, lying along the beam, plus a light.
 func _vfx_beam_start() -> void:
+	if not _own_look:
+		return
 	for layer in [[0.22, 1.8, 0.9], [0.45, 1.0, 0.3]]:
 		var tube := CylinderMesh.new()
 		tube.top_radius = _width * layer[0]
@@ -168,6 +179,8 @@ func _vfx_beam_start() -> void:
 
 
 func _vfx_beam_update() -> void:
+	if not _own_look:
+		return
 	var pulse := 1.0 + 0.12 * sin(_age * 70.0)
 	for part in _beam_parts:
 		part.scale = Vector3(pulse, 1.0, pulse)
@@ -175,6 +188,8 @@ func _vfx_beam_update() -> void:
 
 ## Two jagged arcs twisting along the beam on every tick.
 func _vfx_beam_tick() -> void:
+	if not _own_look:
+		return
 	var from := global_position + Vector3.UP * BEAM_HEIGHT
 	var to := _beam_end_point()
 	for i in 2:
@@ -182,6 +197,8 @@ func _vfx_beam_tick() -> void:
 
 
 func _vfx_beam_end() -> void:
+	if not _own_look:
+		return
 	BurstEffect.ball(ctx.effects_parent, _beam_end_point(), _width * 1.4, ctx.color, 0.25)
 	var tween := create_tween().set_parallel(true)
 	for mat in _beam_materials:
@@ -197,6 +214,8 @@ func _free_beam_parts() -> void:
 
 
 func _vfx_ground_start() -> void:
+	if not _own_look:
+		return
 	var strip := BoxMesh.new()
 	strip.size = Vector3(_width, 0.02, _length)
 	var ground := MeshInstance3D.new()
@@ -209,6 +228,8 @@ func _vfx_ground_start() -> void:
 
 
 func _vfx_ground_tick() -> void:
+	if not _own_look:
+		return
 	for i in 2:
 		var a := Vector3(randf_range(-0.5, 0.5) * _width, 0.1, -randf() * _length)
 		var b := a + Vector3(randf_range(-0.5, 0.5) * _width, 0.0, randf_range(-1.5, 1.5))
@@ -216,6 +237,9 @@ func _vfx_ground_tick() -> void:
 
 
 func _vfx_fade_out() -> void:
+	if not _own_look:
+		queue_free()
+		return
 	var tween := create_tween().set_parallel(true)
 	if _ground_material:
 		tween.tween_property(_ground_material, "albedo_color:a", 0.0, 0.3)

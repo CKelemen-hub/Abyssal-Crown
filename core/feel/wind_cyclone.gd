@@ -45,7 +45,8 @@ static func wrap(target: Node3D, radius: float, height: float, color: Color, cor
 ## A twisting double spiral along a straight path, revealed from `from` to
 ## `to` over `travel_time` (the dash), then fading.
 static func trail(parent: Node, from: Vector3, to: Vector3, radius: float, color: Color, core: Color,
-		travel_time: float = 0.2, duration: float = 0.45, height: float = 0.9) -> WindCyclone:
+		travel_time: float = 0.2, duration: float = 0.45, height: float = 0.9,
+		lightning: Color = Color(0.0, 0.0, 0.0, 0.0)) -> WindCyclone:
 	var fx := WindCyclone.new()
 	fx._duration = maxf(duration, travel_time + 0.1)
 	fx._reveal_time = maxf(travel_time, 0.01)
@@ -71,12 +72,15 @@ static func trail(parent: Node, from: Vector3, to: Vector3, radius: float, color
 			var radial := Vector3(points[k].x, points[k].y, 0.0).normalized()
 			sides.append(radial.cross(tangent).normalized())
 		fx._add_ribbon(fx, points, sides, 0.22, color, core, 0.0)
+	if lightning.a > 0.0:
+		LightningArc.spawn(parent, from + Vector3.UP * height, to + Vector3.UP * height, lightning, travel_time + 0.12, 0.065, 0.32)
 	return fx
 
 
 ## A small spinning cyclone on the floor at `position`: two twisting funnels
 ## and a swirl on the ground. radius: its reach in metres.
-static func spawn(parent: Node, position: Vector3, radius: float, height: float, color: Color, core: Color, duration: float = 1.0) -> WindCyclone:
+static func spawn(parent: Node, position: Vector3, radius: float, height: float, color: Color, core: Color,
+		duration: float = 1.0, lightning: Color = Color(0.0, 0.0, 0.0, 0.0)) -> WindCyclone:
 	var fx := WindCyclone.new()
 	fx._duration = maxf(duration, 0.3)
 	fx._fade_out = minf(0.3, fx._duration * 0.4)
@@ -126,6 +130,12 @@ static func spawn(parent: Node, position: Vector3, radius: float, height: float,
 	s.gravity = Vector3.ZERO
 	s.damping = 0.5
 	FxKit.burst(parent, fx.global_position, s)
+	if lightning.a > 0.0:
+		for i in 2:
+			var a := randf() * TAU
+			var p0 := position + Vector3(cos(a) * radius * 0.5, 0.2, sin(a) * radius * 0.5)
+			var p1 := position + Vector3(cos(a + 1.8) * radius * 0.7, height * 0.85, sin(a + 1.8) * radius * 0.7)
+			LightningArc.spawn(parent, p0, p1, lightning, 0.18, 0.055, 0.25)
 	return fx
 
 

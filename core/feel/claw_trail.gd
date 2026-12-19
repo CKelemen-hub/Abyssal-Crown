@@ -68,26 +68,42 @@ static func spawn(parent: Node, origin: Vector3, facing: Vector3, reach: float, 
 		var dir := FxKit.flat(facing)
 		var tip := origin + Vector3.UP * height + dir * reach * 0.8
 		var s := FxKit.Burst.new()
-		s.amount = 12
-		s.lifetime = 0.3
-		s.color = FxKit.hdr(sparks, 3.0)
-		s.end_color = Color(sparks.r, sparks.g, sparks.b, 0.0)
-		s.size = 0.06
-		s.radius = reach * 0.3
+		s.amount = 18
+		s.lifetime = 0.38
+		s.color = FxKit.hdr(sparks, 3.2)
+		s.end_color = Color(color.r, color.g, color.b, 0.0)
+		s.size = 0.075
+		s.radius = reach * 0.35
 		s.direction = dir
-		s.spread = 70.0
-		s.speed_min = 2.0
-		s.speed_max = 6.0
-		s.damping = 5.0
+		s.spread = 75.0
+		s.speed_min = 2.2
+		s.speed_max = 6.5
+		s.damping = 4.5
 		FxKit.burst(parent, tip, s)
+		# Kicked-up floor dust & pebbles (from storm_lmb.mp4).
+		var dust := FxKit.Burst.new()
+		dust.amount = 10
+		dust.lifetime = 0.42
+		dust.additive = false
+		dust.color = Color(0.55, 0.62, 0.68, 0.55)
+		dust.end_color = Color(0.55, 0.62, 0.68, 0.0)
+		dust.size = 0.32
+		dust.size_end = 0.6
+		dust.radius = reach * 0.25
+		dust.direction = (dir + Vector3.UP * 0.35).normalized()
+		dust.spread = 50.0
+		dust.speed_min = 1.2
+		dust.speed_max = 3.2
+		dust.gravity = Vector3(0.0, -2.5, 0.0)
+		FxKit.burst(parent, origin + dir * reach * 0.55 + Vector3.UP * 0.15, dust)
 		# Short forks along the strike path.
 		var basis := Basis(Vector3.UP, FxKit.yaw(dir))
-		for i in 3:
+		for i in 4:
 			var t := randf_range(-0.5, 0.5)
-			var along := Vector3(0.0, 0.0, -reach * randf_range(0.5, 0.95)) if straight else Vector3(-sin(t * deg_to_rad(arc_degrees)), 0.0, -cos(t * deg_to_rad(arc_degrees))) * reach * 0.75
+			var along := Vector3(0.0, 0.0, -reach * randf_range(0.45, 0.95)) if straight else Vector3(-sin(t * deg_to_rad(arc_degrees)), 0.0, -cos(t * deg_to_rad(arc_degrees))) * reach * 0.78
 			var a := origin + Vector3.UP * height + basis * along
-			var b := a + Vector3(randf_range(-0.5, 0.5), randf_range(-0.2, 0.2), randf_range(-0.5, 0.5))
-			LightningArc.spawn(parent, a, b, sparks, 0.14, 0.045, 0.15)
+			var b := a + Vector3(randf_range(-0.55, 0.55), randf_range(-0.22, 0.22), randf_range(-0.55, 0.55))
+			LightningArc.spawn(parent, a, b, sparks, 0.16, 0.05, 0.18)
 	return fx
 
 

@@ -1,0 +1,298 @@
+class_name TempestDragon
+extends Node3D
+## Effect 10 (Twin Dragon Ascension): swirling blossom-petal wind takeoff, then
+## a blinding sky-to-ground lightning strike, a coiled translucent energy storm
+## dragon rising out of a huge electrified vortex, and lingering storm winds.
+## Purely visual: leap movement and vortex pull/damage stay in Leap and Vortex.
+
+const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
+const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
+const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
+const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
+const GROW_TIME := 0.22
+const FADE_TIME := 0.55
+
+var _radius := 6.0
+var _duration := 4.0
+var _age := 0.0
+var _lightning := Color.WHITE
+var _dragon_root: Node3D
+var _dragon_mat: ShaderMaterial
+var _dragon_life := 2.4
+var _spinners: Array[Node3D] = []
+var _spin_speeds: Array[float] = []
+var _materials: Array[ShaderMaterial] = []
+var _light: OmniLight3D
+var _arc_timer := 0.0
+
+
+## Takeoff wind vortex + swirling blossom petals when the caster leaps upward.
+static func takeoff(parent: Node, center: Vector3, radius: float, color: Color, core: Color,
+		lightning: Color, duration: float = 0.65, petal_color: Color = Color(1.0, 0.72, 0.85)) -> void:
+	WindCyclone.spawn(parent, center, radius, 3.2, color, core, duration)
+	BurstEffect.ring(parent, center, radius * 1.4, core, 0.3)
+	FxKit.flash_light(parent, center + Vector3.UP * 1.2, core, 3.2, radius + 3.0, 0.35)
+	_petal_burst(parent, center, radius * 1.1, petal_color, 22, 1.2)
+	for i in 3:
+		var a := TAU * i / 3.0 + randf()
+		var p := center + Vector3(cos(a) * radius * 0.7, 0.2, sin(a) * radius * 0.7)
+		LightningArc.spawn(parent, p, p + Vector3(0.0, 3.2, 0.0), lightning, 0.16, 0.07, 0.28)
+
+
+## Landing impact: sky-to-ground lightning flash, coiled rising storm dragon,
+## swirling petal storm, electrified floor cracks, and lingering cyclone vortex.
+static func dive(parent: Node, center: Vector3, radius: float, duration: float, color: Color, core: Color,
+		lightning: Color, accent: Color = Color(0.23, 0.51, 0.96),
+		petal_color: Color = Color(1.0, 0.72, 0.85)) -> TempestDragon:
+	var fx := TempestDragon.new()
+	fx._radius = maxf(radius, 2.0)
+	fx._duration = maxf(duration, 1.2)
+	fx._dragon_life = minf(fx._duration * 0.68, 2.6)
+	fx._lightning = lightning if lightning.a > 0.0 else core
+	parent.add_child(fx)
+	fx.global_position = center + Vector3.UP * FxKit.FLOOR_LIFT
+	fx._build(color, core, accent, petal_color)
+	return fx
+
+
+func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> void:
+	var parent := get_parent()
+	var ground := global_position
+
+	# 1. Blinding sky-to-ground lightning strike + radial shockwave.
+	LightningArc.spawn(parent, ground + Vector3(0.0, 12.0, 0.0), ground, Color.WHITE, 0.26, 0.38, 0.65)
+	for i in 6:
+		var a := TAU * i / 6.0 + randf_range(-0.2, 0.2)
+		var g := ground + Vector3(cos(a), 0.0, sin(a)) * randf_range(_radius * 0.22, _radius * 0.65)
+		LightningArc.spawn(parent, g + Vector3(randf_range(-1.2, 1.2), 10.5, randf_range(-1.2, 1.2)), g, _lightning, 0.22, 0.12, 0.55)
+	BurstEffect.ring(parent, ground, _radius * 0.95, color, 0.35)
+	BurstEffect.ball(parent, ground + Vector3.UP * 1.2, 1.1, core, 0.22)
+
+	# 2. Electrified floor cracks + swirling wind floor disc.
+	var cracks := FxKit.shader_material(CRACKS_SHADER, {
+		"color": color,
+		"hot_color": core,
+		"energy": 1.35,
+		"shape": 1.0,
+		"cells": Vector2(7.0, 7.0),
+		"width": 0.06,
+		"flicker": 1.0,
+		"reveal": 1.0,
+		"fade": 1.0,
+		"seed": randf() * 10.0,
+	})
+	FxKit.mesh_node(self, FxKit.floor_quad(_radius * 2.15), cracks)
+	_materials.append(cracks)
+
+	var swirl := FxKit.shader_material(SWIRL_SHADER, {
+		"color": color,
+		"core_color": core,
+		"energy": 1.15,
+		"arms": 7.0,
+		"seed": randf(),
+	})
+	var swirl_node := FxKit.mesh_node(self, FxKit.floor_quad(_radius * 2.2), swirl)
+	swirl_node.position.y = 0.02
+	_materials.append(swirl)
+
+	# 3. Layered spinning wind funnels (outer wide wall + inner fast core).
+	for i in 2:
+		var spinner := Node3D.new()
+		add_child(spinner)
+		var wmat := FxKit.shader_material(WIND_SHADER, {
+			"color": color if i == 0 else accent.lerp(color, 0.5),
+			"core_color": core,
+			"energy": 1.0 - i * 0.15,
+			"core_energy": 1.9,
+			"slant": 1.1 + i * 0.6,
+			"rows": 4.0 + i,
+			"streak_length": 2.4,
+			"scroll": 1.3 + i * 0.8,
+			"fade_low": 0.08,
+			"fade_high": 0.42,
+			"fresnel": 0.4,
+			"gaps": 0.48,
+			"seed": randf() * 10.0,
+		})
+		var r_bot := _radius * (0.72 - i * 0.28)
+		var r_top := _radius * (1.02 - i * 0.3)
+		FxKit.mesh_node(spinner, FxKit.funnel(r_bot, r_top, 3.6 + i * 1.4, 36, 8, 2.0), wmat)
+		_materials.append(wmat)
+		_spinners.append(spinner)
+		_spin_speeds.append(-3.2 - i * 2.6)
+
+	# 4. Coiled translucent energy storm dragon spiraling up out of the vortex.
+	_dragon_root = Node3D.new()
+	add_child(_dragon_root)
+	_dragon_mat = FxKit.shader_material(SPIRIT_SHADER, {
+		"body_color": color,
+		"edge_color": core,
+		"accent_color": accent,
+		"energy": 1.05,
+		"scales": 54.0,
+		"fade": 1.0,
+	})
+	FxKit.mesh_node(_dragon_root, _dragon_mesh(_radius * 0.56, 4.4), _dragon_mat)
+
+	# 5. Swirling cyan embers + pink blossom petals (from storm_r.mp4).
+	_petal_burst(parent, ground, _radius * 0.85, petal_color, 34, _duration)
+	var embers := FxKit.Burst.new()
+	embers.amount = 28
+	embers.lifetime = _duration
+	embers.explosiveness = 0.2
+	embers.color = FxKit.hdr(core, 2.4)
+	embers.end_color = Color(color.r, color.g, color.b, 0.0)
+	embers.size = 0.09
+	embers.shape = 1
+	embers.radius = _radius * 0.78
+	embers.direction = Vector3.UP
+	embers.spread = 20.0
+	embers.speed_min = 0.8
+	embers.speed_max = 2.4
+	embers.orbit = 0.75
+	embers.radial_accel = -1.2
+	embers.gravity = Vector3.ZERO
+	embers.damping = 0.25
+	FxKit.burst(parent, ground + Vector3.UP * 0.25, embers)
+
+	_light = OmniLight3D.new()
+	_light.light_color = core
+	_light.light_energy = 6.5
+	_light.omni_range = _radius + 5.0
+	_light.shadow_enabled = false
+	_light.position.y = 2.4
+	add_child(_light)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	for i in _spinners.size():
+		_spinners[i].rotation.y += _spin_speeds[i] * delta
+
+	var grow := ease(clampf(_age / GROW_TIME, 0.0, 1.0), 0.35)
+	var fade := 1.0 - clampf((_age - (_duration - FADE_TIME)) / FADE_TIME, 0.0, 1.0)
+	scale = Vector3(lerpf(0.35, 1.0, grow), lerpf(0.4, 1.0, grow), lerpf(0.35, 1.0, grow))
+	for mat in _materials:
+		mat.set_shader_parameter("fade", fade * grow)
+
+	# Dragon coils upward dramatically then dissolves into wind.
+	if _dragon_root and _dragon_root.visible:
+		var dt := clampf(_age / _dragon_life, 0.0, 1.0)
+		_dragon_root.rotation.y -= delta * 2.6
+		_dragon_root.position.y = lerpf(-0.6, 1.25, ease(dt, 0.5))
+		var dfade := clampf(_age / 0.18, 0.0, 1.0) * (1.0 - clampf((_age - (_dragon_life - 0.55)) / 0.55, 0.0, 1.0))
+		_dragon_mat.set_shader_parameter("fade", dfade)
+		if _age >= _dragon_life:
+			_dragon_root.visible = false
+
+	_light.light_energy = lerpf(_light.light_energy, 2.2 * fade, 0.14)
+	if fade > 0.25:
+		_arc_timer -= delta
+		if _arc_timer <= 0.0:
+			_arc_timer = randf_range(0.08, 0.16)
+			_vortex_fork()
+
+	if _age >= _duration:
+		queue_free()
+
+
+func _vortex_fork() -> void:
+	var c := global_position
+	var a := randf() * TAU
+	var b := a + randf_range(0.9, 2.2)
+	var r := _radius * randf_range(0.4, 0.95)
+	var from := c + Vector3(cos(a) * r * 0.45, randf_range(1.6, 3.6), sin(a) * r * 0.45)
+	var to := c + Vector3(cos(b) * r, randf_range(0.15, 0.8), sin(b) * r)
+	LightningArc.spawn(get_parent(), from, to, _lightning, 0.12, 0.065, 0.35)
+	_light.light_energy = 4.2
+
+
+static func _petal_burst(parent: Node, center: Vector3, radius: float, color: Color, amount: int, lifetime: float) -> void:
+	var p := FxKit.Burst.new()
+	p.amount = amount
+	p.lifetime = lifetime
+	p.explosiveness = 0.25
+	p.additive = false
+	p.color = Color(color.r, color.g, color.b, 0.92)
+	p.end_color = Color(color.r, color.g, color.b, 0.0)
+	p.size = 0.15
+	p.size_end = 0.08
+	p.mesh = FxKit.shard_mesh()
+	p.shape = 1
+	p.radius = radius
+	p.direction = Vector3.UP
+	p.spread = 35.0
+	p.speed_min = 0.7
+	p.speed_max = 2.4
+	p.orbit = 0.95
+	p.gravity = Vector3(0.0, -0.4, 0.0)
+	p.damping = 0.4
+	p.spin = 12.0
+	FxKit.burst(parent, center + Vector3.UP * 0.35, p)
+
+
+## Coiled eastern-dragon tube mesh (tail at bottom, roaring head crest at top).
+static func _dragon_mesh(coil_radius: float, height: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs := 56
+	var sides := 10
+	var turns := 1.45
+	var spine: Array[Vector3] = []
+	var radii: Array[float] = []
+	for i in segs + 1:
+		var t := float(i) / segs
+		var a := t * TAU * turns
+		var r := coil_radius * lerpf(1.05, 0.42, t)
+		var y := t * height + sin(t * PI * 3.0) * 0.18
+		spine.append(Vector3(cos(a) * r, y, sin(a) * r))
+		# Slender tail, thick torso, flared dragon head near t = 0.92, tapered snout tip.
+		var thickness := 0.46 * sin(clampf(t, 0.0, 1.0) * PI)
+		if t > 0.82:
+			thickness = lerpf(0.32, 0.56, sin((t - 0.82) / 0.18 * PI))
+		radii.append(maxf(thickness, 0.05))
+
+	for i in segs:
+		var t0 := float(i) / segs
+		var t1 := float(i + 1) / segs
+		var fwd0 := (spine[mini(i + 1, segs)] - spine[maxi(i - 1, 0)]).normalized()
+		var fwd1 := (spine[mini(i + 2, segs)] - spine[i]).normalized()
+		var right0 := fwd0.cross(Vector3.UP).normalized()
+		if right0.length() < 0.1:
+			right0 = Vector3.RIGHT
+		var up0 := right0.cross(fwd0).normalized()
+		var right1 := fwd1.cross(Vector3.UP).normalized()
+		if right1.length() < 0.1:
+			right1 = Vector3.RIGHT
+		var up1 := right1.cross(fwd1).normalized()
+		for s in sides:
+			var u0 := float(s) / sides
+			var u1 := float(s + 1) / sides
+			var ang0 := u0 * TAU
+			var ang1 := u1 * TAU
+			var p00 := spine[i] + (right0 * cos(ang0) + up0 * sin(ang0)) * radii[i]
+			var p10 := spine[i] + (right0 * cos(ang1) + up0 * sin(ang1)) * radii[i]
+			var p11 := spine[i + 1] + (right1 * cos(ang1) + up1 * sin(ang1)) * radii[i + 1]
+			var p01 := spine[i + 1] + (right1 * cos(ang0) + up1 * sin(ang0)) * radii[i + 1]
+			st.set_uv(Vector2(t0, u0)); st.add_vertex(p00)
+			st.set_uv(Vector2(t0, u1)); st.add_vertex(p10)
+			st.set_uv(Vector2(t1, u1)); st.add_vertex(p11)
+			st.set_uv(Vector2(t0, u0)); st.add_vertex(p00)
+			st.set_uv(Vector2(t1, u1)); st.add_vertex(p11)
+			st.set_uv(Vector2(t1, u0)); st.add_vertex(p01)
+		# Dorsal spine fin ribbon (UV.y > 1.0 triggers glowing fin mode in spirit_body.gdshader).
+		if i > 6 and i < segs - 2:
+			var f0 := spine[i] + up0 * radii[i]
+			var f1 := spine[i + 1] + up1 * radii[i + 1]
+			var fin_h := 0.34 if i > segs - 10 else 0.22
+			var g0 := f0 + up0 * fin_h
+			var g1 := f1 + up1 * fin_h
+			st.set_uv(Vector2(t0, 1.1)); st.add_vertex(f0)
+			st.set_uv(Vector2(t1, 1.1)); st.add_vertex(f1)
+			st.set_uv(Vector2(t1, 1.6)); st.add_vertex(g1)
+			st.set_uv(Vector2(t0, 1.1)); st.add_vertex(f0)
+			st.set_uv(Vector2(t1, 1.6)); st.add_vertex(g1)
+			st.set_uv(Vector2(t0, 1.6)); st.add_vertex(g0)
+
+	st.generate_normals()
+	return st.commit()

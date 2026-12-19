@@ -20,7 +20,7 @@ alongside S-02 to S-05 (different files).
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair; **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | In progress: 3a draft done (`shadow_v015.blend`, head 7,410 triangles). Its hair is spikier and its bangs thinner than the Stitch picture: fix against `stitch_shadow_turnaround` (the user's choice over the 6-view, DEC-0005), then 3b. The re-pull (R-5) kept that sheet unchanged | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
+| S-03 | **Stage 3: detailed modelling,** in three parts, one task each: **3a** face and hair (Done: user accepted dark black spiky hair in `shadow_v015.blend`, no further hair tweaks needed); **3b** armour (chest and emblem, shoulders, arms, forearm guards, gauntlets); **3c** collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts. The Stage 2 review counts were 110k triangles after smoothing: by the end of 3c the model must fit the 31k budget | Blender Artist | Ready for **3b** (3a accepted by the user on 2026-12-19) | `art/characters/shadow/**` except `reference/`, `art/scripts/**`, `docs/characters/shadow-tech.md` | Previews from all views inspected; counts reported per part; within budget after 3c |
 | S-04 | **Stage 4: materials and textures.** UVs, palette, stylised textures, emissive slots | Blender Artist | Backlog | `art/characters/shadow/**` | Final previews; **approved by the user** before it goes into the game |
 | S-05 | **Stage 5: rig.** Humanoid armature, weights, deformation tests, attachment points | Blender Artist | Backlog | `art/characters/shadow/**` | Deformation test renders inspected; bone and socket list in shadow-tech.md |
 | S-06 | **Stage 6: export.** GLB into Godot, wrapper scene with toon materials and sockets | Blender Artist | Backlog | `art/characters/shadow/**`, `assets/characters/shadow/**` | Imports without errors; shown in the screenshot tour |
@@ -57,7 +57,7 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Part done: effects 1, 2, 3, 6, 7, 8 (in `docs/vfx.md`). VX-1b, effects 9, 5, 10, 4: ready (the ability sheets are unchanged in R-5) | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
+| VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Done (all 10 effects built, upgraded against `art/reference/vfx/*.mp4`, wired in, gallery rendered & inspected, smoke test passing) | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
 | C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Backlog | `core/camera/**` | Screenshot of the leap shows the arena steady |
 
 ## Other work
@@ -87,6 +87,8 @@ puts the effects into the abilities afterwards.
 | L-1 | Blossom pond starter room, playable (room API in the header of `game/levels/blossom_pond/blossom_pond.gd`; previews in `assets/environment/blossom_pond/previews/`) | 2026-12-19 |
 | R-6 | Stitch pull: shadow dagger 4-view + infused + VFX, single-view references, `stitch-pull` skill | 2026-12-19 |
 | DEC-0006 | Approvals recorded: I-1 (`ultimate` on R / LB), N-2 (storm Stage 1 gate), N-1 (canonical names set in docs & `.tres`) | 2026-12-19 |
+| VX-1b | All 4 remaining VFX built & wired (`SpiritBeam`, `DimensionSlash`, `TempestDragon`, `ShadowPortal`); all 6 existing VFX upgraded against `art/reference/vfx/*.mp4`; gallery rendered & inspected; smoke test 25/25 pass | 2026-12-19 |
+| S-03a | Shadow face and spiky black hair accepted by the user (`shadow_v015.blend`); next is S-03b armour | 2026-12-19 |
 
 ## Bugs
 

@@ -8,6 +8,7 @@ extends Node3D
 
 const SHADER := preload("res://core/feel/shaders/shade_dissolve.gdshader")
 const RIBBON_SHADER := preload("res://core/feel/shaders/ink_ribbon.gdshader")
+const CIRCLE_SHADER := preload("res://core/feel/shaders/rune_circle.gdshader")
 ## How long the collapse takes, ending exactly at `lifetime`.
 const COLLAPSE_TIME := 0.12
 
@@ -82,7 +83,73 @@ func _build(source: Node3D) -> void:
 		bounds = AABB(Vector3(-0.3, 0.0, -0.3), Vector3(0.6, 1.8, 0.6))
 	_chest = _pose.transform * (bounds.get_center() + Vector3.UP * bounds.size.y * 0.1)
 	_add_eyes(bounds)
+	_add_chest_star()
 	_add_mist()
+
+
+func _add_chest_star() -> void:
+	var halo := QuadMesh.new()
+	halo.size = Vector2(0.55, 0.55)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.albedo_texture = FxKit.soft_dot()
+	mat.albedo_color = FxKit.hdr(_style.rim, 2.8)
+	mat.disable_fog = true
+	var star := FxKit.mesh_node(_pose, halo, mat)
+	star.position = _chest + Vector3(0.0, 0.04, -0.22)
+
+
+## Shadow-smoke & violet lightning dash trail connecting `from` to `to`, plus a
+## glowing purple rune ring at the landing point (from shadow_space.mp4).
+static func trail(parent: Node, from: Vector3, to: Vector3, edge: Color, glow: Color, duration: float = 0.5) -> void:
+	var holder := Node3D.new()
+	parent.add_child(holder)
+	var a := from + Vector3.UP * 0.75
+	var b := to + Vector3.UP * 0.75
+	var span := b - a
+	var length := maxf(span.length(), 0.2)
+	var side := span.normalized().cross(Vector3.UP).normalized()
+	if side.length() < 0.1:
+		side = Vector3.RIGHT
+	var pts := PackedVector3Array()
+	var sides := PackedVector3Array()
+	var segs := 18
+	for i in segs + 1:
+		var t := float(i) / segs
+		var wave := sin(t * PI * 2.5) * 0.22
+		pts.append(a.lerp(b, t) + side * wave)
+		sides.append(side)
+	var rmat := FxKit.shader_material(RIBBON_SHADER, {
+		"ink_color": Color(0.03, 0.05, 0.09, 0.88),
+		"edge_color": edge,
+		"core_color": Color(glow.r, glow.g, glow.b, 0.35),
+		"edge_energy": 2.6,
+		"taper": 1.0,
+		"reveal": 1.0,
+		"dissolve": 0.0,
+		"seed": randf() * 10.0,
+	})
+	FxKit.mesh_node(holder, FxKit.ribbon(pts, sides, 0.65), rmat)
+	# Landing purple rune ring.
+	var cmat := FxKit.shader_material(CIRCLE_SHADER, {
+		"main_color": glow,
+		"hot_color": glow.lerp(Color.WHITE, 0.55),
+		"fill_color": Color(0.05, 0.02, 0.12, 0.22),
+		"extent": 1.2,
+		"expand": 1.0,
+		"fade": 1.0,
+		"seed": randf() * 10.0,
+	})
+	var ring := FxKit.mesh_node(holder, FxKit.floor_quad(2.3), cmat)
+	ring.global_position = to + Vector3.UP * FxKit.FLOOR_LIFT
+	LightningArc.spawn(parent, a, b, glow.lerp(Color.WHITE, 0.3), 0.18, 0.07, 0.3)
+	var tw := holder.create_tween().set_parallel(true)
+	tw.tween_method(func(v: float) -> void: rmat.set_shader_parameter("dissolve", v), 0.0, 1.0, duration)
+	tw.tween_method(func(v: float) -> void: cmat.set_shader_parameter("fade", v), 1.0, 0.0, duration)
+	tw.chain().tween_callback(holder.queue_free)
 
 
 static func _collect_meshes(node: Node) -> Array[MeshInstance3D]:
@@ -236,5 +303,27 @@ func _implode_flash() -> void:
 	s.gravity = Vector3.ZERO
 	s.damping = 0.0
 	FxKit.burst(parent, Vector3(center.x, global_position.y + 0.5, center.z), s)
+	var puff := FxKit.Burst.new()
+	puff.amount = 14
+	puff.lifetime = 0.45
+	puff.additive = false
+	puff.color = Color(0.06, 0.05, 0.08, 0.9)
+	puff.end_color = Color(0.06, 0.05, 0.08, 0.0)
+	puff.size = 0.85
+	puff.size_end = 1.5
+	puff.speed_min = 0.8
+	puff.speed_max = 2.6
+	puff.gravity = Vector3(0.0, 0.6, 0.0)
+	FxKit.burst(parent, Vector3(center.x, global_position.y + 0.4, center.z), puff)
+	var embers := FxKit.Burst.new()
+	embers.amount = 12
+	embers.lifetime = 0.5
+	embers.color = FxKit.hdr(Color(1.0, 0.45, 0.15), 3.0)
+	embers.end_color = Color(0.8, 0.2, 0.05, 0.0)
+	embers.size = 0.08
+	embers.speed_min = 1.5
+	embers.speed_max = 4.5
+	embers.gravity = Vector3(0.0, -3.5, 0.0)
+	FxKit.burst(parent, Vector3(center.x, global_position.y + 0.4, center.z), embers)
 	BurstEffect.ball(parent, center, 0.6, _style.wisps, 0.15)
 	FxKit.flash_light(parent, center, _style.rim, 2.5, 4.0, 0.25)
