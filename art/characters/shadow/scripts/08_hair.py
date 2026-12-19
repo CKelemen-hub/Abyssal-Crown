@@ -5,28 +5,29 @@ Run on the latest version (needs the step 07 shadow_head):
       --python art/characters/shadow/scripts/08_hair.py
 Replaces both hair objects and saves the next version.
 
-Design (shadow.md section 7, DEC-0004 "Hollow Crown"):
-- a crown of 7 long blade-like spikes swept up and back (tips 1.93 to 1.97 m),
-  rooted on top of the head behind the front layers, with 5 shorter fillers
-  between them so the crown reads as one dark mass with points;
-- layered back and nape locks pointing down and back with flicked tips;
-- short sides: locks over the temples, above and behind the ears, ending
-  around the top of the ear so the ears show below them;
-- no bangs between the eyes: on his left, one lock falls beside the left eye
-  and one sweeps up and back from the parting; on his right one short lock
-  sits under the forelock;
-- the forelock, its own object (the ash-violet streak is painted on it in
-  Stage 4): from a left parting across the forehead to his right, just
-  outside the crimson eye's outer corner, ending on the right cheekbone.
+Design: the Stitch model picture (DEC-0005;
+reference/stitch_shadow_storm_dungeon_crawler_shadow_ingame_model.jpg), the
+same hair as concept_stitch.png (shadow-tech.md section 1.1, part 1):
+- a big black spiky mass: 9 large spikes fanning up and out from the crown and
+  swept back (front-view tip positions measured on the picture, tallest at
+  1.978 m), 3 shorter fillers between them;
+- smaller spikes pointing out over the ears, side locks down to the jaw in
+  front of, over and behind the ears (the ears are hidden, as in the picture);
+- a curtain of pointed bangs over the forehead down to the brows;
+- one long lock falling between the eyes to just below the nose bridge,
+  rooted on his left and ending at the centre: shadow_hair_forelock, its own
+  object so it can get a small bone chain in Stage 5;
+- the back is not shown in the picture: layered locks pointing down and back
+  with flicked tips, in the same spiky language.
 
 Construction
 - A thin scalp cap above a designed hairline (fitted to shadow_head) fills
   everything under the locks, so no skin shows between them.
 - Each lock is a blade along a cubic curve: flat lens or crescent section
   (6 points), widest about a third of the way, tapering to a sharp tip. A
-  clearance pass pushes every ring outside the cap, so roots lie flat on the
-  scalp and tuck in; the first ring is buried in the cap (no visible root
-  end). No subdivision: what you see is what is exported.
+  clearance pass pushes every ring outside the cap (and off the face for the
+  bangs), so roots lie flat on the scalp and tuck in; the first ring is buried
+  in the cap (no visible root end). No subdivision: what you see is exported.
 """
 
 import bpy
@@ -53,65 +54,63 @@ CAP_T = 0.0070                          # scalp cap thickness above the hairline
 HAIRLINE = [(0, 1.800), (20, 1.795), (38, 1.779), (52, 1.760), (62, 1.742), (72, 1.732),
             (84, 1.748), (100, 1.750), (115, 1.724), (135, 1.697), (160, 1.676), (180, 1.668)]
 
-# Locks: control points (root, two handles, tip), root width, root thickness,
-# curl (section underside: -0.5 lens, +0.3 crescent), twist (deg, root -> tip), rings
+# Locks: p = control points (root, two handles, tip), w = root width,
+# h = root thickness, curl = section underside (-0.45 lens .. +0.3 crescent),
+# twist (deg, root -> tip), n = rings, lift = extra clearance near the root
+# (layers a lock over the roots under it). +X is his left, -Y his front.
 L = dict
-CROWN = [  # 7 long blade-like spikes, swept up and back
-    L(p=[(0.022, -0.040, 1.846), (0.036, -0.022, 1.874), (0.056, 0.004, 1.926), (0.080, 0.045, 1.955)], w=0.080, h=0.028),
-    L(p=[(-0.024, -0.038, 1.845), (-0.040, -0.019, 1.871), (-0.063, 0.010, 1.921), (-0.092, 0.052, 1.945)], w=0.080, h=0.028),
-    L(p=[(0.000, -0.015, 1.856), (0.002, 0.012, 1.890), (0.004, 0.055, 1.948), (0.006, 0.110, 1.970)], w=0.086, h=0.030),
-    L(p=[(0.052, -0.025, 1.828), (0.080, -0.010, 1.856), (0.116, 0.024, 1.889), (0.168, 0.075, 1.905)], w=0.076, h=0.026),
-    L(p=[(-0.052, -0.022, 1.828), (-0.082, -0.006, 1.854), (-0.119, 0.029, 1.885), (-0.172, 0.082, 1.898)], w=0.076, h=0.026),
-    L(p=[(0.030, 0.050, 1.850), (0.056, 0.090, 1.876), (0.086, 0.146, 1.898), (0.112, 0.215, 1.900)], w=0.080, h=0.028),
-    L(p=[(-0.030, 0.052, 1.849), (-0.057, 0.092, 1.873), (-0.089, 0.149, 1.894), (-0.118, 0.220, 1.892)], w=0.080, h=0.028),
+CROWN = [  # 9 large spikes fanning up and out, swept back
+    L(p=[(-0.050, -0.020, 1.838), (-0.085, -0.008, 1.858), (-0.130, 0.018, 1.875), (-0.188, 0.048, 1.885)], w=0.078, h=0.026),  # his right, low and out
+    L(p=[(-0.036, -0.032, 1.848), (-0.060, -0.020, 1.880), (-0.098, 0.008, 1.920), (-0.148, 0.042, 1.952)], w=0.080, h=0.027),  # his right, up and out
+    L(p=[(-0.012, -0.030, 1.856), (-0.020, -0.012, 1.900), (-0.036, 0.020, 1.950), (-0.058, 0.062, 1.978)], w=0.085, h=0.029),  # tallest, right of centre
+    L(p=[(0.014, -0.012, 1.860), (0.018, 0.012, 1.900), (0.024, 0.048, 1.946), (0.032, 0.094, 1.968)], w=0.084, h=0.029),       # top, left of centre
+    L(p=[(0.036, -0.026, 1.850), (0.056, -0.012, 1.880), (0.080, 0.018, 1.918), (0.108, 0.058, 1.945)], w=0.080, h=0.027),      # his left, up and out
+    L(p=[(0.056, -0.004, 1.834), (0.085, 0.010, 1.852), (0.120, 0.035, 1.852), (0.158, 0.068, 1.840)], w=0.074, h=0.025),             # his left, out
+    L(p=[(-0.042, 0.045, 1.850), (-0.070, 0.085, 1.872), (-0.102, 0.128, 1.890), (-0.140, 0.172, 1.902)], w=0.080, h=0.027),          # back right
+    L(p=[(0.042, 0.048, 1.850), (0.068, 0.088, 1.870), (0.098, 0.132, 1.886), (0.134, 0.178, 1.898)], w=0.080, h=0.027),              # back left
+    L(p=[(0.000, 0.055, 1.856), (0.002, 0.098, 1.880), (0.004, 0.146, 1.910), (0.006, 0.202, 1.940)], w=0.082, h=0.028),              # back centre
 ]
-FILLERS = [  # shorter spikes between the crown spikes
-    L(p=[(0.045, -0.050, 1.825), (0.066, -0.040, 1.852), (0.096, -0.013, 1.893), (0.128, 0.020, 1.918)], w=0.066, h=0.024),
-    L(p=[(-0.045, -0.048, 1.825), (-0.067, -0.038, 1.850), (-0.099, -0.010, 1.888), (-0.135, 0.028, 1.912)], w=0.066, h=0.024),
-    L(p=[(0.055, 0.025, 1.840), (0.086, 0.056, 1.858), (0.121, 0.101, 1.879), (0.160, 0.150, 1.882)], w=0.070, h=0.024),
-    L(p=[(-0.055, 0.027, 1.838), (-0.087, 0.058, 1.855), (-0.123, 0.103, 1.875), (-0.163, 0.155, 1.876)], w=0.070, h=0.024),
-    L(p=[(0.002, 0.060, 1.852), (0.003, 0.101, 1.878), (0.004, 0.151, 1.904), (0.004, 0.215, 1.925)], w=0.076, h=0.026),
+FILLERS = [  # shorter spikes at the front of the crown, rising from under the bangs
+    L(p=[(0.002, -0.034, 1.852), (0.004, -0.024, 1.878), (0.008, -0.004, 1.908), (0.012, 0.030, 1.928)], w=0.070, h=0.024),
+    L(p=[(-0.028, -0.034, 1.848), (-0.044, -0.026, 1.872), (-0.070, -0.004, 1.902), (-0.105, 0.025, 1.922)], w=0.066, h=0.023),
+    L(p=[(0.030, -0.032, 1.848), (0.048, -0.024, 1.870), (0.074, -0.002, 1.897), (0.102, 0.027, 1.915)], w=0.066, h=0.023),
 ]
 BACK = [  # upper back, mid back, nape: down and back with flicked tips
-    L(p=[(0.040, 0.085, 1.830), (0.065, 0.130, 1.835), (0.090, 0.170, 1.820), (0.110, 0.205, 1.790)], w=0.070, h=0.024),
-    L(p=[(-0.040, 0.085, 1.830), (-0.065, 0.130, 1.835), (-0.090, 0.170, 1.820), (-0.112, 0.204, 1.788)], w=0.070, h=0.024),
-    L(p=[(0.000, 0.095, 1.835), (0.000, 0.140, 1.838), (0.002, 0.180, 1.822), (0.004, 0.215, 1.795)], w=0.076, h=0.026),
-    L(p=[(0.050, 0.110, 1.790), (0.068, 0.140, 1.775), (0.088, 0.160, 1.748), (0.108, 0.180, 1.715)], w=0.066, h=0.022),
-    L(p=[(-0.050, 0.110, 1.790), (-0.068, 0.140, 1.775), (-0.088, 0.160, 1.748), (-0.110, 0.179, 1.713)], w=0.066, h=0.022),
-    L(p=[(0.000, 0.120, 1.795), (0.000, 0.150, 1.780), (0.002, 0.168, 1.750), (0.004, 0.185, 1.718)], w=0.070, h=0.022),
-    L(p=[(0.045, 0.110, 1.745), (0.055, 0.130, 1.722), (0.064, 0.140, 1.697), (0.075, 0.150, 1.668)], w=0.052, h=0.018),
-    L(p=[(-0.045, 0.110, 1.745), (-0.055, 0.130, 1.722), (-0.064, 0.140, 1.697), (-0.077, 0.149, 1.667)], w=0.052, h=0.018),
-    L(p=[(0.000, 0.118, 1.750), (0.000, 0.138, 1.725), (0.001, 0.148, 1.695), (0.002, 0.158, 1.664)], w=0.056, h=0.018),
+    L(p=[(0.040, 0.088, 1.832), (0.064, 0.130, 1.835), (0.090, 0.170, 1.818), (0.112, 0.205, 1.788)], w=0.070, h=0.024, n=9),
+    L(p=[(-0.040, 0.088, 1.832), (-0.064, 0.130, 1.835), (-0.090, 0.170, 1.818), (-0.114, 0.204, 1.786)], w=0.070, h=0.024, n=9),
+    L(p=[(0.000, 0.098, 1.836), (0.000, 0.142, 1.838), (0.002, 0.182, 1.820), (0.004, 0.214, 1.792)], w=0.074, h=0.025, n=9),
+    L(p=[(0.050, 0.112, 1.790), (0.068, 0.142, 1.774), (0.090, 0.162, 1.746), (0.112, 0.182, 1.712)], w=0.066, h=0.022, n=9),
+    L(p=[(-0.050, 0.112, 1.790), (-0.068, 0.142, 1.774), (-0.090, 0.162, 1.746), (-0.114, 0.181, 1.710)], w=0.066, h=0.022, n=9),
+    L(p=[(0.040, 0.112, 1.748), (0.050, 0.132, 1.724), (0.060, 0.143, 1.698), (0.072, 0.152, 1.668)], w=0.056, h=0.018, n=8),
+    L(p=[(-0.040, 0.112, 1.748), (-0.050, 0.132, 1.724), (-0.060, 0.143, 1.698), (-0.074, 0.151, 1.667)], w=0.056, h=0.018, n=8),
+    L(p=[(0.000, 0.120, 1.760), (0.000, 0.142, 1.735), (0.001, 0.152, 1.703), (0.002, 0.160, 1.668)], w=0.060, h=0.019, n=8),
 ]
 SIDES = []
 for _s in (1, -1):
-    SIDES += [  # temple, above the ear, behind the ear
-        L(p=[(_s * 0.066, -0.045, 1.800), (_s * 0.080, -0.035, 1.780), (_s * 0.089, -0.015, 1.750), (_s * 0.094, 0.005, 1.722)], w=0.046, h=0.016, curl=0.1),
-        L(p=[(_s * 0.072, 0.000, 1.812), (_s * 0.088, 0.020, 1.790), (_s * 0.098, 0.045, 1.762), (_s * 0.106, 0.070, 1.735)], w=0.056, h=0.018),
-        L(p=[(_s * 0.068, 0.055, 1.805), (_s * 0.085, 0.080, 1.780), (_s * 0.095, 0.100, 1.745), (_s * 0.102, 0.118, 1.705)], w=0.056, h=0.018),
+    SIDES += [
+        # smaller spike pointing out over the ear
+        L(p=[(_s * 0.070, 0.005, 1.812), (_s * 0.095, 0.018, 1.800), (_s * 0.130, 0.035, 1.790), (_s * 0.175, 0.052, 1.795)], w=0.056, h=0.020),
+        # side lock down to the jaw, in front of the ear
+        L(p=[(_s * 0.068, -0.040, 1.800), (_s * 0.084, -0.032, 1.770), (_s * 0.095, -0.020, 1.712), (_s * 0.100, -0.012, 1.655)], w=0.052, h=0.012, curl=0.25, n=10),
+        # over the ear, down to the jaw (hides the ear, as in the picture)
+        L(p=[(_s * 0.070, 0.010, 1.805), (_s * 0.088, 0.016, 1.775), (_s * 0.101, 0.020, 1.725), (_s * 0.105, 0.026, 1.665)], w=0.072, h=0.013, curl=0.25, n=10),
+        # behind the ear, down
+        L(p=[(_s * 0.066, 0.075, 1.795), (_s * 0.084, 0.098, 1.765), (_s * 0.096, 0.115, 1.725), (_s * 0.102, 0.125, 1.672)], w=0.056, h=0.015, curl=0.1, n=9),
     ]
-FRONT = [
-    # his left of the parting: one falls beside the left eye, one sweeps up and back
-    L(p=[(0.040, -0.072, 1.806), (0.060, -0.075, 1.790), (0.076, -0.068, 1.765), (0.086, -0.056, 1.738)], w=0.040, h=0.014, curl=0.2),
-    L(p=[(0.048, -0.068, 1.812), (0.072, -0.066, 1.838), (0.098, -0.045, 1.865), (0.122, -0.010, 1.880)], w=0.050, h=0.020),
-    # his right, under the forelock
-    L(p=[(-0.040, -0.070, 1.808), (-0.062, -0.070, 1.790), (-0.078, -0.060, 1.762), (-0.088, -0.046, 1.735)], w=0.040, h=0.014, curl=0.2),
+BANGS = [  # pointed curtain over the forehead, flowing from the top of the head down to the brows
+    L(p=[(-0.006, -0.028, 1.853), (-0.012, -0.088, 1.832), (-0.026, -0.100, 1.775), (-0.036, -0.094, 1.738)], w=0.056, h=0.009, curl=0.3, n=10, lift=0.010),  # right eye, inner
+    L(p=[(-0.030, -0.024, 1.850), (-0.044, -0.080, 1.830), (-0.060, -0.090, 1.778), (-0.070, -0.082, 1.748)], w=0.050, h=0.009, curl=0.3, n=10, lift=0.007),  # right eye, outer
+    L(p=[(-0.050, -0.018, 1.840), (-0.070, -0.068, 1.812), (-0.084, -0.070, 1.745), (-0.090, -0.058, 1.698)], w=0.046, h=0.009, curl=0.3, n=10, lift=0.004),  # right temple, to the cheek
+    L(p=[(0.040, -0.026, 1.852), (0.044, -0.086, 1.830), (0.040, -0.098, 1.776), (0.034, -0.093, 1.742)], w=0.052, h=0.009, curl=0.3, n=10, lift=0.010),       # left eye, inner
+    L(p=[(0.058, -0.020, 1.846), (0.068, -0.076, 1.822), (0.074, -0.084, 1.774), (0.076, -0.077, 1.752)], w=0.046, h=0.009, curl=0.3, n=10, lift=0.007),       # left eye, outer
+    L(p=[(0.068, -0.012, 1.836), (0.084, -0.060, 1.805), (0.092, -0.060, 1.745), (0.094, -0.050, 1.708)], w=0.042, h=0.009, curl=0.3, n=10, lift=0.004),       # left temple
 ]
-GROUPS = [("crown", CROWN), ("filler", FILLERS), ("back", BACK), ("side", SIDES), ("front", FRONT)]
+GROUPS = [("crown", CROWN), ("filler", FILLERS), ("back", BACK), ("side", SIDES), ("bangs", BANGS)]
 
-# Forelock: (azimuth deg, z, gap above the skin, width), from the left parting
-# across the forehead to his right; azimuth is measured round the head axis.
-FORELOCK = [
-    (24, 1.816, 0.0100, 0.030),
-    (12, 1.806, 0.0090, 0.033),
-    (0, 1.794, 0.0080, 0.033),
-    (-14, 1.781, 0.0070, 0.031),
-    (-28, 1.767, 0.0065, 0.028),
-    (-40, 1.752, 0.0060, 0.024),
-    (-50, 1.735, 0.0055, 0.019),
-    (-56, 1.718, 0.0050, 0.014),
-    (-58, 1.702, 0.0045, 0.008),
-]
+# The long lock between the eyes: from his left, ending at the centre just
+# below the nose bridge (about 1.703 m)
+FORELOCK = L(p=[(0.022, -0.030, 1.854), (0.022, -0.096, 1.818), (0.010, -0.104, 1.752), (-0.003, -0.099, 1.703)],
+             w=0.040, h=0.011, curl=0.25, n=12, lift=0.014)
 
 
 # ------------------------------------------------------------------ helpers
@@ -197,13 +196,18 @@ def section(w, h, curl):
     return [(w, 0.0), (0.42 * w, h), (-0.42 * w, h), (-w, 0.0), (-0.42 * w, curl * h), (0.42 * w, curl * h)]
 
 
-def clear_path(head, pts, hs, curl):
-    """Push rings outside the cap so the lock's underside just sinks into it."""
+def clear_path(head, pts, hs, curl, lift=0.0):
+    """Push rings outside the cap so the lock's underside just sinks into it.
+
+    lift adds clearance near the root (fading out by 40 % of the length), so a
+    lock rides over the roots of the locks under it."""
     out = [p.copy() for p in pts]
+    m = len(out) - 1
     for it in range(3):
         for k, p in enumerate(out):
             q, n, d = head.nearest(p)
-            need = 0.003 if k == 0 else 0.75 * CAP_T - curl * hs[k] * 0.9
+            extra = lift * max(0.0, 1.0 - (k / m) / 0.4)
+            need = 0.003 if k == 0 else 0.75 * CAP_T - curl * hs[k] * 0.9 + extra
             if k == 0:
                 out[k] = q + n * need
             elif d < need:
@@ -225,7 +229,7 @@ def build_lock(head, verts, faces, spec):
     ws = [w0 / 2 * (1 - s) ** 0.85 * (1 + 0.30 * math.sin(math.pi * s)) for s in ss]
     hs = [h0 / 2 * max((1 - s) ** 0.7, 0.14) for s in ss]
     pts = [cubic(ctrl, s) for s in ss] + [ctrl[3]]
-    pts = clear_path(head, pts, hs + [0.0], curl)
+    pts = clear_path(head, pts, hs + [0.0], curl, spec.get("lift", 0.0))
     rings = []
     for k in range(n):
         tan = (pts[k + 1] - pts[k - 1] if k > 0 else pts[1] - pts[0]).normalized()
@@ -250,54 +254,6 @@ def build_lock(head, verts, faces, spec):
     r = rings[0]
     faces.append((r[3], r[2], r[1], r[0]))
     faces.append((r[0], r[5], r[4], r[3]))
-
-
-def build_forelock(head):
-    pts, nrms, widths = [], [], []
-    for az, z, gap, w in FORELOCK:
-        a = math.radians(az)
-        hit, nrm = head.ray_in(Vector((0.0, HEAD_C.y, z)), Vector((math.sin(a), -math.cos(a), 0.0)))
-        pts.append(hit + nrm * gap)
-        nrms.append(nrm)
-        widths.append(w)
-    # resample along a smooth curve through the points (Catmull-Rom), 2 per span
-    dense, dn, dw = [], [], []
-    m = len(pts)
-    for i in range(m - 1):
-        p0 = pts[max(i - 1, 0)]
-        p1, p2 = pts[i], pts[i + 1]
-        p3 = pts[min(i + 2, m - 1)]
-        for t in ((0.0, 0.5) if i < m - 2 else (0.0, 0.5, 1.0)):
-            t2, t3 = t * t, t * t * t
-            p = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
-                       + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
-            dense.append(p)
-            dn.append((nrms[i] * (1 - t) + nrms[i + 1] * t).normalized())
-            dw.append(widths[i] * (1 - t) + widths[i + 1] * t)
-    verts, faces, rings = [], [], []
-    k_n = len(dense)
-    for k in range(k_n):
-        tan = (dense[min(k + 1, k_n - 1)] - dense[max(k - 1, 0)]).normalized()
-        up = (dn[k] - tan * dn[k].dot(tan)).normalized()
-        wide = tan.cross(up).normalized()
-        h = 0.0048 * (1 - 0.55 * k / (k_n - 1))
-        ring = []
-        for (a, b) in section(dw[k] / 2, h, 0.25):
-            ring.append(len(verts))
-            lift = 0.0018 * (abs(a) / max(dw[k] / 2, 1e-6)) ** 2   # edges curl off the skin
-            verts.append(dense[k] + wide * a + up * (b + lift))
-        rings.append(ring)
-    tip = len(verts)
-    verts.append(dense[-1] + (dense[-1] - dense[-2]).normalized() * 0.012)
-    for r0, r1 in zip(rings[:-1], rings[1:]):
-        for q in range(6):
-            faces.append((r0[q], r0[(q + 1) % 6], r1[(q + 1) % 6], r1[q]))
-    for q in range(6):
-        faces.append((rings[-1][q], rings[-1][(q + 1) % 6], tip))
-    r = rings[0]
-    faces.append((r[3], r[2], r[1], r[0]))
-    faces.append((r[0], r[5], r[4], r[3]))
-    return verts, faces
 
 
 # ------------------------------------------------------------------ main
@@ -332,12 +288,13 @@ def main():
         print("COUNT %-7s locks %2d tris %d" % (name, len(group), sum(len(x) - 2 for x in f[f0:])))
     hair = io.mesh_object("shadow_hair", v, f, "HEAD")
     finish(hair)
-    fv, ff = build_forelock(head)
+    fv, ff = [], []
+    build_lock(head, fv, ff, FORELOCK)
     fl = io.mesh_object("shadow_hair_forelock", fv, ff, "HEAD")
     finish(fl)
-    print("COUNT locks %d (+ forelock)  hair tris %d  forelock tris %d  total %d" % (
+    print("COUNT locks %d + long lock  hair tris %d  forelock tris %d  total %d" % (
         nlocks, tris(hair), tris(fl), tris(hair) + tris(fl)))
-    io.save_next(CID, __file__, "hair: scalp cap, 30 layered locks (7-spike crown), forelock")
+    io.save_next(CID, __file__, "Stitch hair: scalp cap, 9-spike crown, bangs, sides, back, long lock")
 
 
 if __name__ == "__main__":

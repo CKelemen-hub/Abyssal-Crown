@@ -26,7 +26,10 @@ Method
       line (5 vertices between the corners), small, flat, slightly down-turned.
   No subdivision: the exported mesh is what you see (counts in the log).
 - Eyes: lens patches that follow the face surface a little behind it with a
-  slight dome; their outline reaches past the opening so no gap shows.
+  slight dome; their outline reaches past the opening so no gap shows. The
+  lens centre (custom property socket_eye) is the iris centre: Stage 4 paints
+  the red right iris and the pale violet ringed left iris (Stitch picture,
+  DEC-0005) with a planar projection along the eye's forward axis.
 - Lashes: one thin dark wedge along each upper lid with a short sharp flick
   past the outer corner (the brows are painted in Stage 4).
 - Ears: small stylised ears (helix rim, bowl), separate islands sunk into the
@@ -90,8 +93,10 @@ HW = 0.018                       # half the eye width
 CIN, COUT = -0.0018, 0.0012      # corner heights relative to the centre
 # lid height, peak position, roundness on the inner and on the outer side
 # (a third value blends the inner side towards a straight line: a flat, slanted lid)
-AU, PEAK_U, POW_U = 0.0074, 0.74, (1.0, 0.55, 0.7)
-AL, PEAK_L, POW_L = 0.0046, 0.45, (1.2, 0.9)
+# DEC-0005 (follow the Stitch picture): opening about 0.4 of the eye width, as
+# drawn, so the left eye's concentric rings have room (v013 had 0.32).
+AU, PEAK_U, POW_U = 0.0088, 0.74, (1.0, 0.55, 0.7)
+AL, PEAK_L, POW_L = 0.0058, 0.45, (1.2, 0.9)
 CREASE = dict(up=0.0038, lo=0.0038, inner=0.0032, outer=0.0045, lift_out=0.0015)
 RECESS = 0.0012                  # lens centre behind the face surface
 DOME = 0.0010                    # extra depth at the lens edge

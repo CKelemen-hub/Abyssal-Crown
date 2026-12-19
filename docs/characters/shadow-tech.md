@@ -7,9 +7,9 @@ counts, bones, sockets and animation clips. The design brief is
 
 | Stage | Status |
 |---|---|
-| 1 Reference analysis | **Approved by the user, 2026-12-19:** Option B "Hollow Crown" and every recommended answer in 1.12 (DEC-0004; summary in shadow.md section 7) |
+| 1 Reference analysis | Approved 2026-12-19 with Option B (DEC-0004). **Design superseded by DEC-0005 (2026-12-19): the model follows the Stitch model picture exactly.** Sections 1.4, 1.12 and the Option B choices are history; the description of the picture in 1.1 (the same design) is what we build. Proportions, budgets, rig and pipeline plans (1.5 to 1.10) still apply |
 | 2 Base character | **Approved by the user, 2026-12-19** (`shadow_v012.blend`, kept as `shadow_stage2_approved.blend`; see "Stage 2: base character" below) |
-| 3 Detailed modelling | In progress, in three parts: 3a face and hair, 3b armour (chest and emblem, shoulders, arms, forearm guards, gauntlets), 3c collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts |
+| 3 Detailed modelling | In progress, in three parts. **3a face and hair: done, `shadow_v015.blend`** (section "Stage 3a" below). 3b armour (chest and emblem, shoulders, arms, forearm guards, gauntlets) and 3c (collar and under-suit, waist and coat, legs and boots, weapons, clean-up and counts) not started; what they follow is listed in "Stage 3a", "Notes for 3b and 3c" |
 | 4 to 6 | Not started |
 
 ## Words used in this file
@@ -720,10 +720,10 @@ All in `art/characters/shadow/reference/crops/`:
 
 ## Stage 2: base character
 
-Status: waiting for the user's approval. Latest file:
+Status: approved by the user on 2026-12-19. File:
 `art/characters/shadow/blender/shadow_v012.blend` (A-pose, facing -Y, origin
-on the floor between the feet, metres). `shadow_stage2_approved.blend` is
-made only after approval.
+on the floor between the feet, metres), kept as
+`shadow_stage2_approved.blend` (never overwritten).
 
 ### What was built
 
@@ -844,6 +844,130 @@ All in `art/characters/shadow/previews/`:
 - `stage2_chart.png`: height chart with the capsule.
 - `stage2_head_front.png` and `stage2_head_tq.png`: head close-ups.
 - `wip/`: the earlier progress sheet.
+
+---
+
+## Stage 3a: face and hair
+
+Status: done, not a gate (Stage 4 is the next approval). File:
+`art/characters/shadow/blender/shadow_v015.blend`. Design: the Stitch model
+picture `reference/stitch_shadow_storm_dungeon_crawler_shadow_ingame_model.jpg`
+(DEC-0005), the same design as `concept_stitch.png`.
+
+### Steps
+
+| Step | Script | Version | What |
+|---|---|---|---|
+| 07 | `07_face.py` | v013, v014 | New `shadow_head`, `shadow_eye_L/R`, `shadow_lash_L/R`, `shadow_ear_L/R`. v014 re-ran it with the eye opening as drawn in the Stitch picture (about 0.4 of the eye width, v013 had 0.32) |
+| 08 | `08_hair.py` | v015 | New `shadow_hair` (scalp cap and 34 locks) and `shadow_hair_forelock` (the long lock between the eyes) |
+
+New shared helpers: `art/scripts/inspect_blend.py` (prints objects, bounds,
+modifiers), `art/scripts/crop_image.py` (crops and enlarges reference
+images with Blender's numpy; Pillow is not installed). `render_previews.py`
+gained `--hide <name prefixes>` and the views `head_rear`, `head_top`,
+`head_side_r`, `head_rear_tq`.
+
+### Face (step 07)
+
+- **Shape:** the Stage 2 slice field, re-tuned: broader, flatter face front so
+  the eyes sit wider and larger (as in the picture), narrow V jaw rising to the
+  ear, small pointed chin, short straight nose (tip 1 cm proud), brow ridge
+  dipping towards the nose. Landmarks unchanged: crown 1.85, eyes 1.729, nose
+  base about 1.668, mouth 1.640, chin 1.60.
+- **Topology:** a quad grid of rays (38 columns, 30 rows) projected onto that
+  shape, no subdivision. Each eye area is a block re-mapped into rings: lid
+  margin (16 vertices round the opening, 7 on each lid between the corners),
+  lid crease (24), socket edge (32), plus a tucked inner ring for lid
+  thickness. The mouth block gives a lip outline ring and a closed mouth line
+  with 5 vertices between the corners. **This is what `blink_L`, `blink_R`
+  and `eyes_narrow` (Stage 5) move:** the upper margin and crease rings down
+  to the lower margin.
+- **Eyes:** lens patches 1.2 mm behind the face surface with a slight dome,
+  reaching 3 mm past the opening. Their centre (custom property `socket_eye`
+  on each eye object) is the iris centre and the position of
+  `socket_eye_L/R`. Stage 4 paints the right iris red and the left iris pale
+  violet with concentric rings (no fang sigil), using a planar projection
+  along the eye's forward axis so the rings stay round.
+- **Lashes:** `shadow_lash_L/R`, a dark wedge along each upper lid with a
+  sharp flick past the outer corner. Brows are painted in Stage 4. **Stage 5:
+  join the lashes into the head before making the blink shape keys.**
+- **Ears:** simple stylised ears (rim on top and back, bowl), sunk into the
+  head, joined at export. The Stitch hair hides them.
+- **Open edges:** only the two tucked inner lid rings (by design, behind the
+  eye lenses).
+
+### Hair (step 08)
+
+- **Construction:** a thin scalp cap above a designed hairline (fills
+  everything under the locks), then blade-shaped locks along curves (6-point
+  lens or crescent section, sharp tip). A clearance pass keeps every lock
+  outside the cap with its root buried in it. `lift` layers the bangs and the
+  long lock over the spike roots.
+- **Locks (34 plus the long lock):** 9 large crown spikes fanning up and out
+  and swept back (front-view tip positions measured on the picture), 3 fillers
+  behind the bangs, 8 back and nape locks, 8 side locks (a spike pointing out
+  over each ear, and locks in front of, over and behind each ear down to the
+  jaw), 6 bangs flowing from the top of the head over the forehead to the
+  brows. `shadow_hair_forelock` is the long lock falling from his left to
+  just below the nose bridge (tip 1.703 m, centred). It stays a separate
+  object so it can take the 2-bone chain planned in 1.8.
+- **Heights:** tallest spike tip 1.978 m (plan 1.95 to 1.97; the picture's
+  hair is a little taller still). Hair silhouette about 0.36 m wide (spike tip to spike tip).
+- **Back and top** are not shown in the picture; they continue the same
+  spiky, layered language.
+
+### Counts (report.py, v015; no modifiers on these parts, so stored = exported)
+
+| Part | Triangles | Budget (1.7) |
+|---|---|---|
+| `shadow_head` | 2,296 | |
+| `shadow_ear_L/R` | 2 × 120 | |
+| **Head and face** | **2,536** | 2,600 |
+| `shadow_eye_L/R` | 2 × 144 | |
+| `shadow_lash_L/R` | 2 × 86 | |
+| **Eyes and lashes** | **460** | 500 |
+| `shadow_hair` (cap 416, crown 1,062, fillers 354, back 812, sides 920, bangs 708) | 4,272 | |
+| `shadow_hair_forelock` | 142 | |
+| **Hair** | **4,414** | 4,500 |
+| **HEAD collection** | **7,410** | 7,600 |
+
+Whole model 84,424 after modifiers; the rest is still Stage 2 blocks, to be
+brought into budget by the end of 3c. Full table:
+`art/characters/shadow/previews/stage3a_counts.txt`.
+
+### Known limits
+
+- Brows read only faintly in clay; they are painted in Stage 4.
+- Workbench shows faint streaks at the eye corners (the lid dent meeting the
+  flat face); check under the toon shader in Stage 6.
+- The hair is cleaner and more separated into spikes than the painted
+  picture, which has many fine strands; the bangs are fewer and more regular
+  than drawn. Locks intersect at their roots, which shows as small ink lines.
+- At the game camera the head is about 18 px; the crown spikes carry the read.
+
+### Notes for 3b and 3c (DEC-0005)
+
+- **3b:** the chest emblem is the glowing violet four-point star with a
+  white-hot core (separate emissive object, part 8 in 1.1); the armour is the
+  segmented scale plates of the picture (downward chevrons, glowing seams
+  densest round the emblem), not the "fang crown" motif.
+- **3c:** the high, soft, folded collar open in a V with crimson piping (parts
+  5 and 6 in 1.1); the coat with jagged tears **and see-through holes** (this
+  needs transparency or real holes in the mesh; check with the outline,
+  risk 1.10); the curved daggers as drawn (hollow edge, hooked tip, small back
+  hooks, spiked pommel); sword pommel, guard and tassel as drawn (part 27 to 29).
+- **VFX:** violet lightning on the daggers is allowed again (VFX Artist).
+
+### Previews
+
+All in `art/characters/shadow/previews/`:
+
+- `stage3a_sheet.png`: overview with labels.
+- `stage3a_head_vs_stitch.png`: the head front beside the Stitch picture.
+- `stage3a_head_front/tq/side/rear/top.png`: head close-ups.
+- `stage3a_front/side/rear/tq.png`: full views.
+- `stage3a_game.png`, `stage3a_game_small.png`, `stage3a_game_small_x4.png`:
+  game camera, enlarged and at real size (101 px tall).
 
 ---
 
