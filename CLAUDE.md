@@ -56,6 +56,7 @@ Godot (console build, use it for everything scripted):
 | Smoke test (exit code 0 = pass) | `<godot> --headless --path . res://tools/smoke_test.tscn` |
 | Import new or changed assets | `<godot> --headless --path . --import` |
 | Screenshot tour (needs a window) | `<godot> --path . res://tools/showcase.tscn -- <output folder>` |
+| Boot game for user playtesting | `Start-Process "C:\Users\Raiki\Downloads\Claude\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64.exe" -ArgumentList "--path","C:\Users\Raiki\Projects\ShadowStorm"` (boot after major gameplay/VFX/room milestones) |
 
 Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
