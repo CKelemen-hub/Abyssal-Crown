@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://c5j244vfq60u4"]
+
+[ext_resource type="Shader" uid="uid://7q3kpyha27nd" path="res://Vefects/Easy Impact Frames/Demo/Resources/Shaders/SH_VFX_Demo_Sky.gdshader" id="1_75a8b"]
+[ext_resource type="Texture2D" uid="uid://c5te3allleo0q" path="res://Vefects/Easy Impact Frames/Demo/Resources/Textures/Easy_Impact_Frames_Sky.exr" id="2_76754"]
+[ext_resource type="Script" uid="uid://84537r775x6x" path="res://Vefects/Easy Impact Frames/Demo/Resources/Post/VFX_URP_Post.gd" id="3_e85b7"]
+[ext_resource type="Texture2D" uid="uid://bdi5g220jikky" path="res://Vefects/Easy Impact Frames/Demo/Resources/Post/Easy_Impact_Frames_Display_LUT.exr" id="4_a34da"]
+[ext_resource type="Mesh" uid="uid://7ktcxg868ka2" path="res://Vefects/Easy Impact Frames/Shared/Meshes/Unity Builtin/Plane_Static.tres" id="5_80c08"]
+[ext_resource type="Material" uid="uid://dppyfuqoeel0" path="res://Vefects/Easy Impact Frames/Demo/Resources/Environment/Materials/M_Vefects_Grid_01.tres" id="6_c8b8a"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e1fd7"]
+shader = ExtResource("1_75a8b")
+shader_parameter/panorama = ExtResource("2_76754")
+
+[sub_resource type="Sky" id="Sky_3ad3d"]
+sky_material = SubResource("ShaderMaterial_e1fd7")
+radiance_size = 2
+process_mode = 1
+
+[sub_resource type="Environment" id="Environment_5c582"]
+background_mode = 2
+sky = SubResource("Sky_3ad3d")
+ambient_light_source = 2
+ambient_light_color = Color(0.6886792, 0.6886792, 0.6886792, 1)
+ambient_light_energy = 1
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 1
+tonemap_mode = 0
+tonemap_exposure = 1.0
+glow_enabled = false
+ssao_enabled = true
+ssao_radius = 0.3
+ssao_intensity = 2
+ssao_light_affect = 0.25
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_18d01"]
+script = ExtResource("3_e85b7")
+bloom_enabled = true
+bloom_threshold = 1
+bloom_intensity = 0.25
+bloom_scatter = 0.5
+bloom_high_quality_filtering = true
+bloom_skip_iterations = 0
+tonemap_aces = false
+display_lut = ExtResource("4_a34da")
+chromatic_aberration = 0
+vignette_intensity = 0.1333
+vignette_smoothness = 0.2
+
+[sub_resource type="Compositor" id="Compositor_5e696"]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_18d01")])
+
+[node name="VFX_Demo_Environment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_5c582")
+compositor = SubResource("Compositor_5e696")
+
+[node name="Directional Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8709841, -0.307001, 0.3835846, -0.4908872, -0.5762056, 0.6534653, 0.0204091, -0.7574547, -0.6525687, 0, 1.3, 0)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 1
+light_specular = 1.0
+shadow_enabled = true
+shadow_opacity = 1
+directional_shadow_max_distance = 50
+directional_shadow_split_1 = 0.123
+directional_shadow_split_2 = 0.2926
+directional_shadow_split_3 = 0.536
+directional_shadow_blend_splits = true
+
+[node name="Plane" type="MeshInstance3D" parent="."]
+transform = Transform3D(300, 0, 0, 0, 300, 0, 0, 0, 300, 0, 0, 0)
+mesh = ExtResource("5_80c08")
+material_override = ExtResource("6_c8b8a")
+cast_shadow = 1
+
+[node name="Floor Collision" type="GPUParticlesCollisionBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(2000, 1, 2000)

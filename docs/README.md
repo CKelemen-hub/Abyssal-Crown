@@ -7,7 +7,7 @@ what waits for the user). Then read the docs your task needs, and `board.md`
 before you write anything. Claude and Gemini both work in this folder: update
 `CLAUDE.md` (Current state) and this index before you stop.
 
-> **Latest handover (2026-12-20 15:24, Gemini):** Wired Blendkit cosmic/VFX assets into `core/feel/` and `core/combat/` (`starry_nebula_albedo.png` + `5th_dimension_wormhole_animated.glb` in `DimensionalRift`/`DimensionSlash`/`fracture.gdshader`, `black_hole.glb` in `ShadowPortal`, `black_hole_feeding.glb` in `VortexDome`, `force_field_animated.glb` in `StormSphere`, `lightning_arrow.glb` + `fiery_reentry_trail_animated.glb` in `Projectile`). Earlier today: installed `addons/blendkit/`, upgraded Storm Dragon VFX, Blossom Pond, Hollow Abyss map shaders, and all 16 Hollow Abyss prop GLBs to 4K PBR, and generated all 5 `CS-01` Start → End keyframe pairs. Smoke test passes **30/30 steps**. Committed locally on `main` (not pushed); `SW-2` remains untouched waiting on `SW-G2`.
+> **Latest handover (2026-12-20 17:02, Gemini):** Shipped **Map 2: Frozen Alps** (`game/levels/frozen_alps/`, `game/frozen_alps.tscn`, press `F` in Blossom Pond) with 4K triplanar snow/ice PBR, `crystal_dragon.glb` boss-arena centerpiece, `stone_gargoyle.glb` sentinels, and `Frost Giant` T3 mini-boss (`frost_giant.glb`); wired **CinderGate Stone Wolf** (`sol_brute.glb`) onto Veyrath's Shadow Soldiers, **Vefects** hit/death bursts + hit-flash onto all enemies (`core/enemies/enemy.gd`), and **Boss Battle Music Vol. 2** into Hollow Abyss & Frozen Alps; wrote Map 1 & Map 2 bestiary/lore (`docs/story/regions/frozen-alps.md`, `hollow-abyss.md`) and `docs/asset-library.md`. Smoke test **30/30 PASS** with zero engine errors. Committed locally on `main` (not pushed); `SW-2` remains untouched waiting on `SW-G2`.
 
 | Doc | Settles | Who edits |
 |---|---|---|
@@ -20,6 +20,7 @@ before you write anything. Claude and Gemini both work in this folder: update
 | [champions.md](champions.md) | Both champions: look, kit, numbers, canonical names (DEC-0008: Veyrath, the Void Ripper; Susanoo and Kushinadahime) | Game Director; Systems Engineer tunes numbers |
 | [characters/shadow_wolf-tech.md](characters/shadow_wolf-tech.md) | The Shadow Wolf summon: analysis, plan, budget, rig, clips; Stage 2 in progress (SW-2) | Blender Artist |
 | [vfx.md](vfx.md) | All 10 champion ability VFX (`core/feel/`), spawn APIs, gallery command, motion reference videos (`art/reference/vfx/*.mp4`), the 3D storm dragons (`assets/models/vfx/`) and MP4 flipbooks (`assets/vfx/flipbooks/`) | VFX Artist / Game Director |
+| [asset-library.md](asset-library.md) | Master catalog of all imported 3D models (CC0 creatures/weapons, CinderGate, Hollow Abyss props), 4K PBR texture packs, 8 Vefects Godot VFX packs, Blendkit VFX, Boss Battle Music `.ogg`s, and FantasyForge `.blend` kits | Game Director |
 | [art-direction.md](art-direction.md) | Style, palettes, shading, silhouettes, effect colours | Game Director, with the user's approval |
 | [technical-standards.md](technical-standards.md) | Code style, folders, data, signals, performance, testing | Game Director |
 | [asset-pipeline.md](asset-pipeline.md) | Blender to Godot: folders, units, rig, sockets, animation, export, import | Blender Artist drafts, Game Director approves |

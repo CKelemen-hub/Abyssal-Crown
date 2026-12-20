@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cv8xghkliga4x"]
+
+[ext_resource type="Shader" uid="uid://2b51npkglpvf" path="res://Vefects/Candle VFX/Shared/Shaders/SH_Vefects_VFX_Glass_01.gdshader" id="1_92622"]
+
+[resource]
+shader = ExtResource("1_92622")
+shader_parameter/specular = 1
+shader_parameter/smoothness = 1
+shader_parameter/color01 = Color(0, 0, 0, 0)
+shader_parameter/opacity_min = 0
+shader_parameter/opacity_max = 1
+shader_parameter/fresnel_bias = 0
+shader_parameter/fresnel_scale = 1
+shader_parameter/fresnel_power = 3

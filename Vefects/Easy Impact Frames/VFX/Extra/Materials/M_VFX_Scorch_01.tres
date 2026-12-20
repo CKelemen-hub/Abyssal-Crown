@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bxa3rvbdpl2pr"]
+
+[ext_resource type="Shader" uid="uid://b7s3esy4f5m1y" path="res://Vefects/Easy Impact Frames/Shared/Shaders/SH_Vefects_Extra_Particles_URP.gdshader" id="1_8507a"]
+[ext_resource type="Texture2D" uid="uid://dpu28cmuj3j16" path="res://Vefects/Easy Impact Frames/VFX/Extra/Textures/T_VFX_Scorch_Mark_01.tga" id="2_43ebe"]
+
+[resource]
+shader = ExtResource("1_8507a")
+shader_parameter/emissive_intensity = 0
+shader_parameter/texture_lerp = 0
+shader_parameter/erosion_smoothness = 1
+shader_parameter/particle_texture = ExtResource("2_43ebe")
+shader_parameter/particle_texture_sampling = Vector3i(1, 1, 0)
+shader_parameter/particle_texture_st = Vector4(1, 1, 0, 0)

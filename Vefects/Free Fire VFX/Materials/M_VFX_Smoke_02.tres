@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dd8qtkx8ck5w7"]
+
+[ext_resource type="Shader" uid="uid://c07tim73nh0tm" path="res://Vefects/Free Fire VFX/Shaders/SH_Vefects_VFX_URP_Particles_Erosion_01.gdshader" id="1_0ca2d"]
+[ext_resource type="Texture2D" uid="uid://bgb0pfe66mhvo" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Noise_08.tga" id="2_7474b"]
+[ext_resource type="Texture2D" uid="uid://cxf4cuiejsrsv" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Smoke_01.tga" id="3_0ee23"]
+
+[resource]
+shader = ExtResource("1_0ca2d")
+shader_parameter/noise_01_texture = ExtResource("2_7474b")
+shader_parameter/mask_texture = ExtResource("3_0ee23")
+shader_parameter/color = Vector4(1, 1, 1, 0)
+shader_parameter/noise_distortion_texture = ExtResource("2_7474b")
+shader_parameter/noise_01_scale = Vector2(2, 2)
+shader_parameter/noise_02_scale = Vector2(1, 1)
+shader_parameter/noise_distortion_scale = Vector2(2, 2)
+shader_parameter/noise_01_speed = Vector2(0.5, 0.5)
+shader_parameter/noise_02_speed = Vector2(0, 0)
+shader_parameter/mask_move_scale = Vector2(1, 1)
+shader_parameter/mask_scale = Vector2(1, 1)
+shader_parameter/mask_offset = Vector2(0, 0)
+shader_parameter/noise_distortion_speed = Vector2(0, 0)
+shader_parameter/mask_multiply = 1
+shader_parameter/mask_move_multiply = 1
+shader_parameter/noises_multiply = 2
+shader_parameter/mask_power = 1
+shader_parameter/noises_power = 1.5
+shader_parameter/mask_move_power = 1
+shader_parameter/distortion_amount = 1.5
+shader_parameter/distortion_intensity = 0
+shader_parameter/opacity_boost = 1
+shader_parameter/depth_fade = 1
+shader_parameter/emission_intensity = 0
+shader_parameter/wind_speed = 0.3
+shader_parameter/mask_speed = 0
+shader_parameter/dissolve = 0

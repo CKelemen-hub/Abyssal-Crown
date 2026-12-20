@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b7s3hrorq4shg"]
+
+[ext_resource type="Shader" uid="uid://1g8ej4lf34g7" path="res://Vefects/Easy Impact Frames/Shared/Shaders/SH_Vefects_Zap_URP.gdshader" id="1_87447"]
+[ext_resource type="Texture2D" uid="uid://3diwwvwkp8ql" path="res://Vefects/Easy Impact Frames/VFX/Extra/Textures/T_VFX_Zap_Lightning_01_H_Opti.tga" id="2_847cf"]
+[ext_resource type="Texture2D" uid="uid://b8hnw7nbnsais" path="res://Vefects/Easy Impact Frames/VFX/Extra/Textures/T_VFX_Zap_LUT_06.tga" id="3_3e944"]
+
+[resource]
+shader = ExtResource("1_87447")
+shader_parameter/zap_texture = ExtResource("2_847cf")
+shader_parameter/zap_texture_sampling = Vector3i(1, 1, 1)
+shader_parameter/zap_texture_st = Vector4(1, 1, 0, 0)
+shader_parameter/emissive_intensity = 4
+shader_parameter/erosion_smoothness = 0.001
+shader_parameter/texture_multiply = 0
+shader_parameter/lut = ExtResource("3_3e944")
+shader_parameter/lut_sampling = Vector3i(1, 1, 1)
+shader_parameter/lut_amplitude = 1
+shader_parameter/lut_offset = 0
+shader_parameter/lut_erosion = 0.6
+shader_parameter/lut_erosion_offset = 0
+shader_parameter/lut_erosion_smoothness = 0.3

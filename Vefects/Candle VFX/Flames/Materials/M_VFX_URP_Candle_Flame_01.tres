@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ewehv2q65pja"]
+
+[ext_resource type="Shader" uid="uid://yxim3kkqjke5" path="res://Vefects/Candle VFX/Shared/Shaders/SH_Vefects_URP_Candle_Flame_01.gdshader" id="1_eadac"]
+[ext_resource type="Texture2D" uid="uid://bqmrmp8hc1md6" path="res://Vefects/Candle VFX/Flames/Textures/T_VFX_Candle_Flame_01.tga" id="2_c786d"]
+[ext_resource type="Texture2D" uid="uid://6jngybk7gfmd" path="res://Vefects/Candle VFX/Shared/Textures/T_VFX_Perlin_Noise_01_N.tga" id="3_85aae"]
+
+[resource]
+shader = ExtResource("1_eadac")
+shader_parameter/emissive_multiply = 13
+shader_parameter/is_add = 0
+shader_parameter/flame_texture = ExtResource("2_c786d")
+shader_parameter/flame_texture_sampling = Vector3i(1, 1, 1)
+shader_parameter/distortion_texture = ExtResource("3_85aae")
+shader_parameter/distortion_texture_sampling = Vector3i(0, 0, 1)
+shader_parameter/distortion_uv_scale = Vector4(0.1, 0.1, 0, 0)
+shader_parameter/distortion_uv_pan = Vector4(-0.03, -0.2, 0, 0)
+shader_parameter/distortion_intensity = 0.03
+shader_parameter/vertical_distortion_position = 0
+shader_parameter/vertical_distortion_falloff = 1

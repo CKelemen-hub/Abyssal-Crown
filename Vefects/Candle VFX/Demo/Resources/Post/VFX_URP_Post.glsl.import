@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c0nu1rxa7ff0v"
+path="res://.godot/imported/VFX_URP_Post.glsl-fe0cd73e5ce3752c4e091145abbeca62.res"
+
+[deps]
+
+source_file="res://Vefects/Candle VFX/Demo/Resources/Post/VFX_URP_Post.glsl"
+dest_files=["res://.godot/imported/VFX_URP_Post.glsl-fe0cd73e5ce3752c4e091145abbeca62.res"]
+
+[params]
+

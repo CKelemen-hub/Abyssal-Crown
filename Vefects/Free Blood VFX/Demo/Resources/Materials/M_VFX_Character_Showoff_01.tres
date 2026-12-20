@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://oawhgqpikv8c"]
+
+[ext_resource type="Shader" uid="uid://botif7b7kb3np" path="res://Vefects/Free Blood VFX/Demo/Resources/Shaders/SH_Vefects_URP_VFX_Character_Showoff.gdshader" id="1_9cd7b"]
+[ext_resource type="Texture2D" uid="uid://bxuyc682ioej3" path="res://Vefects/Free Blood VFX/Demo/Resources/Textures/T_VFX_Perlin_2_Octaves_Equalized.tga" id="2_43b69"]
+
+[resource]
+shader = ExtResource("1_9cd7b")
+shader_parameter/cutoff = 0.5
+shader_parameter/base_color = Color(0.6603774, 0.6603774, 0.6603774, 0)
+shader_parameter/edges_color = Color(1, 1, 1, 0)
+shader_parameter/emission_intensity = 1
+shader_parameter/smoothness = 0.888
+shader_parameter/specular = 0.01
+shader_parameter/edges_power = 3
+shader_parameter/edges_multiply = 1
+shader_parameter/edges_bias = 0
+shader_parameter/base_color_edges_lerp = 1
+shader_parameter/world_noise_tiling = Vector4(0.2, 0.1, 0, 0)
+shader_parameter/world_noise_speed = Vector4(0, 0.02, 0, 0)
+shader_parameter/noise_edges_texture = ExtResource("2_43b69")
+shader_parameter/noise_depth = 1
+shader_parameter/alpha_clip = 0

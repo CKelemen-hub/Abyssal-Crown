@@ -7,10 +7,14 @@ extends Node3D
 
 const CIRCLE_SHADER := preload("res://core/feel/shaders/rune_circle.gdshader")
 const RIBBON_SHADER := preload("res://core/feel/shaders/ink_ribbon.gdshader")
+const BLOOD_SPLAT_PATH := "res://Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_Once.tscn"
 const EXTENT := 1.25
 const GROW_TIME := 0.3
 const FADE_TIME := 0.35
 const BLADES := 6
+
+static var _blood_splat_scene: PackedScene
+static var _blood_splat_checked := false
 
 var _duration := 0.9
 var _age := 0.0
@@ -40,6 +44,7 @@ static func spawn(parent: Node, center: Vector3, radius: float, main: Color, hot
 	FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.0 * EXTENT), fx._circle)
 	fx._build_blades(radius, main, hot, fill)
 	fx._embers(radius, main, hot)
+	_spawn_blood_splat(fx, radius)
 	# Crimson shock ring + dark blood-mist burst on activation (shadow_rmb.mp4).
 	BurstEffect.ring(parent, center, radius * 0.95, main.lerp(hot, 0.2), 0.32)
 	var mist := FxKit.Burst.new()
@@ -66,6 +71,21 @@ static func spawn(parent: Node, center: Vector3, radius: float, main: Color, hot
 		if target is Node3D and is_instance_valid(target):
 			TetherBeam.spawn(parent, center + Vector3.UP * 0.5, target, main, hot, fx._duration * 0.6)
 	return fx
+
+
+static func _spawn_blood_splat(fx: Node3D, radius: float) -> void:
+	if not _blood_splat_checked:
+		_blood_splat_checked = true
+		if ResourceLoader.exists(BLOOD_SPLAT_PATH):
+			_blood_splat_scene = load(BLOOD_SPLAT_PATH) as PackedScene
+	if _blood_splat_scene == null:
+		return
+	var splat := _blood_splat_scene.instantiate() as Node3D
+	if splat == null:
+		return
+	splat.name = "VefectsBloodSplat"
+	splat.scale = Vector3.ONE * maxf(radius * 0.45, 0.25)
+	fx.add_child(splat)
 
 
 func _build_blades(radius: float, main: Color, hot: Color, fill: Color) -> void:

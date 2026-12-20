@@ -16,6 +16,8 @@ const DRAGON_ALBEDO_PATH := "res://assets/vfx/textures/storm_dragon_albedo.png"
 const DRAGON_NORMAL_PATH := "res://assets/vfx/textures/storm_dragon_normal.png"
 const DRAGON_EMISSION_PATH := "res://assets/vfx/textures/storm_dragon_emission.png"
 const STORM_FLIPBOOK_PATH := "res://assets/vfx/flipbooks/storm_lightning_4x4.png"
+const VEFECTS_ZAP_PATH := "res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_02_Blue.tscn"
+const VEFECTS_WIND_PATH := "res://Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_02_Fast.tscn"
 const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
@@ -89,6 +91,8 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 	BurstEffect.ring(parent, ground, _radius * 0.95, color, 0.35)
 	BurstEffect.ring(parent, ground + Vector3.UP * 0.06, _radius * 1.25, accent.lerp(core, 0.5), 0.48)
 	BurstEffect.ball(parent, ground + Vector3.UP * 1.2, 1.1, core, 0.22)
+	var zap_scale := clampf(_radius / 5.5, 0.75, 1.35)
+	_spawn_vefects(self, VEFECTS_ZAP_PATH, Vector3.ZERO, Vector3.ONE * zap_scale)
 
 	# 2. Electrified floor cracks + swirling wind floor disc.
 	var cracks := FxKit.shader_material(CRACKS_SHADER, {
@@ -142,6 +146,8 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 		_materials.append(wmat)
 		_spinners.append(spinner)
 		_spin_speeds.append(-3.2 - i * 2.6)
+	var wind_xz := maxf(_radius * 0.014, 0.04)
+	_spawn_vefects(self, VEFECTS_WIND_PATH, Vector3(0.0, 0.2, 0.0), Vector3(wind_xz, 0.14, wind_xz))
 
 	# 4. Sculpted 3D coiled Eastern storm dragon (Blender GLB with procedural fallback).
 	_dragon_root = Node3D.new()
@@ -373,6 +379,35 @@ static func _apply_material_recursive(node: Node, mat: Material) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for child in node.get_children():
 		_apply_material_recursive(child, mat)
+
+
+static func _spawn_vefects(parent_node: Node3D, path: String, local_pos: Vector3, scale_v: Vector3) -> Node3D:
+	if parent_node == null or not ResourceLoader.exists(path):
+		return null
+	var scene: PackedScene = load(path)
+	if scene == null:
+		return null
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return null
+	var vfx := inst as Node3D
+	vfx.position = local_pos
+	vfx.scale = scale_v
+	parent_node.add_child(vfx)
+	_activate_vefects_particles(vfx)
+	return vfx
+
+
+static func _activate_vefects_particles(node: Node) -> void:
+	if node is GPUParticles3D:
+		var p := node as GPUParticles3D
+		if p.visible:
+			if p.one_shot:
+				p.restart()
+			p.emitting = true
+	for child in node.get_children():
+		_activate_vefects_particles(child)
 
 
 static func _petal_burst(parent: Node, center: Vector3, radius: float, color: Color, amount: int, lifetime: float) -> void:

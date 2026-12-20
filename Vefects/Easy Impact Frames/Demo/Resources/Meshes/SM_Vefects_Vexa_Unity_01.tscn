@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://e57h2rapsv67"]
+
+[ext_resource type="Mesh" uid="uid://jc2j7lensfw0" path="res://Vefects/Easy Impact Frames/Demo/Resources/Character/Meshes/SM_Vefects_Vexa_Unity_01_Static.tres" id="1_d652d"]
+[ext_resource type="Material" uid="uid://cm21057gaglxi" path="res://Vefects/Easy Impact Frames/Demo/Resources/Character/Materials/M_VFX_Character_Showoff_01.tres" id="2_f478d"]
+[ext_resource type="Material" uid="uid://dm6pwu1orodsr" path="res://Vefects/Easy Impact Frames/Demo/Resources/Materials/M_vexa_front_hair_2_retopo_Vexa_hair.tres" id="3_d72ef"]
+[ext_resource type="Material" uid="uid://c4bfgajxu6dbp" path="res://Vefects/Easy Impact Frames/Demo/Resources/Materials/M_Vexa_Jacket.tres" id="4_15bc4"]
+[ext_resource type="Material" uid="uid://imbq4uyd8iwm" path="res://Vefects/Easy Impact Frames/Demo/Resources/Materials/M_Vexa_Logo.tres" id="5_f9fee"]
+
+[node name="SM_Vefects_Vexa_Unity_01" type="MeshInstance3D"]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
+mesh = ExtResource("1_d652d")
+cast_shadow = 1
+surface_material_override/0 = ExtResource("2_f478d")
+surface_material_override/1 = ExtResource("3_d72ef")
+surface_material_override/2 = ExtResource("4_15bc4")
+surface_material_override/3 = ExtResource("5_f9fee")

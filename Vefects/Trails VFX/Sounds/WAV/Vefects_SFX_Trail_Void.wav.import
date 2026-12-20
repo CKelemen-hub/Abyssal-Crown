@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bwy4msj4k3m5j"
+path="res://.godot/imported/Vefects_SFX_Trail_Void.wav-853b34e247c149ebd28de9141ec60a56.sample"
+
+[deps]
+
+source_file="res://Vefects/Trails VFX/Sounds/WAV/Vefects_SFX_Trail_Void.wav"
+dest_files=["res://.godot/imported/Vefects_SFX_Trail_Void.wav-853b34e247c149ebd28de9141ec60a56.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

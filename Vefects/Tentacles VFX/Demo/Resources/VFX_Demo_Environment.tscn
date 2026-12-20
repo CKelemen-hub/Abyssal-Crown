@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://dmpi6af8ixkhm"]
+
+[ext_resource type="Shader" uid="uid://ddxq7x7fqaunl" path="res://Vefects/Tentacles VFX/Demo/Resources/Shaders/SH_VFX_Demo_Sky.gdshader" id="1_0f2a1"]
+[ext_resource type="Texture2D" uid="uid://bdhd3h332tk6l" path="res://Vefects/Tentacles VFX/Demo/Resources/Textures/Tentacles_VFX_Sky.exr" id="2_8f55e"]
+[ext_resource type="Mesh" uid="uid://dhb2tciwmdryd" path="res://Vefects/Tentacles VFX/Shared/Meshes/Unity Builtin/Plane_Static.tres" id="3_11f0e"]
+[ext_resource type="Material" uid="uid://c30prbi3yxyb3" path="res://Vefects/Tentacles VFX/Demo/Scene/Materials/M_Vefects_Grid_01.tres" id="4_d4ee2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2d6a1"]
+shader = ExtResource("1_0f2a1")
+shader_parameter/panorama = ExtResource("2_8f55e")
+
+[sub_resource type="Sky" id="Sky_94832"]
+sky_material = SubResource("ShaderMaterial_2d6a1")
+radiance_size = 2
+process_mode = 1
+
+[sub_resource type="Environment" id="Environment_1196d"]
+background_mode = 2
+sky = SubResource("Sky_94832")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.5, 0.5, 1)
+ambient_light_energy = 1
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 1
+tonemap_mode = 0
+tonemap_exposure = 1.0
+glow_enabled = false
+ssao_enabled = true
+ssao_radius = 0.3
+ssao_intensity = 2
+ssao_light_affect = 0.25
+
+[node name="VFX_Demo_Environment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1196d")
+
+[node name="Directional Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.7431451, -0.6064381, -0.2827868, 0.0, -0.4226184, 0.9063078, -0.6691304, 0.6735181, 0.3140667, 0, -30, 0)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 1
+light_specular = 1.0
+shadow_enabled = true
+shadow_opacity = 1
+directional_shadow_max_distance = 50
+directional_shadow_split_1 = 0.123
+directional_shadow_split_2 = 0.2926
+directional_shadow_split_3 = 0.536
+directional_shadow_blend_splits = true
+
+[node name="Plane" type="MeshInstance3D" parent="."]
+transform = Transform3D(300, 0, 0, 0, 300, 0, 0, 0, 300, 0, 0, 0)
+mesh = ExtResource("3_11f0e")
+material_override = ExtResource("4_d4ee2")
+cast_shadow = 1
+
+[node name="Floor Collision" type="GPUParticlesCollisionBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(2000, 1, 2000)

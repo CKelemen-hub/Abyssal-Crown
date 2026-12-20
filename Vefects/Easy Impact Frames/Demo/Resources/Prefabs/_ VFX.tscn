@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://ds865n5cow0mc"]
+
+[ext_resource type="PackedScene" uid="uid://pg3omn8v1evk" path="res://Vefects/Easy Impact Frames/VFX/Impact Frames/Particles/VFX_Impact_Frame_01.tscn" id="1_a2f0e"]
+[ext_resource type="PackedScene" uid="uid://b4nhqlpj2w2sv" path="res://Vefects/Easy Impact Frames/Demo/Resources/Prefabs/Variants/VFX_Extra_Eye_Candy_01_8e0d40.tscn" id="2_b5cb5"]
+
+[node name="_ VFX" type="Node3D"]
+
+[node name="VFX_Impact_Frame_01" parent="." instance=ExtResource("1_a2f0e")]
+
+[node name="VFX_Extra_Eye_Candy_01" parent="." instance=ExtResource("2_b5cb5")]

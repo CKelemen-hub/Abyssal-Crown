@@ -15,6 +15,7 @@ const ICE_SLATE := Color(0.14, 0.20, 0.28)
 const BERSERKER_GLB := "res://assets/characters/alps_berserker/berserker.glb"
 const ARCHER_GLB := "res://assets/characters/alps_archer/archer.glb"
 const RELIC_CALLER_GLB := "res://assets/characters/alps_relic_caller/relic_caller.glb"
+const FROST_GIANT_GLB := "res://assets/models/creatures/frost_giant.glb"
 const MATRIARCH_GLB := "res://assets/characters/alps_matriarch/matriarch.glb"
 
 
@@ -76,6 +77,25 @@ static func make_relic_caller() -> EnemyArchetype:
 	a.basic_attack = _bolt_ability("Frost-Orb Bolt", 9.0, 16.0, 13.5, 0.40, 0.35, 1.3, TRUE_ICE_CYAN)
 	a.skill_1 = _bolt_ability("Censer Frost Beam", 16.0, 24.0, 16.0, 0.55, 0.40, 4.8, FROST_GLOW)
 	a.skill_2 = _vortex_ability("Runic Frost Ward", 3.2, 2.8, 4.5, 0.60, 0.40, 7.2, TRUE_ICE_CYAN)
+	return a
+
+
+static func make_frost_giant() -> EnemyArchetype:
+	var a := EnemyArchetype.new()
+	a.id = &"alps_frost_giant"
+	a.display_name = "Glacial Colossus"
+	a.max_health = 180.0
+	a.move_speed = 2.6
+	a.preferred_range = 3.4
+	a.attack_cooldown = 1.65
+	a.body_radius = 0.85
+	a.body_height = 3.4
+	a.body_color = ICE_SLATE
+	a.rim_color = TRUE_ICE_CYAN
+	a.model_scene = _load_model(FROST_GIANT_GLB)
+	a.basic_attack = _area_ability("Glacial Smash", 22.0, 3.4, 0.65, 0.50, 1.65, TRUE_ICE_CYAN)
+	a.skill_1 = _area_ability("Permafrost Quake", 30.0, 4.6, 0.85, 0.60, 5.5, FROST_GLOW)
+	a.skill_2 = _vortex_ability("Blizzard Vortex", 4.0, 3.2, 6.0, 0.70, 0.50, 8.0, TRUE_ICE_CYAN)
 	return a
 
 

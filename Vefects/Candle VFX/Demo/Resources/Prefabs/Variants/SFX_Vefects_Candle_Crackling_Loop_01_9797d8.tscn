@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://b0erq6ka5ap7w"]
+
+[ext_resource type="Shader" uid="uid://2af3pe6di6b8" path="res://Vefects/Candle VFX/Shared/Shaders/SH_VFX_Particles_Shuriken.gdshader" id="1_71a8f"]
+[ext_resource type="AudioStream" uid="uid://c81irmcj1j0c2" path="res://Vefects/Candle VFX/Audio/SFX_Vefects_Candle_Crackling_Loop_01.wav" id="2_73312"]
+
+[sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_8422e"]
+loop = true
+fade_time = 0.0
+stream_count = 1
+stream_0 = ExtResource("2_73312")
+
+[node name="SFX_Vefects_Candle_Crackling_Loop_01" type="Node3D"]
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("AudioStreamPlaylist_8422e")
+autoplay = true
+unit_size = 0.1
+max_db = 0.0
+max_distance = 0.5

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://demudljuq0ra7"
+path="res://.godot/imported/SFX_FireBig_L.wav-36667ab7c486d8324190c992b7a32b94.sample"
+
+[deps]
+
+source_file="res://Vefects/Free Fire VFX/Audio/SFX_FireBig_L.wav"
+dest_files=["res://.godot/imported/SFX_FireBig_L.wav-36667ab7c486d8324190c992b7a32b94.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

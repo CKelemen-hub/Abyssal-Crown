@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bn4n6rjuvatlq"]
+
+[ext_resource type="Shader" uid="uid://ds1qx26k5ycc" path="res://Vefects/Trails VFX/Demo/Resources/Shaders/SH_VFX_URP_Lit_Simple.gdshader" id="1_58c81"]
+[ext_resource type="Texture2D" uid="uid://ciplfss0hrac4" path="res://Vefects/Trails VFX/Demo/Resources/Textures/Trails_VFX_Sky.exr" id="2_b32f4"]
+
+[resource]
+shader = ExtResource("1_58c81")
+shader_parameter/base_color = Vector3(1, 1, 1)
+shader_parameter/metallic = 0
+shader_parameter/smoothness = 0.5
+shader_parameter/urp_reflection = ExtResource("2_b32f4")
+shader_parameter/urp_reflection_intensity = 0
+shader_parameter/urp_reflection_lod_offset = 1.5

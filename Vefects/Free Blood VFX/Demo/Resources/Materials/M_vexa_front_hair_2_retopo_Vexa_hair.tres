@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://0k8fwn03p4yx"]
+
+[ext_resource type="Shader" uid="uid://b2dtio2ndcdwy" path="res://Vefects/Free Blood VFX/Demo/Resources/Shaders/SH_VFX_URP_Lit_Simple.gdshader" id="1_e5e94"]
+[ext_resource type="Texture2D" uid="uid://bj5d6k6utuoqd" path="res://Vefects/Free Blood VFX/Demo/Resources/Textures/T_VFX_Lush_HDRI_05.HDR" id="2_d4bd3"]
+
+[resource]
+shader = ExtResource("1_e5e94")
+shader_parameter/base_color = Vector3(1, 1, 1)
+shader_parameter/metallic = 0
+shader_parameter/smoothness = 0.4472136
+shader_parameter/urp_reflection = ExtResource("2_d4bd3")
+shader_parameter/urp_reflection_intensity = 3
+shader_parameter/urp_reflection_lod_offset = 0.5

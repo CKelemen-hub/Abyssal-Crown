@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://c4fugaoh3np84"]
+
+[ext_resource type="Shader" uid="uid://cd45ivil5qd23" path="res://Vefects/Tentacles VFX/Shared/Shaders/SH_VFX_Particles_Shuriken.gdshader" id="1_09aaf"]
+[ext_resource type="Mesh" uid="uid://6dkea47a38i2" path="res://Vefects/Tentacles VFX/VFX/Goo/Meshes/SM_VFX_Smooth_Sphere_01_Static.tres" id="2_ce9a5"]
+[ext_resource type="Material" uid="uid://c4byjx33rg36p" path="res://Vefects/Tentacles VFX/VFX/Goo/Materials/M_VFX_URP_Goo_01_Mesh.tres" id="3_d12fd"]
+
+[node name="VFX_Goo_Monster_01" type="Node3D"]
+
+[node name="Goo Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -1e-07, -0.9999999, 0, 0.9999999, -1e-07, 0, 0, 0)
+mesh = ExtResource("2_ce9a5")
+surface_material_override/0 = ExtResource("3_d12fd")

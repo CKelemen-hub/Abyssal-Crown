@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://i8pbtrwmfiry"]
+
+[ext_resource type="Shader" uid="uid://4fretp33amkj" path="res://Vefects/Candle VFX/Shared/Shaders/SH_Vefects_VFX_Wick_01.gdshader" id="1_7c288"]
+
+[resource]
+shader = ExtResource("1_7c288")
+shader_parameter/specular = 0.03
+shader_parameter/smoothness = 0
+shader_parameter/wick_color = Color(0.1792453, 0.1734541, 0.1648719, 0)
+shader_parameter/tip_color = Color(0, 0.7093437, 1, 0)
+shader_parameter/emissive_intensity = 13
+shader_parameter/tip_position = 0.577
+shader_parameter/tip_falloff = 0.532

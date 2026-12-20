@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dvnkwmfdah5k"]
+
+[ext_resource type="Mesh" uid="uid://dfbepthpdenuo" path="res://Vefects/Tentacles VFX/Demo/Resources/Meshes/SM_Vefects_Vexa_Unity_01_Static.tres" id="1_5998f"]
+[ext_resource type="Material" uid="uid://cep3vkbsv0ms3" path="res://Vefects/Tentacles VFX/Demo/Resources/Materials/M_VFX_Character_Showoff_01.tres" id="2_d8b66"]
+[ext_resource type="Material" uid="uid://b3n64gfejqc7n" path="res://Vefects/Tentacles VFX/Demo/Resources/Materials/M_vexa_front_hair_2_retopo_Vexa_hair.tres" id="3_83a7c"]
+[ext_resource type="Material" uid="uid://bv4rjnf5c68x" path="res://Vefects/Tentacles VFX/Demo/Resources/Materials/M_Vexa_Jacket.tres" id="4_e0175"]
+[ext_resource type="Material" uid="uid://gkvhfilir03c" path="res://Vefects/Tentacles VFX/Demo/Resources/Materials/M_Vexa_Logo.tres" id="5_f0a3f"]
+
+[node name="SM_Vefects_Vexa_Unity_01" type="MeshInstance3D"]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
+mesh = ExtResource("1_5998f")
+cast_shadow = 1
+surface_material_override/0 = ExtResource("2_d8b66")
+surface_material_override/1 = ExtResource("3_83a7c")
+surface_material_override/2 = ExtResource("4_e0175")
+surface_material_override/3 = ExtResource("5_f0a3f")

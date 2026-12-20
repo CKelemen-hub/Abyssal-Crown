@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b86ih2tph47dt"
+path="res://.godot/imported/SFX_Vefects_Tentacles_Body_Activation_01.wav-0851298dc166ad4fff92630f38cb5e7a.sample"
+
+[deps]
+
+source_file="res://Vefects/Tentacles VFX/Audio/WAV/SFX_Vefects_Tentacles_Body_Activation_01.wav"
+dest_files=["res://.godot/imported/SFX_Vefects_Tentacles_Body_Activation_01.wav-0851298dc166ad4fff92630f38cb5e7a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

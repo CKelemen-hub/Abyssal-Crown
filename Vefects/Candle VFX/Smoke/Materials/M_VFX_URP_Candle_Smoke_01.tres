@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c2nc5h8tvsc8i"]
+
+[ext_resource type="Shader" uid="uid://b8s70toooi32v" path="res://Vefects/Candle VFX/Shared/Shaders/SH_Vefects_URP_Candle_Smoke_01.gdshader" id="1_c8334"]
+[ext_resource type="Texture2D" uid="uid://cyhnai3dxxn0b" path="res://Vefects/Candle VFX/Smoke/Textures/T_VFX_Candle_Smoke_01.tga" id="2_0700d"]
+[ext_resource type="Texture2D" uid="uid://6jngybk7gfmd" path="res://Vefects/Candle VFX/Shared/Textures/T_VFX_Perlin_Noise_01_N.tga" id="3_6a108"]
+
+[resource]
+shader = ExtResource("1_c8334")
+shader_parameter/emissive_multiply = 1
+shader_parameter/texture_color_intensity = 0
+shader_parameter/smoke_texture = ExtResource("2_0700d")
+shader_parameter/smoke_texture_sampling = Vector3i(0, 0, 1)
+shader_parameter/smoke_uv_scale = Vector4(1, 0.3, 0, 0)
+shader_parameter/smoke_uv_pan = Vector4(0, -0.2, 0, 0)
+shader_parameter/distortion_texture = ExtResource("3_6a108")
+shader_parameter/distortion_texture_sampling = Vector3i(0, 0, 1)
+shader_parameter/distortion_uv_scale = Vector4(0.1, 0.5, 0, 0)
+shader_parameter/distortion_uv_pan = Vector4(-0.03, -0.5, 0, 0)
+shader_parameter/distortion_intensity = 0.1
+shader_parameter/vertical_distortion_position = 0
+shader_parameter/vertical_distortion_falloff = 1
+shader_parameter/vertical_opacity_position = 0
+shader_parameter/vertical_opacity_falloff = 1
+shader_parameter/vertical_bot_opacity_position = 0.01
+shader_parameter/vertical_bot_opacity_falloff = 0.2
+shader_parameter/eros = 0
+shader_parameter/eros_smooth = 0.1

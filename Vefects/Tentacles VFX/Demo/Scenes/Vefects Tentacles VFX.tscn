@@ -1,0 +1,179 @@
+[gd_scene format=3 uid="uid://c4u23i5sss61l"]
+
+[ext_resource type="PackedScene" uid="uid://dmpi6af8ixkhm" path="res://Vefects/Tentacles VFX/Demo/Resources/VFX_Demo_Environment.tscn" id="1_9fd40"]
+[ext_resource type="PackedScene" uid="uid://boxl7odu00x3" path="res://Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_02.tscn" id="2_f19d0"]
+[ext_resource type="PackedScene" uid="uid://cvhdvtorieigw" path="res://Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_01.tscn" id="3_18f5a"]
+[ext_resource type="PackedScene" uid="uid://b3fgum3p8j0fr" path="res://Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_03.tscn" id="4_c1b8a"]
+[ext_resource type="PackedScene" uid="uid://5hbldfihfjyw" path="res://Vefects/Tentacles VFX/VFX/Tentacles/Prefabs/VFX_Goo_Tentacle_Arm_04.tscn" id="5_2f555"]
+[ext_resource type="PackedScene" uid="uid://b8ev1d54gitf7" path="res://Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_04.tscn" id="6_33284"]
+[ext_resource type="PackedScene" uid="uid://b1krhepjt0ggc" path="res://Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_02.tscn" id="7_5ce2f"]
+[ext_resource type="PackedScene" uid="uid://c4fugaoh3np84" path="res://Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_01.tscn" id="8_4f3b0"]
+[ext_resource type="PackedScene" uid="uid://blnfkebfnu8p2" path="res://Vefects/Tentacles VFX/VFX/Goo/Prefabs/VFX_Goo_Monster_03.tscn" id="9_0ba7a"]
+[ext_resource type="PackedScene" uid="uid://c5fe1g8pfq6nh" path="res://Vefects/Tentacles VFX/VFX/Splash/Prefabs/_ Splashes.tscn" id="10_dd217"]
+[ext_resource type="PackedScene" uid="uid://dvnkwmfdah5k" path="res://Vefects/Tentacles VFX/Demo/Resources/Meshes/SM_Vefects_Vexa_Unity_01.tscn" id="11_741e7"]
+
+[node name="Vefects Tentacles VFX" type="Node3D"]
+
+[node name="VFX_Demo_Environment" parent="." instance=ExtResource("1_9fd40")]
+
+[node name="_ VFX" type="Node3D" parent="."]
+
+[node name="_ Tentacles" type="Node3D" parent="_ VFX"]
+
+[node name="VFX_Goo_Tentacle_Arm_02" parent="_ VFX/_ Tentacles" instance=ExtResource("2_f19d0")]
+transform = Transform3D(-1e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1e-07, -5, 1.5, -0.69)
+
+[node name="VFX_Goo_Tentacle_Arm_01" parent="_ VFX/_ Tentacles" instance=ExtResource("3_18f5a")]
+transform = Transform3D(-1e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1e-07, 0, 1.5, -0.69)
+
+[node name="VFX_Goo_Tentacle_Arm_03" parent="_ VFX/_ Tentacles" instance=ExtResource("4_c1b8a")]
+transform = Transform3D(-1e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1e-07, -10, 1.5, -0.69)
+
+[node name="VFX_Goo_Tentacle_Arm_04" parent="_ VFX/_ Tentacles" instance=ExtResource("5_2f555")]
+transform = Transform3D(-1e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1e-07, -15, 1.5, -0.69)
+
+[node name="VFX_Goo_Monster_04" parent="_ VFX" instance=ExtResource("6_33284")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.5, 0)
+
+[node name="VFX_Goo_Monster_02" parent="_ VFX" instance=ExtResource("7_5ce2f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 0)
+
+[node name="VFX_Goo_Monster_01" parent="_ VFX" instance=ExtResource("8_4f3b0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="VFX_Goo_Monster_03" parent="_ VFX" instance=ExtResource("9_0ba7a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.5, 0)
+
+[node name="_ Splashes" parent="_ VFX" instance=ExtResource("10_dd217")]
+
+[node name="_ Post" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.546681, 2.794161, 5.9592986)
+
+[node name="Camera" type="Camera3D" parent="_ Post"]
+fov = 60
+near = 0.3
+far = 1000
+current = true
+
+[node name="_ Vexa" type="Node3D" parent="."]
+
+[node name="SM_Vefects_Vexa_Unity_01 (1)" parent="_ Vexa" instance=ExtResource("11_741e7")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -5, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01 (3)" parent="_ Vexa" instance=ExtResource("11_741e7")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -15, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01" parent="_ Vexa" instance=ExtResource("11_741e7")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01 (2)" parent="_ Vexa" instance=ExtResource("11_741e7")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -10, 0, 2.5)
+
+[node name="_ Lights" type="Node3D" parent="."]
+
+[node name="Lights 01" type="Node3D" parent="_ Lights"]
+
+[node name="Point Light" type="OmniLight3D" parent="_ Lights/Lights 01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, 0.075)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0
+
+[node name="Point Light (1)" type="OmniLight3D" parent="_ Lights/Lights 01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.242, 1.85, -1.462)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 2
+light_specular = 1.0
+omni_range = 5
+omni_attenuation = 2.0
+
+[node name="Point Light (2)" type="OmniLight3D" parent="_ Lights/Lights 01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, -7.425)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0
+
+[node name="Lights 01 (1)" type="Node3D" parent="_ Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 0)
+
+[node name="Point Light" type="OmniLight3D" parent="_ Lights/Lights 01 (1)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, 0.075)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0
+
+[node name="Point Light (1)" type="OmniLight3D" parent="_ Lights/Lights 01 (1)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.242, 1.85, -1.462)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 2
+light_specular = 1.0
+omni_range = 5
+omni_attenuation = 2.0
+
+[node name="Point Light (3)" type="OmniLight3D" parent="_ Lights/Lights 01 (1)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, -7.425)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0
+
+[node name="Lights 01 (2)" type="Node3D" parent="_ Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+
+[node name="Point Light" type="OmniLight3D" parent="_ Lights/Lights 01 (2)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, 0.075)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0
+
+[node name="Point Light (1)" type="OmniLight3D" parent="_ Lights/Lights 01 (2)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.242, 1.85, -1.462)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 2
+light_specular = 1.0
+omni_range = 5
+omni_attenuation = 2.0
+
+[node name="Point Light (4)" type="OmniLight3D" parent="_ Lights/Lights 01 (2)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, -7.425)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0
+
+[node name="Lights 01 (3)" type="Node3D" parent="_ Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 0)
+
+[node name="Point Light" type="OmniLight3D" parent="_ Lights/Lights 01 (3)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, 0.075)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0
+
+[node name="Point Light (1)" type="OmniLight3D" parent="_ Lights/Lights 01 (3)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.242, 1.85, -1.462)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 2
+light_specular = 1.0
+omni_range = 5
+omni_attenuation = 2.0
+
+[node name="Point Light (5)" type="OmniLight3D" parent="_ Lights/Lights 01 (3)"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.893, 3.5, -7.425)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 7
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0

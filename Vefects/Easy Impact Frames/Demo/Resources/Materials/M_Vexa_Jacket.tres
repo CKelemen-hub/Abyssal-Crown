@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c4bfgajxu6dbp"]
+
+[ext_resource type="Shader" uid="uid://b70lspkg6mefa" path="res://Vefects/Easy Impact Frames/Demo/Resources/Shaders/SH_VFX_URP_Lit_Simple.gdshader" id="1_34854"]
+[ext_resource type="Texture2D" uid="uid://c5te3allleo0q" path="res://Vefects/Easy Impact Frames/Demo/Resources/Textures/Easy_Impact_Frames_Sky.exr" id="2_dec1e"]
+
+[resource]
+shader = ExtResource("1_34854")
+shader_parameter/base_color = Vector3(1, 1, 1)
+shader_parameter/metallic = 0
+shader_parameter/smoothness = 0.4472136
+shader_parameter/urp_reflection = ExtResource("2_dec1e")
+shader_parameter/urp_reflection_intensity = 0
+shader_parameter/urp_reflection_lod_offset = 1.5

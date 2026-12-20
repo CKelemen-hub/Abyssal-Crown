@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://f3ravktgcg4e"]
+
+[ext_resource type="Shader" uid="uid://cscqmwa7f1a3j" path="res://Vefects/Easy Impact Frames/Demo/Resources/Shaders/SH_Vefects_Grid_01.gdshader" id="1_8cbb1"]
+[ext_resource type="Texture2D" uid="uid://ywpgr6fqoqup" path="res://Vefects/Easy Impact Frames/Demo/Resources/Environment/Textures/T_VFX_Grid_01_Masks.tga" id="2_a9413"]
+[ext_resource type="Texture2D" uid="uid://p65ncqiacesr" path="res://Vefects/Easy Impact Frames/Demo/Resources/Environment/Textures/T_VFX_Grid_01_Texture.tga" id="3_982c6"]
+[ext_resource type="Texture2D" uid="uid://cvai1ekrh2ox4" path="res://Vefects/Easy Impact Frames/Demo/Resources/Environment/Textures/T_VFX_Grid_01_Normal.tga" id="4_0509b"]
+[ext_resource type="Texture2D" uid="uid://c5te3allleo0q" path="res://Vefects/Easy Impact Frames/Demo/Resources/Textures/Easy_Impact_Frames_Sky.exr" id="5_84361"]
+
+[resource]
+shader = ExtResource("1_8cbb1")
+shader_parameter/masks = ExtResource("2_a9413")
+shader_parameter/texture_map = ExtResource("3_982c6")
+shader_parameter/normal_map = ExtResource("4_0509b")
+shader_parameter/tile_overall = 0.1666
+shader_parameter/tile_x = 1
+shader_parameter/tile_y = 1
+shader_parameter/texture_tile_overall = 1
+shader_parameter/masks_tile_overall = 1
+shader_parameter/normal_intensity = 2
+shader_parameter/roughness_min = 0.4
+shader_parameter/roughness_max = 0.7
+shader_parameter/specular = 0.02
+shader_parameter/random_tile_colors_max = 1
+shader_parameter/color_overall = Vector3(0.1653383, 0.1653383, 0.1653383)
+shader_parameter/color_01 = Vector3(1, 1, 1)
+shader_parameter/color_02 = Vector3(0.5911141, 0.5911141, 0.5911141)
+shader_parameter/urp_reflection = ExtResource("5_84361")
+shader_parameter/urp_reflection_intensity = 0
+shader_parameter/urp_reflection_lod_offset = 1.5

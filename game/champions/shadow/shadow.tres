@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://core/combat/summon_data.gd" id="s_summon_data"]
 [ext_resource type="Script" path="res://core/combat/effects/chain_dash_effect.gd" id="s_chain"]
 [ext_resource type="PackedScene" path="res://assets/characters/shadow/shadow.glb" id="m_shadow"]
+[ext_resource type="PackedScene" path="res://assets/characters/cindergate/sol_brute.glb" id="m_wolf"]
 [ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/shadow_ultimate.ogv" id="v_ult"]
 
 [sub_resource type="Resource" id="fang_1"]
@@ -175,6 +176,7 @@ attack_windup = 0.25
 attack_recovery = 0.25
 attack_cooldown = 0.7
 lunge_distance = 0.6
+model_scene = ExtResource("m_wolf")
 shape = 1
 body_height = 0.8
 body_radius = 0.35

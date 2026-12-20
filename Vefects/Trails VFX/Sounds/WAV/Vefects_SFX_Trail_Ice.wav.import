@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dciwfwbn8k4j1"
+path="res://.godot/imported/Vefects_SFX_Trail_Ice.wav-79c54fb2976b4997518fd95aba0a033b.sample"
+
+[deps]
+
+source_file="res://Vefects/Trails VFX/Sounds/WAV/Vefects_SFX_Trail_Ice.wav"
+dest_files=["res://.godot/imported/Vefects_SFX_Trail_Ice.wav-79c54fb2976b4997518fd95aba0a033b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

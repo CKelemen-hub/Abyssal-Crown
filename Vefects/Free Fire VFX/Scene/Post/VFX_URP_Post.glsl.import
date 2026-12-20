@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dqhchjccsxhek"
+path="res://.godot/imported/VFX_URP_Post.glsl-5fabec9b75453dbc5293b1704830e7dc.res"
+
+[deps]
+
+source_file="res://Vefects/Free Fire VFX/Scene/Post/VFX_URP_Post.glsl"
+dest_files=["res://.godot/imported/VFX_URP_Post.glsl-5fabec9b75453dbc5293b1704830e7dc.res"]
+
+[params]
+

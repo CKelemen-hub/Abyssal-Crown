@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cukuw13c5txib"]
+
+[ext_resource type="Shader" uid="uid://bgxjksop7h2xf" path="res://Vefects/Zap VFX/Demo/Resources/Shaders/SH_VFX_URP_Lit_Simple.gdshader" id="1_b1b2c"]
+[ext_resource type="Texture2D" uid="uid://dxld4567p5mgw" path="res://Vefects/Zap VFX/Demo/Resources/Textures/Zap_VFX_Sky.exr" id="2_89a73"]
+
+[resource]
+shader = ExtResource("1_b1b2c")
+shader_parameter/base_color = Vector3(1, 1, 1)
+shader_parameter/metallic = 0
+shader_parameter/smoothness = 0.4472136
+shader_parameter/urp_reflection = ExtResource("2_89a73")
+shader_parameter/urp_reflection_intensity = 0
+shader_parameter/urp_reflection_lod_offset = 1.5

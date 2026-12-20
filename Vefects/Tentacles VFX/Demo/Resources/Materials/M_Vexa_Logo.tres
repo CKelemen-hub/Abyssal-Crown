@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://gkvhfilir03c"]
+
+[ext_resource type="Shader" uid="uid://b2hewgaljwvs1" path="res://Vefects/Tentacles VFX/Demo/Resources/Shaders/SH_VFX_URP_Lit_Simple.gdshader" id="1_080c2"]
+[ext_resource type="Texture2D" uid="uid://bdhd3h332tk6l" path="res://Vefects/Tentacles VFX/Demo/Resources/Textures/Tentacles_VFX_Sky.exr" id="2_9e529"]
+
+[resource]
+shader = ExtResource("1_080c2")
+shader_parameter/base_color = Vector3(0.7999999, 0.7999999, 0.7999999)
+shader_parameter/metallic = 0
+shader_parameter/smoothness = 0.5
+shader_parameter/urp_reflection = ExtResource("2_9e529")
+shader_parameter/urp_reflection_intensity = 0
+shader_parameter/urp_reflection_lod_offset = 1.5

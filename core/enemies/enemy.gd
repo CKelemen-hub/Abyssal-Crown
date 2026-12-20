@@ -12,6 +12,13 @@ enum State { IDLE, CHASE, WINDUP, RECOVER, DEAD }
 
 const GRAVITY := 30.0
 const TELEGRAPH_COLOR := Color(0.95, 0.22, 0.22)
+const HIT_VFX_PATH := "res://Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_Once.tscn"
+const BOSS_DEATH_VFX_PATH := "res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_02_Blue.tscn"
+
+static var _hit_vfx_scene: PackedScene
+static var _hit_vfx_checked := false
+static var _boss_death_vfx_scene: PackedScene
+static var _boss_death_vfx_checked := false
 
 @export var archetype: EnemyArchetype
 @export_range(1, 3) var tier: int = 1
@@ -41,6 +48,9 @@ var _knockback := Vector3.ZERO
 var _visual: Node3D
 var _anim: AnimationPlayer
 var _material: ShaderMaterial
+var _model_meshes: Array[MeshInstance3D] = []
+var _glb_flash_mat: StandardMaterial3D
+var _rim_color := Color(0.35, 0.85, 0.78)
 var _flash_tween: Tween
 var _squash_tween: Tween
 var _telegraph: Node3D
@@ -135,6 +145,7 @@ func _ready() -> void:
 	caster.target_mask = PhysicsLayers.PLAYER
 	add_child(caster)
 
+	_rim_color = rim_color
 	_build_body(body_radius * body_scale, body_height * body_scale, body_color, rim_color, model_scene, model_yaw, body_scale)
 	if boss == null:
 		_build_hp_bar(body_height * body_scale + 0.42)
@@ -292,6 +303,8 @@ func _on_damaged(info: DamageInfo) -> void:
 	var big := info.amount >= 20.0
 	var color := Color(1.0, 0.85, 0.4) if big else Color.WHITE
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * 2.2, info.amount, color, big)
+	var impact_y := body_look.scaled_height() * 0.52 if body_look else 1.0
+	_spawn_one_shot_vfx(_get_hit_vfx(), global_position + Vector3.UP * impact_y, 0.32, 1.2)
 	_update_hp_bar()
 	_flash()
 	_squash(Vector3(1.18, 0.84, 1.18))
@@ -303,6 +316,14 @@ func _on_died(_info: DamageInfo) -> void:
 	collision_layer = 0
 	collision_mask = 0
 	status.clear_mark()
+	var parent := get_parent()
+	if parent:
+		var is_major := boss != null or tier >= EnemyArchetype.TIER_BOSS
+		var ring_radius := 2.4 if boss != null else (1.8 if tier >= EnemyArchetype.TIER_BOSS else 1.25)
+		var ring_color := Color(0.95, 0.25, 0.4) if boss != null else (Color(0.95, 0.72, 0.22) if tier >= EnemyArchetype.TIER_BOSS else _rim_color)
+		BurstEffect.ring(parent, global_position + Vector3.UP * 0.1, ring_radius, ring_color, 0.45 if is_major else 0.35)
+		if is_major:
+			_spawn_one_shot_vfx(_get_boss_death_vfx(), global_position + Vector3.UP * 0.6, 0.4, 1.5)
 	died.emit(self)
 	if _squash_tween:
 		_squash_tween.kill()
@@ -312,12 +333,82 @@ func _on_died(_info: DamageInfo) -> void:
 
 
 func _flash() -> void:
-	if _material == null:
+	if _material != null:
+		if _flash_tween:
+			_flash_tween.kill()
+		_flash_tween = create_tween()
+		_flash_tween.tween_method(func(e: float) -> void: _material.set_shader_parameter("emission_energy", e), 2.5, 0.0, 0.14)
 		return
+	if _model_meshes.is_empty():
+		return
+	if _glb_flash_mat == null:
+		_glb_flash_mat = StandardMaterial3D.new()
+		_glb_flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_glb_flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_glb_flash_mat.albedo_color = Color(1.0, 0.96, 0.9, 0.72)
+		_glb_flash_mat.emission_enabled = true
+		_glb_flash_mat.emission = Color(1.0, 0.96, 0.9)
+		_glb_flash_mat.emission_energy_multiplier = 2.0
 	if _flash_tween:
 		_flash_tween.kill()
+	_glb_flash_mat.albedo_color.a = 0.72
+	for mi in _model_meshes:
+		if is_instance_valid(mi):
+			mi.material_overlay = _glb_flash_mat
 	_flash_tween = create_tween()
-	_flash_tween.tween_method(func(e: float) -> void: _material.set_shader_parameter("emission_energy", e), 2.5, 0.0, 0.14)
+	_flash_tween.tween_property(_glb_flash_mat, "albedo_color:a", 0.0, 0.14)
+	_flash_tween.tween_callback(_clear_glb_flash)
+
+
+func _clear_glb_flash() -> void:
+	for mi in _model_meshes:
+		if is_instance_valid(mi):
+			mi.material_overlay = null
+
+
+func _spawn_one_shot_vfx(scene: PackedScene, pos: Vector3, fx_scale: float, lifetime: float) -> void:
+	if scene == null:
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return
+	var fx := inst as Node3D
+	parent.add_child(fx)
+	fx.global_position = pos
+	fx.scale = Vector3.ONE * fx_scale
+	_restart_particles(fx)
+	var tw := fx.create_tween()
+	tw.tween_interval(lifetime)
+	tw.tween_callback(fx.queue_free)
+
+
+static func _get_hit_vfx() -> PackedScene:
+	if not _hit_vfx_checked:
+		_hit_vfx_checked = true
+		if ResourceLoader.exists(HIT_VFX_PATH):
+			_hit_vfx_scene = load(HIT_VFX_PATH) as PackedScene
+	return _hit_vfx_scene
+
+
+static func _get_boss_death_vfx() -> PackedScene:
+	if not _boss_death_vfx_checked:
+		_boss_death_vfx_checked = true
+		if ResourceLoader.exists(BOSS_DEATH_VFX_PATH):
+			_boss_death_vfx_scene = load(BOSS_DEATH_VFX_PATH) as PackedScene
+	return _boss_death_vfx_scene
+
+
+static func _restart_particles(node: Node) -> void:
+	if node is GPUParticles3D:
+		var p := node as GPUParticles3D
+		p.restart()
+		p.emitting = true
+	for child in node.get_children():
+		_restart_particles(child)
 
 
 func _squash(amount: Vector3) -> void:
@@ -439,6 +530,7 @@ func _build_body(radius: float, height: float, color: Color, rim: Color, model_s
 			m.rotation_degrees.y = model_yaw
 			m.scale = Vector3.ONE * body_scale
 			_visual.add_child(m)
+			_model_meshes = _collect_meshes(m)
 			_anim = _find_anim(m)
 			if _anim != null and _anim.has_animation("idle"):
 				_anim.play("idle")
@@ -487,3 +579,12 @@ static func _find_anim(node: Node) -> AnimationPlayer:
 		if f != null:
 			return f
 	return null
+
+
+static func _collect_meshes(node: Node) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	if node is MeshInstance3D:
+		found.append(node as MeshInstance3D)
+	for c in node.get_children():
+		found.append_array(_collect_meshes(c))
+	return found

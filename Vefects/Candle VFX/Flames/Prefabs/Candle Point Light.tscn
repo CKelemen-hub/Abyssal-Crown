@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bw5rpcii0y65t"]
+
+[node name="Candle Point Light" type="OmniLight3D"]
+light_color = Color(1.0, 0.6244829, 0, 1)
+light_energy = 0.0069
+light_specular = 1.0
+omni_range = 0.333
+omni_attenuation = 2.0

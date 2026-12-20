@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://b2nk8wfm4jy2x"]
+
+[ext_resource type="PackedScene" uid="uid://d1l1u5n8wvlso" path="res://Vefects/Trails VFX/Demo/Resources/VFX_Demo_Environment.tscn" id="1_89836"]
+[ext_resource type="Script" uid="uid://cl3uspbgkmejw" path="res://Vefects/Trails VFX/Demo/Scripts/Demo_FreeCam.gd" id="2_56f6d"]
+[ext_resource type="PackedScene" uid="uid://pg67pnx77iar" path="res://Vefects/Trails VFX/Demo/Resources/Character/Meshes/SM_Vefects_Vexa_Unity_01.tscn" id="3_33035"]
+[ext_resource type="PackedScene" uid="uid://38geok3javdf" path="res://Vefects/Trails VFX/Demo/Resources/Prefabs/VFX.tscn" id="4_be830"]
+
+[node name="Vefects Trails VFX Overview Scene" type="Node3D"]
+
+[node name="VFX_Demo_Environment" parent="." instance=ExtResource("1_89836")]
+
+[node name="_ Post" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="_ Post"]
+transform = Transform3D(-1.0, 0, 0, 0, 0.8386706, 0.544639, 0, 0.544639, -0.8386706, 0, 12, -17)
+fov = 60
+near = 0.3
+far = 1000
+current = true
+script = ExtResource("2_56f6d")
+move_speed = 0.005
+rotation_speed = 3
+zoom_speed = 10.09
+
+[node name="_ Vexa" type="Node3D" parent="."]
+
+[node name="SM_Vefects_Vexa_Unity_01 (7)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -25, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (3)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 15, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (8)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -35, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (1)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 35, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (4)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 5, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (9)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -45, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 45, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (5)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -5, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (6)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -15, 0, 0)
+
+[node name="SM_Vefects_Vexa_Unity_01 (2)" parent="_ Vexa" instance=ExtResource("3_33035")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 25, 0, 0)
+
+[node name="VFX" parent="." instance=ExtResource("4_be830")]

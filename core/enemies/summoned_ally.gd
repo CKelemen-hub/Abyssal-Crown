@@ -223,6 +223,10 @@ func _build_body(radius: float, height: float, color: Color, rim: Color, model_s
 		return
 	var s := look.model_scale
 	super._build_body(radius * s, height * s, color, rim, model_scene, model_yaw, body_scale * s)
+	if look.quadruped and (_anim == null or not _anim.has_animation("run")) and _visual.get_child_count() > 0:
+		var child := _visual.get_child(0)
+		if child is Node3D:
+			_trot_root = child as Node3D
 
 
 ## PLACEHOLDER grey-box: a wolf-sized four-legged shape (body, head, four legs) until

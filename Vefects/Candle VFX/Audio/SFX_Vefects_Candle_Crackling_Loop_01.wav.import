@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c81irmcj1j0c2"
+path="res://.godot/imported/SFX_Vefects_Candle_Crackling_Loop_01.wav-cd9161ea052a08261bbb5bbbfafd4752.sample"
+
+[deps]
+
+source_file="res://Vefects/Candle VFX/Audio/SFX_Vefects_Candle_Crackling_Loop_01.wav"
+dest_files=["res://.godot/imported/SFX_Vefects_Candle_Crackling_Loop_01.wav-cd9161ea052a08261bbb5bbbfafd4752.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0

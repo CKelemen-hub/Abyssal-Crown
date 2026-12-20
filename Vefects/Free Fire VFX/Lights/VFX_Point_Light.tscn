@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b66jh00mtjnu"]
+
+[node name="VFX_Point_Light" type="OmniLight3D"]
+light_color = Color(0.9964439, 0.9731593, 1.0, 1)
+light_energy = 47.746483
+light_specular = 1.0
+omni_range = 10
+omni_attenuation = 2.0

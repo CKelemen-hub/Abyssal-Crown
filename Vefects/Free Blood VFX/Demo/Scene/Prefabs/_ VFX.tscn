@@ -1,0 +1,188 @@
+[gd_scene format=3 uid="uid://578gxmkuav2a"]
+
+[ext_resource type="PackedScene" uid="uid://dtv42eq7velvg" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_02_Floor_Rot.tscn" id="1_743cf"]
+[ext_resource type="PackedScene" uid="uid://ryknwa1d5mv2" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Pink.tscn" id="2_6661c"]
+[ext_resource type="PackedScene" uid="uid://bturoi8wd1od7" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_White.tscn" id="3_e02a6"]
+[ext_resource type="PackedScene" uid="uid://b028dhu77kylf" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Purple.tscn" id="4_7c123"]
+[ext_resource type="PackedScene" uid="uid://k1rugb302vst" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Black.tscn" id="5_d2edf"]
+[ext_resource type="PackedScene" uid="uid://cebv6wpuohx3o" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Yellow.tscn" id="6_fb69b"]
+[ext_resource type="PackedScene" uid="uid://de8eli44hrdfx" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_Extra.tscn" id="7_62d9a"]
+[ext_resource type="PackedScene" uid="uid://d2wy15v28mpy2" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Black.tscn" id="8_e0070"]
+[ext_resource type="PackedScene" uid="uid://kyno741at3l0" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Purple.tscn" id="9_5c8c0"]
+[ext_resource type="PackedScene" uid="uid://nfackydygks6" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor.tscn" id="10_cfb08"]
+[ext_resource type="PackedScene" uid="uid://cy78oyuixw04" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Purple.tscn" id="11_f1bd5"]
+[ext_resource type="PackedScene" uid="uid://b4wqlwaxj7l7i" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_GS_Pure.tscn" id="12_bf3fb"]
+[ext_resource type="PackedScene" uid="uid://d4f23iojq2atm" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Extra_02.tscn" id="13_c8392"]
+[ext_resource type="PackedScene" uid="uid://bbrweoc7xcwl2" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Rot.tscn" id="14_0cf7d"]
+[ext_resource type="PackedScene" uid="uid://cw6tl5hvwci84" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_Extra_02.tscn" id="15_d3da2"]
+[ext_resource type="PackedScene" uid="uid://des1rmax3q6dd" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Extra.tscn" id="16_3f3af"]
+[ext_resource type="PackedScene" uid="uid://b332wlewf65ft" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_White.tscn" id="17_470da"]
+[ext_resource type="PackedScene" uid="uid://bomumj7e6a08c" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_White.tscn" id="18_b80e4"]
+[ext_resource type="PackedScene" uid="uid://154yrjy0ch8u" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Yellow.tscn" id="19_ee213"]
+[ext_resource type="PackedScene" uid="uid://7kb8sktkn48s" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Green.tscn" id="20_7db7f"]
+[ext_resource type="PackedScene" uid="uid://du1aw0himqx2x" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Blue.tscn" id="21_756ff"]
+[ext_resource type="PackedScene" uid="uid://e2fn31r3eygh" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Green.tscn" id="22_73974"]
+[ext_resource type="PackedScene" uid="uid://c10ijm4855vor" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Yellow.tscn" id="23_f7c30"]
+[ext_resource type="PackedScene" uid="uid://pd3ht4yk4eml" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Orange.tscn" id="24_e8d5c"]
+[ext_resource type="PackedScene" uid="uid://cvixo8mphw8xi" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Pink.tscn" id="25_3ce82"]
+[ext_resource type="PackedScene" uid="uid://boxbgslytrbem" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Blue.tscn" id="26_76fdd"]
+[ext_resource type="PackedScene" uid="uid://diuva1ympl7t0" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Black.tscn" id="27_24475"]
+[ext_resource type="PackedScene" uid="uid://1cjm3nuclu0s" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Green.tscn" id="28_9d66c"]
+[ext_resource type="PackedScene" uid="uid://ulmft5fq8cs4" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Green.tscn" id="29_bbecd"]
+[ext_resource type="PackedScene" uid="uid://dpf1jut4py8h7" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Pink.tscn" id="30_16fc7"]
+[ext_resource type="PackedScene" uid="uid://bl8g4dgna214e" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Orange.tscn" id="31_72a5b"]
+[ext_resource type="PackedScene" uid="uid://blotg4shr1eyy" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot_GS_Pure_02.tscn" id="32_96301"]
+[ext_resource type="PackedScene" uid="uid://dilavcg77xnty" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor_Rot.tscn" id="33_7dc8e"]
+[ext_resource type="PackedScene" uid="uid://5pj8w6fls41v" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Orange.tscn" id="34_21964"]
+[ext_resource type="PackedScene" uid="uid://c405fyoy2jofs" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_White.tscn" id="35_03220"]
+[ext_resource type="PackedScene" uid="uid://bliocxih4627j" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Blue.tscn" id="36_11a1a"]
+[ext_resource type="PackedScene" uid="uid://bk8nufy5f8gvd" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Black.tscn" id="37_63db0"]
+[ext_resource type="PackedScene" uid="uid://xauskyb7gcid" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_GS_Pure.tscn" id="38_3f332"]
+[ext_resource type="PackedScene" uid="uid://cuaaboklqns53" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Pink.tscn" id="39_602d0"]
+[ext_resource type="PackedScene" uid="uid://cgr2v2v7k6x0" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_01_Floor.tscn" id="40_ae7aa"]
+[ext_resource type="PackedScene" uid="uid://c8fsfme6lvs23" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_Bunch.tscn" id="41_7a112"]
+[ext_resource type="PackedScene" uid="uid://bmkirma1m4eho" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_02_Blue.tscn" id="42_ed7cf"]
+[ext_resource type="PackedScene" uid="uid://b2h6q0n8abhci" path="res://Vefects/Free Blood VFX/VFX/Particles/VFX_Splat_Directional_01_Floor_GS_Pure_02.tscn" id="43_96b50"]
+[ext_resource type="PackedScene" uid="uid://tlr4uwixbe7g" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_02_Yellow.tscn" id="44_5536c"]
+[ext_resource type="PackedScene" uid="uid://vdqajre4jyrj" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_Directional_01_Floor_GS_Pure_Purple.tscn" id="45_0fb4f"]
+[ext_resource type="PackedScene" uid="uid://b34mtmeymqs0t" path="res://Vefects/Free Blood VFX/VFX/Particles/Color Variations/VFX_Splat_01_Floor_Rot_GS_Pure_Orange.tscn" id="46_79c08"]
+
+[node name="_ VFX" type="Node3D"]
+
+[node name="VFX_Splat_02_Floor_Rot" parent="." instance=ExtResource("1_743cf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 45, 0, 1.25)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_Pink" parent="." instance=ExtResource("2_6661c")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -25)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_White" parent="." instance=ExtResource("3_e02a6")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -40)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_Purple" parent="." instance=ExtResource("4_7c123")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -30)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_Black" parent="." instance=ExtResource("5_d2edf")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -35)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_Yellow" parent="." instance=ExtResource("6_fb69b")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -15)
+
+[node name="VFX_Splat_01_Floor_Rot_Extra" parent="." instance=ExtResource("7_62d9a")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 60, 0, 1.25)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_Black" parent="." instance=ExtResource("8_e0070")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -35)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_Purple" parent="." instance=ExtResource("9_5c8c0")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -30)
+
+[node name="VFX_Splat_Directional_01_Floor" parent="." instance=ExtResource("10_cfb08")]
+transform = Transform3D(-0.707107, 0, 0.7071065, 0, 1, 0, -0.7071065, 0, -0.707107, 0, 0, 1.25)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_Purple" parent="." instance=ExtResource("11_f1bd5")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -30)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure" parent="." instance=ExtResource("12_bf3fb")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, 1.25)
+
+[node name="VFX_Splat_Directional_01_Floor_Extra_02" parent="." instance=ExtResource("13_c8392")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 30, 0, 2.3)
+
+[node name="VFX_Splat_Directional_01_Floor_Rot" parent="." instance=ExtResource("14_0cf7d")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 5, 0, 1.25)
+
+[node name="VFX_Splat_01_Floor_Rot_Extra_02" parent="." instance=ExtResource("15_d3da2")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 65, 0, 1.25)
+
+[node name="VFX_Splat_Directional_01_Floor_Extra" parent="." instance=ExtResource("16_3f3af")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 25, 0, 2.3)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_White" parent="." instance=ExtResource("17_470da")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -40)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_White" parent="." instance=ExtResource("18_b80e4")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -40)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_Yellow" parent="." instance=ExtResource("19_ee213")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -15)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_Green" parent="." instance=ExtResource("20_7db7f")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -10)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_Blue" parent="." instance=ExtResource("21_756ff")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -5)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_Green" parent="." instance=ExtResource("22_73974")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -10)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_Yellow" parent="." instance=ExtResource("23_f7c30")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -15)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_Orange" parent="." instance=ExtResource("24_e8d5c")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -20)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_Pink" parent="." instance=ExtResource("25_3ce82")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -25)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_Blue" parent="." instance=ExtResource("26_76fdd")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -5)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_Black" parent="." instance=ExtResource("27_24475")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -35)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_Green" parent="." instance=ExtResource("28_9d66c")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -10)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_Green" parent="." instance=ExtResource("29_bbecd")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -10)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_Pink" parent="." instance=ExtResource("30_16fc7")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -25)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_Orange" parent="." instance=ExtResource("31_72a5b")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -20)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02" parent="." instance=ExtResource("32_96301")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, 1.25)
+
+[node name="VFX_Splat_01_Floor_Rot" parent="." instance=ExtResource("33_7dc8e")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 40, 0, 1.25)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_Orange" parent="." instance=ExtResource("34_21964")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -20)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_White" parent="." instance=ExtResource("35_03220")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -40)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_Blue" parent="." instance=ExtResource("36_11a1a")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -5)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_Black" parent="." instance=ExtResource("37_63db0")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -35)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure" parent="." instance=ExtResource("38_3f332")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, 2.3)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_Pink" parent="." instance=ExtResource("39_602d0")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -25)
+
+[node name="VFX_Splat_01_Floor" parent="." instance=ExtResource("40_ae7aa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 1.25)
+
+[node name="VFX_Splat_Directional_01_Floor_Bunch" parent="." instance=ExtResource("41_7a112")]
+transform = Transform3D(-0.707107, 0, 0.7071065, 0, 1, 0, -0.7071065, 0, -0.707107, 10, 0, 1.25)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02_Blue" parent="." instance=ExtResource("42_ed7cf")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, -5)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_02" parent="." instance=ExtResource("43_96b50")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 20, 0, 2.3)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_02_Yellow" parent="." instance=ExtResource("44_5536c")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 55, 0, -15)
+
+[node name="VFX_Splat_Directional_01_Floor_GS_Pure_Purple" parent="." instance=ExtResource("45_0fb4f")]
+transform = Transform3D(-1.4142141, 0, 1.414213, 0, 2, 0, -1.414213, 0, -1.4142141, 15, 0, -30)
+
+[node name="VFX_Splat_01_Floor_Rot_GS_Pure_Orange" parent="." instance=ExtResource("46_79c08")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 0, -20)

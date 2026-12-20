@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bt6lxq8ndt3df"
+path="res://.godot/imported/VFX_URP_Post.glsl-42906ac44d8834c1b05836c7a451d66f.res"
+
+[deps]
+
+source_file="res://Vefects/Free Blood VFX/Demo/Resources/Post/VFX_URP_Post.glsl"
+dest_files=["res://.godot/imported/VFX_URP_Post.glsl-42906ac44d8834c1b05836c7a451d66f.res"]
+
+[params]
+

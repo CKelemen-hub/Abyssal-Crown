@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bpsefqbpnosq3"
+path="res://.godot/imported/VFX_URP_Post.glsl-5d9f2f003519dc5cd7daefec90e011d9.res"
+
+[deps]
+
+source_file="res://Vefects/Trails VFX/Demo/Resources/Post/VFX_URP_Post.glsl"
+dest_files=["res://.godot/imported/VFX_URP_Post.glsl-5d9f2f003519dc5cd7daefec90e011d9.res"]
+
+[params]
+

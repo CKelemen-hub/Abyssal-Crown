@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://dewhm4y5dgrpb"]
+
+[ext_resource type="PackedScene" uid="uid://bssvfukdxh5it" path="res://Vefects/Candle VFX/Demo/Resources/VFX_Demo_Environment.tscn" id="1_d3bf9"]
+[ext_resource type="Mesh" uid="uid://bhlyor7i6dadj" path="res://Vefects/Candle VFX/Candles/Candle Stand/Meshes/SM_VFX_Archviz_Candle_Stand_01_Static.tres" id="2_4bde9"]
+[ext_resource type="Material" uid="uid://r3cjhkryyosp" path="res://Vefects/Candle VFX/Candles/Candle Stand/Materials/M_Candle_Stand_01.tres" id="3_3552a"]
+[ext_resource type="PackedScene" uid="uid://jdcrx6e0t4we" path="res://Vefects/Candle VFX/Demo/Resources/Meshes/SM_Vefects_Vexa_Unity_01.tscn" id="4_7b9ed"]
+[ext_resource type="PackedScene" uid="uid://cn6kg3urqjogy" path="res://Vefects/Candle VFX/Candles/Prefabs/Candle Types.tscn" id="5_fde1a"]
+[ext_resource type="PackedScene" uid="uid://c26bve2bhsmal" path="res://Vefects/Candle VFX/Candles/Prefabs/Candle Colors.tscn" id="6_6ceb0"]
+
+[node name="VFX_Candle_Scene_Overview" type="Node3D"]
+
+[node name="VFX_Demo_Environment" parent="." instance=ExtResource("1_d3bf9")]
+
+[node name="_ Geo" type="Node3D" parent="."]
+
+[node name="Stands" type="Node3D" parent="_ Geo"]
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (2)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 1)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 0)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (19)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 4.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (7)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 3.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (11)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 0.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (3)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 1.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (8)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 4)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (13)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 1.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (12)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 1)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (4)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 2)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (18)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 4)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (5)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 2.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (15)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 2.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (6)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 3)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (16)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 3)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (9)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 4.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (14)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 2)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (1)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 0.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (10)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 0)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="SM_VFX_Archviz_Candle_Stand_01 (17)" type="MeshInstance3D" parent="_ Geo/Stands"]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 2.5, 0, 3.5)
+mesh = ExtResource("2_4bde9")
+surface_material_override/0 = ExtResource("3_3552a")
+
+[node name="_ Vexa" type="Node3D" parent="_ Geo"]
+
+[node name="SM_Vefects_Vexa_Unity_01" parent="_ Geo/_ Vexa" instance=ExtResource("4_7b9ed")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 1.25, 0, 6)
+
+[node name="_ Post" type="Node3D" parent="."]
+
+[node name="Main Camera" type="Camera3D" parent="_ Post"]
+transform = Transform3D(-1.0000003, 0, 0, 0, 0.8985491, 0.438873, 0, 0.438873, -0.8985494, 0, 1.173, -0.25)
+fov = 60
+near = 0.01
+far = 1000
+current = true
+
+[node name="Camera" type="Camera3D" parent="_ Post"]
+transform = Transform3D(-0.707107, -0.2418447, 0.6644631, 0.0, 0.9396926, 0.3420201, -0.7071068, 0.2418447, -0.6644633, 2.5, 2.5, -2.5)
+visible = false
+fov = 60
+near = 0.3
+far = 1000
+
+[node name="Candle Types" parent="." instance=ExtResource("5_fde1a")]
+
+[node name="Candle Colors" parent="." instance=ExtResource("6_6ceb0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)

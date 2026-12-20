@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://b07ndrqbaf0vd"
+path="res://.godot/imported/VFX_URP_Post.glsl-dbf8f208c2569825eef79ee72ddbf491.res"
+
+[deps]
+
+source_file="res://Vefects/Easy Impact Frames/Demo/Resources/Post/VFX_URP_Post.glsl"
+dest_files=["res://.godot/imported/VFX_URP_Post.glsl-dbf8f208c2569825eef79ee72ddbf491.res"]
+
+[params]
+

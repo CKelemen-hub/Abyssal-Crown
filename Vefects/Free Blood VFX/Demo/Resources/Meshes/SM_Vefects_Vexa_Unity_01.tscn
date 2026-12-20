@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://b0bgmjjjvqdek"]
+
+[ext_resource type="Mesh" uid="uid://c8qtfbrv4wxsb" path="res://Vefects/Free Blood VFX/Demo/Resources/Meshes/SM_Vefects_Vexa_Unity_01_Static.tres" id="1_b9e73"]
+[ext_resource type="Material" uid="uid://oawhgqpikv8c" path="res://Vefects/Free Blood VFX/Demo/Resources/Materials/M_VFX_Character_Showoff_01.tres" id="2_136ac"]
+[ext_resource type="Material" uid="uid://0k8fwn03p4yx" path="res://Vefects/Free Blood VFX/Demo/Resources/Materials/M_vexa_front_hair_2_retopo_Vexa_hair.tres" id="3_2c69e"]
+[ext_resource type="Material" uid="uid://det6onobylj5q" path="res://Vefects/Free Blood VFX/Demo/Resources/Materials/M_Vexa_Jacket.tres" id="4_093a9"]
+[ext_resource type="Material" uid="uid://b4msa0a1ejsej" path="res://Vefects/Free Blood VFX/Demo/Resources/Materials/M_Vexa_Logo.tres" id="5_ab212"]
+
+[node name="SM_Vefects_Vexa_Unity_01" type="MeshInstance3D"]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
+mesh = ExtResource("1_b9e73")
+cast_shadow = 1
+surface_material_override/0 = ExtResource("2_136ac")
+surface_material_override/1 = ExtResource("3_2c69e")
+surface_material_override/2 = ExtResource("4_093a9")
+surface_material_override/3 = ExtResource("5_ab212")

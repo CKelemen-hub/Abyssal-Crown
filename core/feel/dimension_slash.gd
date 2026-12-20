@@ -9,9 +9,12 @@ const FRACTURE_SHADER := preload("res://core/feel/shaders/fracture.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const RIBBON_SHADER := preload("res://core/feel/shaders/ink_ribbon.gdshader")
 const NEBULA_TEX_PATH := "res://assets/vfx/textures/starry_nebula/starry_nebula_albedo.png"
+const IMPACT_BURST_PATH := "res://Vefects/Easy Impact Frames/VFX/Extra/Particles/VFX_Extra_Eye_Candy_01.tscn"
 
 static var _nebula_tex: Texture2D
 static var _nebula_checked := false
+static var _impact_burst_scene: PackedScene
+static var _impact_burst_checked := false
 
 var _materials: Array[ShaderMaterial] = []
 var _age := 0.0
@@ -263,7 +266,24 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 
 	BurstEffect.ball(parent, chest, 0.42, edge.lerp(Color.WHITE, 0.2), 0.15)
 	FxKit.flash_light(parent, chest, glow, 3.0, 6.0, 0.32)
+	_spawn_impact_burst(fx)
 	return fx
+
+
+static func _spawn_impact_burst(fx: Node3D) -> void:
+	if not _impact_burst_checked:
+		_impact_burst_checked = true
+		if ResourceLoader.exists(IMPACT_BURST_PATH):
+			_impact_burst_scene = load(IMPACT_BURST_PATH) as PackedScene
+	if _impact_burst_scene == null:
+		return
+	var burst := _impact_burst_scene.instantiate() as Node3D
+	if burst == null:
+		return
+	burst.name = "VefectsImpactBurst"
+	burst.position = Vector3.UP * 0.65
+	burst.scale = Vector3.ONE * 0.45
+	fx.add_child(burst)
 
 
 func _process(delta: float) -> void:

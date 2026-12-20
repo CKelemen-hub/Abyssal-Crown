@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://cxqyhftepvh7h"]
+
+[ext_resource type="PackedScene" uid="uid://vsgk30cv2jh7" path="res://Vefects/Free Fire VFX/Scene/Environment/VFX_Demo_Environment.tscn" id="1_9b300"]
+[ext_resource type="PackedScene" uid="uid://qu2yvnr03y5n" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_01.tscn" id="2_a56c0"]
+[ext_resource type="PackedScene" uid="uid://b06k6m7yw0r1t" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Small_Smoke.tscn" id="3_05872"]
+[ext_resource type="PackedScene" uid="uid://dthglxhrbcq68" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Big_Smoke.tscn" id="4_833ff"]
+[ext_resource type="PackedScene" uid="uid://8mcdnq7qst71" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Small_Simple.tscn" id="5_686d2"]
+[ext_resource type="PackedScene" uid="uid://c0k31kl14cf8w" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Big_Simple.tscn" id="6_9344d"]
+[ext_resource type="PackedScene" uid="uid://cj343cief2gwk" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_01_Smoke.tscn" id="7_53c59"]
+[ext_resource type="PackedScene" uid="uid://dhu7vxt5f5wii" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_02_Simple.tscn" id="8_1ace0"]
+[ext_resource type="PackedScene" uid="uid://bntrlrqua7b65" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Small.tscn" id="9_61649"]
+[ext_resource type="PackedScene" uid="uid://bhy84bu2wfqnu" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_01_Simple.tscn" id="10_ac6c1"]
+[ext_resource type="PackedScene" uid="uid://u35e8mhpueb2" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Medium_Simple.tscn" id="11_e137f"]
+[ext_resource type="PackedScene" uid="uid://oc1k57ontftw" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Medium.tscn" id="12_66617"]
+[ext_resource type="PackedScene" uid="uid://dothfbbdo6xq8" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Medium_Smoke.tscn" id="13_0b0f0"]
+[ext_resource type="PackedScene" uid="uid://d01en2qpnpuu7" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_02_Smoke.tscn" id="14_e007d"]
+[ext_resource type="PackedScene" uid="uid://w678udcvjs38" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_Floor_02.tscn" id="15_c0767"]
+[ext_resource type="PackedScene" uid="uid://d3re6v6tgpf8w" path="res://Vefects/Free Fire VFX/Particles/VFX_Fire_01_Big.tscn" id="16_25a40"]
+
+[node name="VFX_Scene_Overview" type="Node3D"]
+
+[node name="Environment" parent="." instance=ExtResource("1_9b300")]
+
+[node name="_ Vexa" parent="Environment"]
+visible = false
+
+[node name="Camera" parent="Environment/_ Post"]
+current = false
+
+[node name="Main Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.898794, 0.4383712, 0, -0.4383712, 0.898794, 0, 8, 10)
+current = true
+fov = 60
+near = 0.3
+far = 1000
+
+[node name="VFX" type="Node3D" parent="."]
+
+[node name="VFX_Fire_Floor_01" parent="VFX" instance=ExtResource("2_a56c0")]
+
+[node name="VFX_Fire_01_Small_Smoke" parent="VFX" instance=ExtResource("3_05872")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -20)
+
+[node name="VFX_Fire_01_Big_Smoke" parent="VFX" instance=ExtResource("4_833ff")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -40)
+
+[node name="VFX_Fire_01_Small_Simple" parent="VFX" instance=ExtResource("5_686d2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -20)
+
+[node name="VFX_Fire_01_Big_Simple" parent="VFX" instance=ExtResource("6_9344d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -40)
+
+[node name="VFX_Fire_Floor_01_Smoke" parent="VFX" instance=ExtResource("7_53c59")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+
+[node name="VFX_Fire_Floor_02_Simple" parent="VFX" instance=ExtResource("8_1ace0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+
+[node name="VFX_Fire_01_Small" parent="VFX" instance=ExtResource("9_61649")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+
+[node name="VFX_Fire_Floor_01_Simple" parent="VFX" instance=ExtResource("10_ac6c1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+
+[node name="VFX_Fire_01_Medium_Simple" parent="VFX" instance=ExtResource("11_e137f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -30)
+
+[node name="VFX_Fire_01_Medium" parent="VFX" instance=ExtResource("12_66617")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+
+[node name="VFX_Fire_01_Medium_Smoke" parent="VFX" instance=ExtResource("13_0b0f0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -30)
+
+[node name="VFX_Fire_Floor_02_Smoke" parent="VFX" instance=ExtResource("14_e007d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+
+[node name="VFX_Fire_Floor_02" parent="VFX" instance=ExtResource("15_c0767")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="VFX_Fire_01_Big" parent="VFX" instance=ExtResource("16_25a40")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40)

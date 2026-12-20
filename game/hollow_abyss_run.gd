@@ -12,6 +12,8 @@ extends Node3D
 
 const SELECT_SCENE := "res://game/character_select.tscn"
 const THIS_SCENE := "res://game/hollow_abyss.tscn"
+const BGM_GAUNTLET := "res://assets/audio/music/boss_pack/loops/1_abyssal_tyrant_loop.ogg"
+const BGM_BOSS := "res://assets/audio/music/boss_pack/loops/2_soulrend_sovereign_loop.ogg"
 
 var player: Player
 var camera: FollowCamera
@@ -31,6 +33,8 @@ var victory := false
 var _gauntlet_enemies: Array[Enemy] = []
 var _boss_enemy: Enemy
 var _gauntlet_hint_shown := false
+var _bgm: AudioStreamPlayer
+var _bgm_tween: Tween
 
 
 func _ready() -> void:
@@ -59,6 +63,10 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind_player(player)
+
+	_bgm = AudioStreamPlayer.new()
+	_bgm.name = "BGM"
+	add_child(_bgm)
 
 	_spawn_open_world_packs()
 	hud.show_message("Hollow Abyss", "%s enters the Start Room.\nFollow the Corridor east to the Gauntlet Room, then face The Hollow Sovereign in the Boss Arena." % player.champion.display_name, 5.0)
@@ -116,6 +124,7 @@ func _start_archive_gauntlet() -> void:
 	map.set_gauntlet_sealed(true)
 	map.set_rune_doors_state(HollowAbyssMap.RuneDoors.ACTIVE)
 	hud.show_message("Gauntlet Room — Sealed!", "The rune door seals the Gauntlet Room!\nSurvive 2 gauntlet waves to break the seal.", 3.8)
+	_play_bgm(BGM_GAUNTLET, -10.0)
 	_spawn_gauntlet_wave(1)
 
 
@@ -142,6 +151,7 @@ func _start_boss_encounter() -> void:
 	_boss_enemy = _spawn_enemy(Enemy.from_boss(boss_data, player), HollowAbyssMap.BOSS_SPAWN, true)
 	hud.bind_boss(_boss_enemy, boss_data.title)
 	hud.show_message("Region Boss", "THE HOLLOW SOVEREIGN\nDefeat him to unlock the Frozen Alps.", 4.5)
+	_play_bgm(BGM_BOSS, -8.0)
 	_update_quest()
 
 
@@ -183,6 +193,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	if boss_started and enemy == _boss_enemy:
 		run_over = true
 		victory = true
+		_stop_bgm(1.4)
 		hud.clear_boss()
 		map.set_boss_sealed(false)
 		map.show_region_portal()
@@ -196,8 +207,49 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _on_player_died() -> void:
 	run_over = true
 	victory = false
+	_stop_bgm(1.0)
 	hud.set_quest("Fallen in the Hollow Abyss   Space / R to restart")
 	hud.show_message("System", "%s has fallen in the Hollow Abyss.\nPress Space or R to try again, or Esc for champion select." % player.champion.display_name, 30.0)
+
+
+func _play_bgm(path: String, target_db: float, fade_in: float = 0.8) -> void:
+	if _bgm == null or not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	if _bgm_tween:
+		_bgm_tween.kill()
+	if _bgm.playing and _bgm.stream == stream:
+		_bgm_tween = create_tween()
+		_bgm_tween.tween_property(_bgm, "volume_db", target_db, fade_in).set_ease(Tween.EASE_OUT)
+		return
+	if _bgm.playing:
+		_bgm_tween = create_tween()
+		_bgm_tween.tween_property(_bgm, "volume_db", -36.0, 0.45).set_ease(Tween.EASE_IN)
+		_bgm_tween.tween_callback(func() -> void:
+			_bgm.stream = stream
+			_bgm.play()
+		)
+		_bgm_tween.tween_property(_bgm, "volume_db", target_db, fade_in).set_ease(Tween.EASE_OUT)
+	else:
+		_bgm.stream = stream
+		_bgm.volume_db = -36.0
+		_bgm.play()
+		_bgm_tween = create_tween()
+		_bgm_tween.tween_property(_bgm, "volume_db", target_db, fade_in).set_ease(Tween.EASE_OUT)
+
+
+func _stop_bgm(fade_out: float = 1.2) -> void:
+	if _bgm == null or not _bgm.playing:
+		return
+	if _bgm_tween:
+		_bgm_tween.kill()
+	_bgm_tween = create_tween()
+	_bgm_tween.tween_property(_bgm, "volume_db", -40.0, fade_out).set_ease(Tween.EASE_IN)
+	_bgm_tween.tween_callback(_bgm.stop)
 
 
 func _update_quest() -> void:

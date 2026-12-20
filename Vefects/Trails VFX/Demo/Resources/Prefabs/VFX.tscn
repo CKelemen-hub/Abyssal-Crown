@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://38geok3javdf"]
+
+[ext_resource type="Script" uid="uid://cfy6w2qvqf7vo" path="res://Vefects/Trails VFX/Demo/Scripts/Demo_TurningAround.gd" id="1_18ccf"]
+[ext_resource type="PackedScene" uid="uid://dpxbxa20476wn" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Cosmos.tscn" id="2_0f3fc"]
+[ext_resource type="PackedScene" uid="uid://bmd8mruus24su" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Dark.tscn" id="3_c2909"]
+[ext_resource type="PackedScene" uid="uid://nlhhbhr1qj6b" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Earth.tscn" id="4_f24c8"]
+[ext_resource type="PackedScene" uid="uid://cjbj4xvt7xa5h" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Electric.tscn" id="5_45986"]
+[ext_resource type="PackedScene" uid="uid://cmkpxi1ngpr2t" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Fire.tscn" id="6_c0e64"]
+[ext_resource type="PackedScene" uid="uid://fqpysxcr5y0h" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Ice.tscn" id="7_bb3c9"]
+[ext_resource type="PackedScene" uid="uid://in1dhuj4mqj3" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Nature.tscn" id="8_a8ab1"]
+[ext_resource type="PackedScene" uid="uid://xeasl2ojeocb" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Sound.tscn" id="9_5481a"]
+[ext_resource type="PackedScene" uid="uid://crpiivo6x60ww" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Void.tscn" id="10_59ada"]
+[ext_resource type="PackedScene" uid="uid://j5ych02ba10d" path="res://Vefects/Trails VFX/VFX/Particles/VFX_Trail_Water.tscn" id="11_847ef"]
+
+[node name="VFX" type="Node3D"]
+
+[node name="Cosmos" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Cosmos" parent="Cosmos" instance=ExtResource("2_0f3fc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Dark" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Dark" parent="Dark" instance=ExtResource("3_c2909")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Earth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Earth" parent="Earth" instance=ExtResource("4_f24c8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Electric" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Electric" parent="Electric" instance=ExtResource("5_45986")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Fire" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Fire" parent="Fire" instance=ExtResource("6_c0e64")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Ice" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Ice" parent="Ice" instance=ExtResource("7_bb3c9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Nature" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Nature" parent="Nature" instance=ExtResource("8_a8ab1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Sound" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Sound" parent="Sound" instance=ExtResource("9_5481a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Void" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Void" parent="Void" instance=ExtResource("10_59ada")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Water" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 1, 0)
+script = ExtResource("1_18ccf")
+rot_speed_x = 0
+rot_speed_y = 1
+rot_speed_z = 0
+global_speed = 100
+
+[node name="VFX_Trail_Water" parent="Water" instance=ExtResource("11_847ef")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)

@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://vsgk30cv2jh7"]
+
+[ext_resource type="Shader" uid="uid://v156p11aajme" path="res://Vefects/Free Fire VFX/Scene/Environment/Shaders/SH_VFX_Demo_Sky.gdshader" id="1_f5950"]
+[ext_resource type="Texture2D" uid="uid://vtfxnqpqtnmg" path="res://Vefects/Free Fire VFX/Scene/Environment/Textures/Asset_VFX_Sky.exr" id="2_f4c4d"]
+[ext_resource type="Texture2D" uid="uid://b8g4t52iheaqw" path="res://Vefects/Free Fire VFX/Scene/Environment/Textures/T_VFX_Lush_HDRI_01_R_225.exr" id="3_d3094"]
+[ext_resource type="Script" uid="uid://11o4cmamvlxd" path="res://Vefects/Free Fire VFX/Scene/Post/VFX_URP_Post.gd" id="4_64dc5"]
+[ext_resource type="Texture2D" uid="uid://bay4lv6ghmuy0" path="res://Vefects/Free Fire VFX/Scene/Post/Asset_VFX_URP_Display_LUT.exr" id="5_6cf99"]
+[ext_resource type="ArrayMesh" uid="uid://4sp7ned01wbh" path="res://Vefects/Free Fire VFX/Scene/Environment/Meshes/Unity_Plane.res" id="6_b87fb"]
+[ext_resource type="Material" uid="uid://cto63vsd8xvna" path="res://Vefects/Free Fire VFX/Scene/Environment/Materials/M_Vefects_Grid_01.tres" id="7_67aa5"]
+[ext_resource type="ArrayMesh" uid="uid://bx7l4tq5jvb13" path="res://Vefects/Free Fire VFX/Scene/Environment/Meshes/SM_Vefects_Vexa_Unity_01.res" id="8_dc90f"]
+[ext_resource type="Material" uid="uid://b6r5dpe48j8gk" path="res://Vefects/Free Fire VFX/Scene/Environment/Materials/M_Vexa_Body.tres" id="9_1cb44"]
+[ext_resource type="Material" uid="uid://c3ip5se85m02h" path="res://Vefects/Free Fire VFX/Scene/Environment/Materials/M_vexa_front_hair_2_retopo_Vexa_hair.tres" id="10_036a1"]
+[ext_resource type="Material" uid="uid://x61fnh1ch7xi" path="res://Vefects/Free Fire VFX/Scene/Environment/Materials/M_Vexa_Jacket.tres" id="11_a4aed"]
+[ext_resource type="Material" uid="uid://c8ajcpvypwarh" path="res://Vefects/Free Fire VFX/Scene/Environment/Materials/M_Vexa_Logo.tres" id="12_c0bda"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_82a49"]
+shader = ExtResource("1_f5950")
+shader_parameter/background = ExtResource("2_f4c4d")
+shader_parameter/reflection = ExtResource("3_d3094")
+shader_parameter/reflection_intensity = 1.333
+
+[sub_resource type="Sky" id="Sky_b8950"]
+sky_material = SubResource("ShaderMaterial_82a49")
+radiance_size = 2
+process_mode = 1
+
+[sub_resource type="Environment" id="Environment_5ea0c"]
+background_mode = 2
+sky = SubResource("Sky_b8950")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.5, 0.5, 1)
+ambient_light_energy = 1
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 1
+tonemap_mode = 0
+tonemap_exposure = 1.0
+glow_enabled = false
+ssao_enabled = true
+ssao_radius = 0.3
+ssao_intensity = 2
+ssao_light_affect = 0.25
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_f746b"]
+script = ExtResource("4_64dc5")
+bloom_enabled = true
+bloom_threshold = 1
+bloom_intensity = 1
+bloom_scatter = 0.5
+bloom_high_quality_filtering = true
+tonemap_aces = true
+display_lut = ExtResource("5_6cf99")
+chromatic_aberration = 0.169
+vignette_intensity = 0.15
+vignette_smoothness = 1
+
+[sub_resource type="Compositor" id="Compositor_affac"]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_f746b")])
+
+[node name="VFX_Demo_Environment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_5ea0c")
+compositor = SubResource("Compositor_affac")
+
+[node name="_ Lights" type="Node3D" parent="."]
+
+[node name="Directional Light" type="DirectionalLight3D" parent="_ Lights"]
+transform = Transform3D(1, 0, 0, 0, -0.7071069, 0.7071068, 0, -0.7071068, -0.7071069, 0, 2, 0)
+light_color = Color(1.0, 1.0, 1.0, 1)
+light_energy = 3.14
+light_specular = 1.0
+shadow_enabled = true
+shadow_opacity = 1
+directional_shadow_max_distance = 50
+directional_shadow_split_1 = 0.123
+directional_shadow_split_2 = 0.2926
+directional_shadow_split_3 = 0.536
+directional_shadow_blend_splits = true
+
+[node name="_ Post" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="_ Post"]
+transform = Transform3D(-0.707107, -0.2418447, 0.6644631, 0.0, 0.9396926, 0.3420201, -0.7071068, 0.2418447, -0.6644633, 2.5, 2.5, -2.5)
+current = true
+fov = 60
+near = 0.3
+far = 1000
+
+[node name="_ Geo" type="Node3D" parent="."]
+
+[node name="Plane" type="MeshInstance3D" parent="_ Geo"]
+transform = Transform3D(300, 0, 0, 0, 300, 0, 0, 0, 300, 0, 0, 0)
+mesh = ExtResource("6_b87fb")
+material_override = ExtResource("7_67aa5")
+cast_shadow = 1
+
+[node name="_ Vexa" type="Node3D" parent="."]
+
+[node name="SM_Vefects_Vexa_Unity_01" type="MeshInstance3D" parent="_ Vexa"]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
+mesh = ExtResource("8_dc90f")
+cast_shadow = 1
+surface_material_override/0 = ExtResource("9_1cb44")
+surface_material_override/1 = ExtResource("10_036a1")
+surface_material_override/2 = ExtResource("11_a4aed")
+surface_material_override/3 = ExtResource("12_c0bda")
+
+[node name="_ VFX" type="Node3D" parent="."]

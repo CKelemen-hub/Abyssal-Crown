@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://bwadmhyh3pam7"]
+
+[ext_resource type="PackedScene" uid="uid://coehcq7l8tspf" path="res://Vefects/Candle VFX/Flames/Particles/VFX_Candle_Flame_01.tscn" id="1_0987d"]
+[ext_resource type="Mesh" uid="uid://ckgcyit454s06" path="res://Vefects/Candle VFX/Candles/Melted Candle/Meshes/SM_Melted_Candle_05_No_Wick_Static.tres" id="2_03ecd"]
+[ext_resource type="Material" uid="uid://cnsfj653kvaoq" path="res://Vefects/Candle VFX/Shared/Materials/M_VFX_Candle_Wax_VC_10_Mesh.tres" id="3_59d3d"]
+[ext_resource type="Material" uid="uid://cp8flywskl5pw" path="res://Vefects/Candle VFX/Shared/Materials/M_VFX_Candle_Wax_00_Mesh.tres" id="4_18b76"]
+[ext_resource type="Material" uid="uid://belxjf588ttew" path="res://Vefects/Candle VFX/Candles/Arcvhiz Glass Candle/Materials/M_VFX_Glass_01_Mesh.tres" id="5_6d07d"]
+[ext_resource type="Mesh" uid="uid://dofdj6qb2836q" path="res://Vefects/Candle VFX/Candles/Wick/Meshes/SM_Candle_Wick_01_Static.tres" id="6_86069"]
+[ext_resource type="Material" uid="uid://cfhqhp30al2e6" path="res://Vefects/Candle VFX/Candles/Wick/Materials/M_VFX_Wick_01_Mesh.tres" id="7_6f3e9"]
+[ext_resource type="PackedScene" uid="uid://cj163b0e7hmmt" path="res://Vefects/Candle VFX/Smoke/Particles/VFX_Candle_Smoke_01.tscn" id="8_8ec36"]
+[ext_resource type="PackedScene" uid="uid://bw5rpcii0y65t" path="res://Vefects/Candle VFX/Flames/Prefabs/Candle Point Light.tscn" id="9_3c376"]
+[ext_resource type="PackedScene" uid="uid://b0erq6ka5ap7w" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/SFX_Vefects_Candle_Crackling_Loop_01_9797d8.tscn" id="10_6722c"]
+
+[node name="Vefects Candle 10" type="Node3D"]
+
+[node name="VFX_Candle_Flame_01" parent="." instance=ExtResource("1_0987d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0055, 0.0575, -0.0064001)
+
+[node name="Candle" type="MeshInstance3D" parent="."]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, 0, 0, 0)
+mesh = ExtResource("2_03ecd")
+surface_material_override/0 = ExtResource("3_59d3d")
+surface_material_override/1 = ExtResource("4_18b76")
+surface_material_override/2 = ExtResource("5_6d07d")
+
+[node name="Wick" type="MeshInstance3D" parent="."]
+transform = Transform3D(100, 0, 0, 0, -5.3e-06, -100.0000053, 0, 100.0000053, -5.3e-06, -0.0055, 0.0119, -0.0064)
+mesh = ExtResource("6_86069")
+surface_material_override/0 = ExtResource("7_6f3e9")
+surface_material_override/1 = ExtResource("5_6d07d")
+surface_material_override/2 = ExtResource("5_6d07d")
+
+[node name="VFX_Candle_Smoke_01" parent="." instance=ExtResource("8_8ec36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0055, 0.058, -0.0064001)
+
+[node name="Candle Point Light" parent="." instance=ExtResource("9_3c376")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="SFX_Vefects_Candle_Crackling_Loop_01" parent="." instance=ExtResource("10_6722c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0906, 0)

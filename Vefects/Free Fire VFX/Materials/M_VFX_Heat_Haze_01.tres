@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://csquph4tq0ak3"]
+
+[ext_resource type="Shader" uid="uid://b8uuhcubd4hq2" path="res://Vefects/Free Fire VFX/Shaders/SH_Vefects_VFX_URP_Heat_Haze_01.gdshader" id="1_9d34c"]
+[ext_resource type="Texture2D" uid="uid://bih8cnmwmq02o" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Ash_01.tga" id="2_4000f"]
+[ext_resource type="Texture2D" uid="uid://d0hmiij3ddv8y" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Noise_04.tga" id="3_20107"]
+
+[resource]
+shader = ExtResource("1_9d34c")
+shader_parameter/texture_map = ExtResource("2_4000f")
+shader_parameter/texture_st = Vector4(1, 1, 0, 0)
+shader_parameter/texture_channel = Vector4(0, 1, 0, 0)
+shader_parameter/distortion_strength = 1
+shader_parameter/dissolve_mask = ExtResource("3_20107")
+shader_parameter/dissolve_uv_s = Vector2(0, 0)
+shader_parameter/dissolve_uv_p = Vector2(0, 0)

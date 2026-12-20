@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://csl2ndie18jvx"]
+
+[ext_resource type="Shader" uid="uid://bnqo6ppydrtnq" path="res://Vefects/Tentacles VFX/Shared/Shaders/SH_Vefects_VFX_URP_Goo_01.gdshader" id="1_ea0b3"]
+[ext_resource type="Texture2D" uid="uid://dbgw17haxv8dl" path="res://Vefects/Tentacles VFX/VFX/Shared/Textures/T_VFX_Noise_04.tga" id="2_d0a7c"]
+[ext_resource type="Texture2D" uid="uid://caonm0r4mcpel" path="res://Vefects/Tentacles VFX/VFX/Shared/Textures/T_VFX_Noise_04_N.tga" id="3_84865"]
+
+[resource]
+shader = ExtResource("1_ea0b3")
+shader_parameter/color01 = Color(0.234, 0.234, 0.234, 1)
+shader_parameter/color02 = Color(0.106, 0.106, 0.106, 1)
+shader_parameter/color03 = Color(0.2705617, 0, 1, 1)
+shader_parameter/color_fresnel = Color(0.6262116, 0.4292453, 1, 1)
+shader_parameter/hue_shift = 0
+shader_parameter/emission = 1
+shader_parameter/specular = 0.01
+shader_parameter/smoothness_min = 0.8
+shader_parameter/smoothness_max = 1
+shader_parameter/noise_texture = ExtResource("2_d0a7c")
+shader_parameter/noise_texture_sampling = Vector3i(0, 0, 1)
+shader_parameter/noise_texture_scale = Vector4(3, 1, 0, 0)
+shader_parameter/noise_texture_pan = Vector4(0.1, 0.4, 0, 0)
+shader_parameter/noise_texture_normal = ExtResource("3_84865")
+shader_parameter/noise_texture_normal_sampling = Vector3i(0, 0, 1)
+shader_parameter/normal_intensity = 1
+shader_parameter/noise_texture_distortion = ExtResource("2_d0a7c")
+shader_parameter/noise_texture_distortion_sampling = Vector3i(0, 0, 1)
+shader_parameter/noise_texture_distortion_scale = Vector4(3, 1, 0, 0)
+shader_parameter/noise_texture_distortion_pan = Vector4(-0.05, 0.5, 0, 0)
+shader_parameter/noise_distortion_lerp = 0.1
+shader_parameter/fresnel_scale = 0.3
+shader_parameter/fresnel_power = 2
+shader_parameter/fresnel_bias = 0
+shader_parameter/wpo_intensity1 = 0.5
+shader_parameter/wpo_sine_time = 2.2
+shader_parameter/wpo_sine_intensity = 0.1
+shader_parameter/wpo_min = -0.3
+shader_parameter/wpo_max = 0.3
+shader_parameter/wpo_band_erosion = 0.2
+shader_parameter/wpo_band_erosion_smoothness = 0.5

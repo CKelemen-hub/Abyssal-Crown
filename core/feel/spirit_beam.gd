@@ -19,6 +19,8 @@ const DRAGON_SCALE_METALLIC_PATH := "res://assets/vfx/textures/armored_dragon_sc
 const DRAGON_ALBEDO_PATH := "res://assets/vfx/textures/storm_dragon_albedo.png"
 const DRAGON_NORMAL_PATH := "res://assets/vfx/textures/storm_dragon_normal.png"
 const DRAGON_EMISSION_PATH := "res://assets/vfx/textures/storm_dragon_emission.png"
+const VEFECTS_ZAP_PATH := "res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_02_Blue.tscn"
+const VEFECTS_WIND_PATH := "res://Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_02_Fast.tscn"
 const SHOOT_TIME := 0.08
 const BEAM_FADE := 0.16
 const GROUND_FADE := 0.45
@@ -119,6 +121,13 @@ func _build(accent: Color) -> void:
 
 	# Stylized translucent dragon-head projection roaring at the muzzle.
 	_build_dragon_muzzle(accent)
+
+	# Vefects AAA particles: electric burst at the dragon-head muzzle + subtle wind gust ring around beam origin.
+	var zap_scale := clampf(_width * 0.24, 0.22, 0.45)
+	_spawn_vefects(_dragon_head, VEFECTS_ZAP_PATH, Vector3(0.0, 0.0, -0.35), Vector3.ONE * zap_scale)
+	var wind_xz := clampf(_width * 0.032, 0.03, 0.07)
+	var wind_y := clampf(_width * 0.04, 0.035, 0.08)
+	_spawn_vefects(_beam_root, VEFECTS_WIND_PATH, Vector3(0.0, -0.35, -0.4), Vector3(wind_xz, wind_y, wind_xz))
 
 	# Electrified floor cracks along the beam path.
 	if _ground_duration > 0.0:
@@ -243,6 +252,35 @@ static func _apply_mat(node: Node, mat: Material) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for child in node.get_children():
 		_apply_mat(child, mat)
+
+
+static func _spawn_vefects(parent_node: Node3D, path: String, local_pos: Vector3, scale_v: Vector3) -> Node3D:
+	if parent_node == null or not ResourceLoader.exists(path):
+		return null
+	var scene: PackedScene = load(path)
+	if scene == null:
+		return null
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return null
+	var vfx := inst as Node3D
+	vfx.position = local_pos
+	vfx.scale = scale_v
+	parent_node.add_child(vfx)
+	_activate_vefects_particles(vfx)
+	return vfx
+
+
+static func _activate_vefects_particles(node: Node) -> void:
+	if node is GPUParticles3D:
+		var p := node as GPUParticles3D
+		if p.visible:
+			if p.one_shot:
+				p.restart()
+			p.emitting = true
+	for child in node.get_children():
+		_activate_vefects_particles(child)
 
 
 func _process(delta: float) -> void:

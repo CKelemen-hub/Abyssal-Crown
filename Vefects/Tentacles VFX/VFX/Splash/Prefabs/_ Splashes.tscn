@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://c5fe1g8pfq6nh"]
+
+[ext_resource type="PackedScene" uid="uid://brvila8jvwxhc" path="res://Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_01.tscn" id="1_20c92"]
+[ext_resource type="PackedScene" uid="uid://wi0rhvht1dr7" path="res://Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_01_Loop.tscn" id="2_8ae4c"]
+[ext_resource type="PackedScene" uid="uid://s4is55qe4qja" path="res://Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_04.tscn" id="3_4ec38"]
+[ext_resource type="PackedScene" uid="uid://nqrsbi30my6g" path="res://Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_03.tscn" id="4_e9298"]
+[ext_resource type="PackedScene" uid="uid://duw4jmy01bfix" path="res://Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_04_Loop.tscn" id="5_69545"]
+[ext_resource type="PackedScene" uid="uid://diql26x1bf1fg" path="res://Vefects/Tentacles VFX/VFX/Splash/Prefabs/VFX_Splash_03_Loop.tscn" id="6_86140"]
+
+[node name="_ Splashes" type="Node3D"]
+
+[node name="VFX_Splash_01" parent="." instance=ExtResource("1_20c92")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.46, -0.1)
+
+[node name="VFX_Splash_02_Loop" parent="." instance=ExtResource("2_8ae4c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, -6.81)
+
+[node name="VFX_Splash_04" parent="." instance=ExtResource("3_4ec38")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.5, -6.6)
+
+[node name="VFX_Splash_03" parent="." instance=ExtResource("4_e9298")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.5, -6.6)
+
+[node name="VFX_Splash_04_Loop" parent="." instance=ExtResource("5_69545")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.5, -6.6)
+
+[node name="VFX_Splash_03_Loop" parent="." instance=ExtResource("6_86140")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.5, -6.6)
+
+[node name="VFX_Splash_01_Loop" parent="." instance=ExtResource("2_8ae4c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.548, -6.6)

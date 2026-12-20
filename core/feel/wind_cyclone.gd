@@ -6,6 +6,7 @@ extends Node3D
 
 const SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
+const VEFECTS_WIND_PATH := "res://Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_02_Fast.tscn"
 const FADE_IN := 0.08
 
 var _materials: Array[ShaderMaterial] = []
@@ -127,6 +128,9 @@ static func spawn(parent: Node, position: Vector3, radius: float, height: float,
 	var swirl := FxKit.shader_material(SWIRL_SHADER, {"color": color, "core_color": core, "energy": 1.4, "seed": randf()})
 	FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.6), swirl)
 	fx._materials.append(swirl)
+	var wind_xz := maxf(radius * 0.014, 0.025)
+	var wind_y := maxf(height * 0.04, 0.06)
+	_spawn_vefects(fx, VEFECTS_WIND_PATH, Vector3(0.0, 0.15, 0.0), Vector3(wind_xz, wind_y, wind_xz))
 	var s := FxKit.Burst.new()
 	s.amount = 16
 	s.lifetime = fx._duration
@@ -189,3 +193,32 @@ func _process(delta: float) -> void:
 		scale = Vector3(lerpf(0.3, 1.0, g), lerpf(0.5, 1.0, g), lerpf(0.3, 1.0, g))
 	if _age >= _duration:
 		queue_free()
+
+
+static func _spawn_vefects(parent_node: Node3D, path: String, local_pos: Vector3, scale_v: Vector3) -> Node3D:
+	if parent_node == null or not ResourceLoader.exists(path):
+		return null
+	var scene: PackedScene = load(path)
+	if scene == null:
+		return null
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return null
+	var vfx := inst as Node3D
+	vfx.position = local_pos
+	vfx.scale = scale_v
+	parent_node.add_child(vfx)
+	_activate_vefects_particles(vfx)
+	return vfx
+
+
+static func _activate_vefects_particles(node: Node) -> void:
+	if node is GPUParticles3D:
+		var p := node as GPUParticles3D
+		if p.visible:
+			if p.one_shot:
+				p.restart()
+			p.emitting = true
+	for child in node.get_children():
+		_activate_vefects_particles(child)

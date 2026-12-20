@@ -12,7 +12,7 @@
 
 **Hollow Abyss** is the first Primordial Alien extraction nexus beneath Takamagahara-IX — a sunken pre-invasion archive and ritual complex choked by glowing cyan extraction runes, corrupted roots, and toxic violet seepage.
 
-- **What is happening here:** **The Hollow Sovereign**, a lieutenant of the Primordial Vanguard, has locked the subterranean ley-lines into a siphon grid, guarded by **Abyss Juggernauts**, **Abyss Revenants**, and **Void Wraiths**. Somewhere ahead in the extraction chain lies **Yamata no Orochi's** trail — and beyond the Sovereign's cathedral waits the glacial breach into the **Frozen Alps**.
+- **What is happening here:** **The Hollow Sovereign**, a lieutenant of the Primordial Vanguard, has locked the subterranean ley-lines into a siphon grid, guarded by **Abyssal Juggernauts**, **Soul-Flame Revenants**, and **Abyssal Wraiths**, alongside petrified cathedral wardens and warped corridor stalkers. Somewhere ahead in the extraction chain lies **Yamata no Orochi's** trail — and beyond the Sovereign's cathedral waits the glacial breach into the **Frozen Alps**.
 - **Dual-Lens Summary:**
   - **`storm` (Susanoo & Kushinadahime):** Tracing a fresh **Cursed Seal / Orochi Scale** signature down from Blossom Pond to break the Vanguard's hold and push toward Orochi before Kushinadahime's spirit thins further.
   - **`shadow` (Veyrath, the Void Ripper):** Following the densest concentration of Primordial Vanguard essence beneath the pond — clearing the fodder packs to claim the lieutenant's core.
@@ -43,7 +43,7 @@
 ---
 
 ### Room 2: Corridor
-- **Stitch Layout (`R-9`):** Broken abyssal stone pillars, cracked rubble clusters, iron-banded barrels, archive bookshelves, enemy packs (T1/T2 **Abyss Juggernaut**, **Abyss Revenant**, **Void Wraith**).
+- **Stitch Layout (`R-9`):** Broken abyssal stone pillars, cracked rubble clusters, iron-banded barrels, archive bookshelves, enemy packs (T1/T2 **Abyssal Juggernaut**, **Soul-Flame Revenant**, **Abyssal Wraith**), plus elite **Abyssal Hound / Three-Headed Maw** stalkers patrolling the deeper alcoves.
 - **Narrative Beat:** First sustained clash with Primordial Vanguard troops; showcases the champions' contrasting philosophies mid-combat.
 - **Mid-Corridor Trigger (`trigger_ha_corridor_midpoint`, after first enemy pack is cleared):**
   - **`storm`:**
@@ -94,11 +94,23 @@
 
 ---
 
-## 3. Enemy Archetype Lore Notes (Hollow Abyss)
+## 3. Canonical Bestiary, Summons & Ambient Fauna (Hollow Abyss)
 
-| Archetype ID | Name | Role under the Abyssal Crown |
-|---|---|---|
-| `abyss_juggernaut` | **Abyss Juggernaut** | Heavy breach-hulk grown from compressed obsidian and harvested bone; crushes native resistance around extraction pylons. |
-| `abyss_revenant` | **Abyss Revenant** | Husk of a fallen planetary defender rewired by cyan Vanguard runes to patrol corridors and guard supply crates. |
-| `void_wraith` | **Void Wraith** | Siphon-wisp that flays ambient essence from sanctuaries and funnels it back toward the Boss Arena core. |
-| `sovereign` | **The Hollow Sovereign** | Primordial Vanguard Lieutenant. Warden of Hollow Abyss; holds an **Abyssal Crown Fragment** and guards the ley-line conduit to the **Frozen Alps**. |
+### 3.1 Core Primordial Vanguard Roster
+
+| Archetype ID | Name | Model Asset | Tier | Role under the Abyssal Crown |
+|---|---|---|---|---|
+| `abyss_juggernaut` | **Abyssal Juggernaut** | `assets/characters/abyss_juggernaut/juggernaut.glb` | T1 / T2 | Heavy breach-hulk grown from compressed obsidian and harvested bone; crushes native resistance around extraction pylons. |
+| `abyss_revenant` | **Soul-Flame Revenant** | `assets/characters/abyss_revenant/revenant.glb` | T1 / T2 | Husk of a fallen planetary defender rewired by cyan soul-flame runes to patrol corridors and guard supply crates. |
+| `abyss_wraith` | **Abyssal Wraith** | `assets/characters/abyss_wraith/wraith.glb` | T1 / T2 | Siphon-wisp that flays ambient essence from sanctuaries and funnels it back toward the Boss Arena core. |
+| `sovereign` | **The Hollow Sovereign** | `assets/characters/sovereign/sovereign.glb` | Region Boss | Primordial Vanguard Lieutenant. Warden of Hollow Abyss; holds an **Abyssal Crown Fragment** and guards the ley-line conduit to the **Frozen Alps**. |
+
+### 3.2 Bestiary, Summons & Ambient Fauna
+
+| Creature ID | Name | Model Asset | Role / Placement | Lore & Tactical Function |
+|---|---|---|---|---|
+| `abyssal_stone_wolf` | **Abyssal Stone Wolf** | `assets/characters/cindergate/sol_brute.glb` | Shadow Summon / Pack Hound | Chiseled obsidian-and-ash hound manifested as **Veyrath's** fallback **Shadow Soldier** summon (and encountered as stray Vanguard pack-hounds in ruined halls); tears through staggered flanks in silence. |
+| `cathedral_stone_gargoyle` | **Cathedral Stone Gargoyle** | `assets/models/creatures/stone_gargoyle.glb` *(2.4 m)* | Petrified Warden (Gauntlet / Boss Arena) | Pre-invasion archive statues hijacked by Vanguard cyan runes; perch motionless atop broken arches and gothic columns until extraction lockdowns wake them to dive on intruders. |
+| `abyssal_hound_maw` | **Abyssal Hound / Three-Headed Maw** | `assets/models/creatures/cerberus.glb` *(2.0 m)* | T2/T3 Elite Corridor Stalker | Three-headed siphon beast bred by the Vanguard to hunt survivors through the **Corridor** and **Gauntlet Room**; snaps at fleeing targets from three angles to prevent escape. |
+| `dusk_raven` | **Dusk Raven** | `assets/characters/cindergate/volant_corbeau.glb` | Ambient Fauna / Omen | Shadow-feathered carrion bird roosting among the **Start Room** arches and **Corridor** bookshelves; scatters silently when a champion enters, echoing the sanctuary's fall. |
+| `soul_lantern_wisp` | **Soul Lantern Wisp** | `assets/characters/cindergate/volant_lanterne.glb` | Ambient / Sentinel Spirit | Pale, flickering remnant of a harvested shrine-keeper bound to iron soul-lantern stands and arcane lecterns; drifts along safe thresholds and dims whenever the Vanguard siphon surges. |

@@ -77,7 +77,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
-## Current state (2026-12-20, 15:55, handover written by Gemini)
+## Current state (2026-12-20, 17:02, handover written by Gemini)
 
 Claude and Gemini both work in this folder, often one after the other when
 usage runs out. **Keep this section and `docs/README.md` current before you
@@ -98,7 +98,17 @@ stop**, so the next assistant can pick up from here.
 - **Title screen and cut-ins:** per-champion title videos and the ultimate cut-in (`.ogv` in `assets/cutscenes/`), `CutsceneOverlay`.
 - **Audio:** stylised combat sound effects and an `Sfx` player.
 - **Textures & 4K PBR upgrade (Gemini):** Installed `addons/blendkit/` (`blendkit-godot_v0.7.2`); extracted & imported 7 new 4K PBR packs (`armored_dragon_scales`, `python_snake_skin`, `forest_moss`, `dry_grass`, `natural_leather`, `linen_slub`, `wool_knit`). Wired `armored_dragon_scales` onto Storm Dragon VFX (`spirit_body.gdshader`, `tempest_dragon.gd`, `spirit_beam.gd`), `forest_moss` + `dry_grass` onto Blossom Pond (`ledge_ground.gdshader`, `blossom_pond.gd`), triplanar 4K stone normals/roughness/moss onto Hollow Abyss surfaces (`abyss_surface.gdshader`, `abyss_prop.gdshader`, `hollow_abyss_map.gd`), and box-projected PBR albedo/normal/roughness maps onto all 16 Hollow Abyss prop GLBs (`assets/models/hollow_abyss/*.glb`, including dragon scales on `dragon_statue.glb`). Blendkit reference for Dimensional Rifts / spatial cracks: **Starry Nebula Velvet Material** (`asset_base_id:0f547a10-9d9f-49dd-9187-335372dde209 asset_type:material`).
-- **Gameplay feel, Camera Zoom & High-Res Nebula Space Cracks (Gemini):** Reduced basic attack speed by 50% (`Player.BASE_ATTACK_SPEED := 0.5` + matched 3D swing speed in `champion_body.gd`); added smooth mouse-wheel scroll zoom (`0.45×`–`1.35×`) to `FollowCamera`; upgraded `fracture.gdshader`, `DimensionalRift`, and `DimensionSlash` to ~1.55× wider needle-tipped space tears with high-contrast lifted `starry_nebula_albedo.png` clouds, 3-layer twinkling cosmic starfield, and `#B755F8`/`#2CFCF9` jagged fracture lips. Smoke test **30/30 PASS**.
+- **Full Asset Library, Enemy VFX, Stone Wolf & Boss Music (Gemini, see `docs/asset-library.md`):**
+  - Imported all **8 Vefects Godot VFX packs** (`Vefects/`): layered `VFX_Zap_02_Blue.tscn` & `VFX_Wind_Flows_02_Fast.tscn` into Susanoo (`SpiritBeam`, `TempestDragon`, `WindCyclone`); `VFX_Splat_01_Floor_Rot_Once.tscn` into Veyrath (`SigilPulse`); `VFX_Extra_Eye_Candy_01.tscn` into `DimensionSlash.shatter()`; `VFX_Candle_Flame_01.tscn` onto Hollow Abyss `soul_lantern` props; and `VFX_Zap_02_Blue.tscn` / `VFX_Splat_01_Floor_Rot_Once.tscn` hit & death bursts + GLB `material_overlay` hit-flash onto all enemies (`core/enemies/enemy.gd`).
+  - Decimated & imported **13 CC0 3D models** (`800k → 14–15k tris`): new roaring blue-scaled `storm_dragon_head.glb` live on Susanoo `Q`; 11 creatures in `assets/models/creatures/` (`crystal_dragon`, `frost_giant`, `stone_gargoyle`, `cerberus`, `chimera`, `phoenix`, `cockatrice`, `magma_elemental`, `minotaur`, `ogre`, `basilisk`); `fantasy_sword.glb` in `assets/models/weapons/`.
+  - Imported **3 CinderGate dark-fantasy models** (`assets/characters/cindergate/`: `sol_brute.glb` stone wolf, `volant_corbeau.glb`, `volant_lanterne.glb`) and wired `sol_brute.glb` onto Veyrath's Shadow Soldiers fallback (`game/champions/shadow/shadow.tres`) with quadruped trot animation in `core/enemies/summoned_ally.gd`.
+  - Extracted & imported **42 Boss Battle Music Vol. 2 `.ogg` tracks/loops/phases** (`assets/audio/music/boss_pack/`) and wired looping combat & boss tracks into Hollow Abyss (`1_abyssal_tyrant_loop.ogg` / `2_soulrend_sovereign_loop.ogg`) and Frozen Alps (`4_ruinlord_ascendant_loop.ogg` / `5_the_unseen_monarch_loop.ogg`). Unpacked **144 FantasyForge `.blend` source kits** (`art/sources/fantasy_forge/`).
+- **Map 2: Frozen Alps (playable, Gemini):**
+  - Built 4-zone connected map (`game/levels/frozen_alps/frozen_alps_map.gd` + 4K triplanar snow/black-ice shader `frozen_alps_surface.gdshader`): **Glacial Entry**, **Icebridge Gorge**, **Frost Gauntlet**, and **Citadel Boss Arena** featuring `crystal_dragon.glb` perched over the north rim, `stone_gargoyle.glb` entrance sentinels, gothic ice arches, 16 braziers, and falling blizzard snow (`GPUParticles3D`). Visually verified via Forward+ renders.
+  - Added **Frost Giant** T3 mini-boss (`frost_giant.glb`, `FrozenAlpsRoster.make_frost_giant()`) alongside the 4 rigged Frozen Alps mobs (`berserker`, `archer`, `relic_caller`, `matriarch`) and playable run (`game/frozen_alps_run.gd`, `game/frozen_alps.tscn`, press **`F`** in Blossom Pond to enter).
+  - Canonical bestiary & lore written by Narrative Director in `docs/story/regions/frozen-alps.md` and `docs/story/regions/hollow-abyss.md`.
+  - Smoke test **30/30 PASS** (zero engine errors).
+- **Gameplay feel, Camera Zoom & High-Res Nebula Space Cracks (Gemini):** Reduced basic attack speed by 50% (`Player.BASE_ATTACK_SPEED := 0.5` + matched 3D swing speed in `champion_body.gd`); added smooth mouse-wheel scroll zoom (`0.45×`–`1.35×`) to `FollowCamera`; upgraded `fracture.gdshader`, `DimensionalRift`, and `DimensionSlash` (floating Starry Nebula cracks triggered per enemy hit during Veyrath's Ultimate with varied elevation, size, and 3 distinct shapes).
 - **Cutscene CS-01 Start → End keyframes (Gemini):** Generated dramatic First Frame → Last Frame pairs for all 5 remaining `CS-01` shots (`art/cutscenes/keyframes/cs01_shot*_{start,end}.jpg`, documented in `docs/story/cutscenes/01-intro-and-hollow-abyss.md`).
 - **Hollow Abyss rooms & props** (`L-4` Claude, `E-2` Gemini): rebuilt to the Stitch zone map, Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena; all 15 Hollow Abyss prop models + `stone_pillar_broken.glb` built and exported to `assets/models/hollow_abyss/<id>.glb` (auto-loaded by `HollowAbyssProps.instance()`, gallery preview `art/environment/hollow_abyss/previews/e2_props_gallery.png`, smoke test 29/29 pass).
 - **Frozen Alps mobs & roster (pulled via `gobkit-free-3d` MCP, Gemini):** 4 rigged CC0 mob GLBs processed, scaled (1.85–2.45 m), grounded, lowercased clips (`idle`, `walk`, `run`, `attack`, `hit`, `death`, `special`), imported cleanly into Godot (`assets/characters/alps_berserker/berserker.glb`, `alps_archer/archer.glb`, `alps_relic_caller/relic_caller.glb`, `alps_matriarch/matriarch.glb`), and wired into `game/enemies/frozen_alps_roster.gd` (`FrozenAlpsRoster`, covered in smoke test).
@@ -130,7 +140,7 @@ Gemini left these untracked; they belong to its own commits:
 
 ### Next
 - `SW-2` gate, then Shadow Wolf Stages 3 to 6.
-- Frozen Alps region map (`game/levels/frozen_alps/`) using `FrozenAlpsRoster`.
+- Add Frozen Alps run checks to `tools/smoke_test.gd` and wire Map 1 victory portal → Map 2 Frozen Alps transition.
 - More on `docs/board.md`.
 
 ## Team

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cjpx7sufw8k16"]
+
+[ext_resource type="Shader" uid="uid://bjp4hacpt40fo" path="res://Vefects/Zap VFX/Shared/Shaders/SH_Vefects_Extra_Particles_URP.gdshader" id="1_c74cc"]
+[ext_resource type="Texture2D" uid="uid://c64tg1e68qnws" path="res://Vefects/Zap VFX/VFX/Zap/Textures/T_VFX_Flare_01.tga" id="2_902d8"]
+
+[resource]
+shader = ExtResource("1_c74cc")
+shader_parameter/emissive_intensity = 1
+shader_parameter/texture_lerp = 0
+shader_parameter/erosion_smoothness = 0.5
+shader_parameter/particle_texture = ExtResource("2_902d8")
+shader_parameter/particle_texture_sampling = Vector3i(1, 1, 0)
+shader_parameter/particle_texture_st = Vector4(1, 1, 0, 0)

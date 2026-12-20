@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://c26bve2bhsmal"]
+
+[ext_resource type="PackedScene" uid="uid://bqjixcpasmcdp" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 09_b87bdb.tscn" id="1_43111"]
+[ext_resource type="PackedScene" uid="uid://qxj5manhfa6" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 04_b384ff.tscn" id="2_9d664"]
+[ext_resource type="PackedScene" uid="uid://dpmhrweryly7s" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 06_99c206.tscn" id="3_3629d"]
+[ext_resource type="PackedScene" uid="uid://b7nhym06hkeat" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 05_50169b.tscn" id="4_4a6a2"]
+[ext_resource type="PackedScene" uid="uid://cqxmxcnabj7qm" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 02_345624.tscn" id="5_ac731"]
+[ext_resource type="PackedScene" uid="uid://bwadmhyh3pam7" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 10_4cfe62.tscn" id="6_a8c04"]
+[ext_resource type="PackedScene" uid="uid://d2cceskihe608" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 01_40f594.tscn" id="7_3698e"]
+[ext_resource type="PackedScene" uid="uid://cmv7kb757peb5" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 07_ecee41.tscn" id="8_22e1c"]
+[ext_resource type="PackedScene" uid="uid://g8ra48lh8a4m" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 03_63f463.tscn" id="9_1760c"]
+[ext_resource type="PackedScene" uid="uid://bjfvpomjd4hbj" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/Vefects Candle 08_42effb.tscn" id="10_61e45"]
+
+[node name="Candle Colors" type="Node3D"]
+
+[node name="Vefects Candle 09" parent="." instance=ExtResource("1_43111")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 4)
+
+[node name="Vefects Candle 04" parent="." instance=ExtResource("2_9d664")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.5)
+
+[node name="Vefects Candle 06" parent="." instance=ExtResource("3_3629d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.5)
+
+[node name="Vefects Candle 05" parent="." instance=ExtResource("4_4a6a2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2)
+
+[node name="Vefects Candle 02" parent="." instance=ExtResource("5_ac731")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+
+[node name="Vefects Candle 10" parent="." instance=ExtResource("6_a8c04")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 4.5)
+
+[node name="Vefects Candle 01" parent="." instance=ExtResource("7_3698e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Vefects Candle 07" parent="." instance=ExtResource("8_22e1c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 3)
+
+[node name="Vefects Candle 03" parent="." instance=ExtResource("9_1760c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
+
+[node name="Vefects Candle 08" parent="." instance=ExtResource("10_61e45")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 3.5)

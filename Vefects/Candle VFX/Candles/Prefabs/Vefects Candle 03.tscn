@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://1s23l8g4r2up"]
+
+[ext_resource type="PackedScene" uid="uid://bw5rpcii0y65t" path="res://Vefects/Candle VFX/Flames/Prefabs/Candle Point Light.tscn" id="1_d9d21"]
+[ext_resource type="PackedScene" uid="uid://coehcq7l8tspf" path="res://Vefects/Candle VFX/Flames/Particles/VFX_Candle_Flame_01.tscn" id="2_fd6e3"]
+[ext_resource type="Mesh" uid="uid://ckkp73w8yqbuj" path="res://Vefects/Candle VFX/Candles/Arcvhiz Glass Candle/Meshes/SM_VFX_Archviz_Candle_Glass_01_Static.tres" id="3_6fb2c"]
+[ext_resource type="Material" uid="uid://cfhqhp30al2e6" path="res://Vefects/Candle VFX/Candles/Wick/Materials/M_VFX_Wick_01_Mesh.tres" id="4_25595"]
+[ext_resource type="Material" uid="uid://cp8flywskl5pw" path="res://Vefects/Candle VFX/Shared/Materials/M_VFX_Candle_Wax_00_Mesh.tres" id="5_40666"]
+[ext_resource type="Material" uid="uid://belxjf588ttew" path="res://Vefects/Candle VFX/Candles/Arcvhiz Glass Candle/Materials/M_VFX_Glass_01_Mesh.tres" id="6_83839"]
+[ext_resource type="PackedScene" uid="uid://cj163b0e7hmmt" path="res://Vefects/Candle VFX/Smoke/Particles/VFX_Candle_Smoke_01.tscn" id="7_a5a6a"]
+[ext_resource type="PackedScene" uid="uid://b0erq6ka5ap7w" path="res://Vefects/Candle VFX/Demo/Resources/Prefabs/Variants/SFX_Vefects_Candle_Crackling_Loop_01_9797d8.tscn" id="8_e3988"]
+
+[node name="Vefects Candle 03" type="Node3D"]
+
+[node name="Candle Point Light" parent="." instance=ExtResource("1_d9d21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="VFX_Candle_Flame_01" parent="." instance=ExtResource("2_fd6e3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+
+[node name="Candle" type="MeshInstance3D" parent="."]
+transform = Transform3D(4, 0, 0, 0, -2e-07, -4.0000002, 0, 4.0000002, -2e-07, 0, 0, 0)
+mesh = ExtResource("3_6fb2c")
+surface_material_override/0 = ExtResource("4_25595")
+surface_material_override/1 = ExtResource("5_40666")
+surface_material_override/2 = ExtResource("6_83839")
+
+[node name="VFX_Candle_Smoke_01" parent="." instance=ExtResource("7_a5a6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0905, 0)
+
+[node name="SFX_Vefects_Candle_Crackling_Loop_01" parent="." instance=ExtResource("8_e3988")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0906, 0)

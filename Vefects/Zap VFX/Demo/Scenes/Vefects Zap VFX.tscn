@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://yh41787d4vh0"]
+
+[ext_resource type="PackedScene" uid="uid://dm842p3ak0ic2" path="res://Vefects/Zap VFX/Demo/Resources/VFX_Demo_Environment.tscn" id="1_18e1a"]
+[ext_resource type="PackedScene" uid="uid://6d2uets8invr" path="res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_04_Green.tscn" id="2_756ec"]
+[ext_resource type="PackedScene" uid="uid://b2sjxxc86h0hp" path="res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_07_Black.tscn" id="3_2b061"]
+[ext_resource type="PackedScene" uid="uid://bsk58nm0r01ei" path="res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_05_Purple.tscn" id="4_5947d"]
+[ext_resource type="PackedScene" uid="uid://brk8fclxd3co4" path="res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_01_Red.tscn" id="5_9f4dc"]
+[ext_resource type="PackedScene" uid="uid://0dhh7rssaebt" path="res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_06_White.tscn" id="6_2212e"]
+[ext_resource type="PackedScene" uid="uid://c277nvqyhb377" path="res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_03_Yellow.tscn" id="7_2aafa"]
+[ext_resource type="PackedScene" uid="uid://dicpt1cpd7c4i" path="res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_02_Blue.tscn" id="8_dc936"]
+[ext_resource type="PackedScene" uid="uid://difnyj0kajciw" path="res://Vefects/Zap VFX/Demo/Resources/Meshes/SM_Vefects_Vexa_Unity_01.tscn" id="9_02334"]
+
+[node name="Vefects Zap VFX" type="Node3D"]
+
+[node name="VFX_Demo_Environment" parent="." instance=ExtResource("1_18e1a")]
+
+[node name="_ VFX" type="Node3D" parent="."]
+
+[node name="VFX_Zap_04_Green" parent="_ VFX" instance=ExtResource("2_756ec")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 0)
+
+[node name="VFX_Zap_07_Black" parent="_ VFX" instance=ExtResource("3_2b061")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 0)
+
+[node name="VFX_Zap_05_Purple" parent="_ VFX" instance=ExtResource("4_5947d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 0)
+
+[node name="VFX_Zap_01_Red" parent="_ VFX" instance=ExtResource("5_9f4dc")]
+
+[node name="VFX_Zap_06_White" parent="_ VFX" instance=ExtResource("6_2212e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, 0)
+
+[node name="VFX_Zap_03_Yellow" parent="_ VFX" instance=ExtResource("7_2aafa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 0)
+
+[node name="VFX_Zap_02_Blue" parent="_ VFX" instance=ExtResource("8_dc936")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+
+[node name="_ Post" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.546681, 2.794161, 5.9592986)
+
+[node name="Camera" type="Camera3D" parent="_ Post"]
+fov = 60
+near = 0.3
+far = 1000
+current = true
+
+[node name="_ Vexa" type="Node3D" parent="."]
+
+[node name="SM_Vefects_Vexa_Unity_01 (5)" parent="_ Vexa" instance=ExtResource("9_02334")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -50, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01 (4)" parent="_ Vexa" instance=ExtResource("9_02334")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -40, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01 (2)" parent="_ Vexa" instance=ExtResource("9_02334")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -20, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01 (6)" parent="_ Vexa" instance=ExtResource("9_02334")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -60, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01 (3)" parent="_ Vexa" instance=ExtResource("9_02334")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -30, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01 (1)" parent="_ Vexa" instance=ExtResource("9_02334")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -10, 0, 2.5)
+
+[node name="SM_Vefects_Vexa_Unity_01" parent="_ Vexa" instance=ExtResource("9_02334")]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 2.5)

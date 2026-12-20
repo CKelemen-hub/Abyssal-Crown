@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://xvg7owi5w5tt"]
+
+[ext_resource type="Shader" uid="uid://cvh7c0logfaxb" path="res://Vefects/Free Fire VFX/Shaders/SH_Vefects_VFX_URP_Fire_Flames_01.gdshader" id="1_b26a9"]
+[ext_resource type="Texture2D" uid="uid://cjpg2y46rhpfv" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Noise_03.tga" id="2_4da50"]
+[ext_resource type="Texture2D" uid="uid://bgb0pfe66mhvo" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Noise_08.tga" id="3_1dff4"]
+[ext_resource type="Texture2D" uid="uid://dj8wt3orgiix3" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Gradient_Up_Down_01.tga" id="4_88171"]
+[ext_resource type="Texture2D" uid="uid://n5s334rasxc7" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Fire_Ground_Mask_01.tga" id="5_034cb"]
+[ext_resource type="Texture2D" uid="uid://dxfcgydh06t6x" path="res://Vefects/Free Fire VFX/Textures/T_VFX_Noise_01.tga" id="6_49ed7"]
+
+[resource]
+shader = ExtResource("1_b26a9")
+shader_parameter/emissive_intensity = 123
+shader_parameter/noise_01_texture = ExtResource("2_4da50")
+shader_parameter/noise_02_texture = ExtResource("3_1dff4")
+shader_parameter/color_gradient_mask = ExtResource("4_88171")
+shader_parameter/color_gradient_mask_st = Vector4(1, 1, 0, 0)
+shader_parameter/mask_texture = ExtResource("5_034cb")
+shader_parameter/texture_sample_2 = ExtResource("4_88171")
+shader_parameter/color_bottom = Vector4(1, 0.2140411, 0, 0)
+shader_parameter/color_top = Vector4(1, 0.0908417, 0, 0)
+shader_parameter/noise_distortion_texture = ExtResource("6_49ed7")
+shader_parameter/noise_01_scale = Vector2(2, 1)
+shader_parameter/noise_02_scale = Vector2(2, 1)
+shader_parameter/noise_distortion_scale = Vector2(2, 1)
+shader_parameter/noise_01_speed = Vector2(0.5, 0.5)
+shader_parameter/noise_02_speed = Vector2(0.25, 0.25)
+shader_parameter/mask_scale = Vector2(1, 1)
+shader_parameter/mask_offset = Vector2(0, 0)
+shader_parameter/noise_distortion_speed = Vector2(0.3, 0.6)
+shader_parameter/mask_multiply = 1
+shader_parameter/noises_multiply = 2.2
+shader_parameter/mask_power = 1
+shader_parameter/noises_power = 1
+shader_parameter/distortion_amount = 1.5
+shader_parameter/distortion_mask_intensity = 1
+shader_parameter/noises_opacity_boost = 8
+shader_parameter/depth_fade = 1
+shader_parameter/wind_speed = -2
+shader_parameter/dissolve = 0

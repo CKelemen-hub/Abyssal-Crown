@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://76m70swbanfa"]
+
+[ext_resource type="Shader" uid="uid://6txl2bobeikr" path="res://Vefects/Candle VFX/Shared/Shaders/SH_Vefects_Candle_Wax_VC_01.gdshader" id="1_44cb0"]
+[ext_resource type="Texture2D" uid="uid://6jngybk7gfmd" path="res://Vefects/Candle VFX/Shared/Textures/T_VFX_Perlin_Noise_01_N.tga" id="2_5b6af"]
+
+[resource]
+shader = ExtResource("1_44cb0")
+shader_parameter/wax_color = Color(0.1509434, 0.1509434, 0.1509434, 0)
+shader_parameter/wax_sss_color = Color(1, 1, 1, 0)
+shader_parameter/specular = 0.02
+shader_parameter/specular_vc = 0.1
+shader_parameter/smoothness = 0.1
+shader_parameter/smoothness_vc = 1
+shader_parameter/normal_texture = ExtResource("2_5b6af")
+shader_parameter/normal_texture_sampling = Vector3i(0, 0, 1)
+shader_parameter/normal_intensity = 0.05
+shader_parameter/normal_uvs = Vector4(1, 3, 0, 0)
+shader_parameter/transmission_shadow = 0.5

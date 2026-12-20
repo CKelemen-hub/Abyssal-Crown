@@ -7,6 +7,7 @@ extends Node3D
 const SELECT_SCENE := "res://game/character_select.tscn"
 const MAIN_SCENE := "res://game/main.tscn"
 const HOLLOW_ABYSS_SCENE := "res://game/hollow_abyss.tscn"
+const FROZEN_ALPS_SCENE := "res://game/frozen_alps.tscn"
 const QUEST_GOAL := 5
 
 var player: Player
@@ -28,7 +29,7 @@ func _ready() -> void:
 	hud.bind_player(player)
 	player.died.connect(_on_player_died)
 	_update_quest()
-	hud.show_message("System", "%s enters the Blossom Pond.\nBreak %d training dummies — or press H to enter the Hollow Abyss." % [player.champion.display_name, QUEST_GOAL], 5.5)
+	hud.show_message("System", "%s enters the Blossom Pond.\nBreak %d training dummies — or press H for Hollow Abyss / F for Frozen Alps." % [player.champion.display_name, QUEST_GOAL], 5.5)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -39,6 +40,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
 		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file(HOLLOW_ABYSS_SCENE)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F:
+		Engine.time_scale = 1.0
+		get_tree().change_scene_to_file(FROZEN_ALPS_SCENE)
 		return
 	if _player_dead and (event.is_action_pressed("dash") or event.is_action_pressed("ultimate")):
 		restart_run()

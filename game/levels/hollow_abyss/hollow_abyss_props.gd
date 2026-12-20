@@ -16,6 +16,7 @@ extends RefCounted
 const MODEL_DIR := "res://assets/models/hollow_abyss/"
 const PROP_SHADER := preload("res://game/levels/hollow_abyss/abyss_prop.gdshader")
 const FLAME_SHADER := preload("res://core/feel/shaders/flame_column.gdshader")
+const CANDLE_FLAME_PATH := "res://Vefects/Candle VFX/Flames/Particles/VFX_Candle_Flame_01.tscn"
 
 const IDS: Array[StringName] = [
 	&"barrel", &"bookshelf", &"lectern", &"crate", &"soul_lantern",
@@ -69,6 +70,8 @@ const VINE := Color("1e2a24")
 
 static var _body_mat: ShaderMaterial
 static var _glow_mat: StandardMaterial3D
+static var _candle_flame_scene: PackedScene
+static var _candle_flame_checked := false
 
 
 ## Path of the model for `id` (and `variant`, if that model exists).
@@ -179,6 +182,29 @@ static func attach_fx(slot: Node3D, id: StringName, seed_val: float = 0.0) -> vo
 			_add_light(slot, CYAN, 1.7, 8.5, 2.1)
 		&"soul_lantern":
 			_add_light(slot, CYAN, 1.5, 7.0, 1.95)
+			_attach_candle_flames(slot)
+
+
+static func _attach_candle_flames(slot: Node3D) -> void:
+	if not _candle_flame_checked:
+		_candle_flame_checked = true
+		if ResourceLoader.exists(CANDLE_FLAME_PATH):
+			_candle_flame_scene = load(CANDLE_FLAME_PATH) as PackedScene
+	if _candle_flame_scene == null:
+		return
+	var tips: Array[Array] = [
+		[Vector3(0.0, 1.93, 0.0), 2.1],
+		[Vector3(-0.34, 1.85, 0.0), 1.65],
+		[Vector3(0.34, 1.85, 0.0), 1.65],
+	]
+	for i in tips.size():
+		var flame := _candle_flame_scene.instantiate() as Node3D
+		if flame == null:
+			continue
+		flame.name = "CandleFlame_%d" % i
+		flame.position = tips[i][0]
+		flame.scale = Vector3.ONE * float(tips[i][1])
+		slot.add_child(flame)
 
 
 static func _add_light(slot: Node3D, color: Color, energy: float, light_range: float, height: float) -> void:
