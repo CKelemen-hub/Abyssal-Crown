@@ -11,7 +11,7 @@ Blocked (waiting on something outside the team).
 
 | ID | Item | Needs |
 |---|---|---|
-| *(none)* | — | — |
+| N-3 | The Shadow Wolf sheet's title in Stitch uses "Shadow Slave" (a novel's title), "Shadow Monarch" and "Arise". The game uses "Shadow Wolf"; renaming the Stitch screen is up to the user | The user renames it in Stitch (optional) |
 
 ## Shadow champion: model and integration
 
@@ -57,6 +57,8 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
+| SW-1 | **Shadow Wolf, Stage 1:** reference analysis and plan (budget, parts, what is mesh and what is effect, rig, clips, sockets) from `stitch_shadow_wolf_turnaround` (R-8). Stops at the Stage 1 gate | Blender Artist | In progress | `art/characters/shadow_wolf/**` except the `reference/stitch_*` files, `docs/characters/shadow_wolf-tech.md` | Plan written, reference crops made and looked at; **approved by the user** (Stage 1 gate) |
+| SW | Shadow Wolf Stages 2 to 6, then the Systems Engineer sets it as Shadow Soldiers' `fallback` model (`SummonData.model_scene`) | Blender Artist, Systems Engineer | Backlog: after SW-1 |  |  |
 | VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Done (all 10 effects built, upgraded against `art/reference/vfx/*.mp4`, wired in, gallery rendered & inspected, smoke test passing) | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
 | C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Done (`FollowCamera.follow_y = false`, covered in smoke test) | `core/camera/**` | Screenshot of the leap shows the arena steady |
 
