@@ -49,3 +49,5 @@ extends Resource
 ## Visual only: a pose the body holds from the start of the charge until the ability
 ## has played out (e.g. drawing a weapon). Empty = none. The body decides what each id means.
 @export var cast_pose: StringName = &""
+## Optional fullscreen cut-in video (.ogv) played when this ability starts (used by ultimates).
+@export var cutscene: VideoStream

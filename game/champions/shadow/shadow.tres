@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://core/combat/summon_data.gd" id="s_summon_data"]
 [ext_resource type="Script" path="res://core/combat/effects/chain_dash_effect.gd" id="s_chain"]
 [ext_resource type="PackedScene" path="res://assets/characters/shadow/shadow.glb" id="m_shadow"]
+[ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/shadow_ultimate.ogv" id="v_ult"]
 
 [sub_resource type="Resource" id="fang_1"]
 script = ExtResource("s_step")
@@ -238,6 +239,7 @@ color = Color(0.31, 0.859, 0.784, 1)
 hit_stop = 0.05
 shake = 0.4
 cast_pose = &"katana_draw"
+cutscene = ExtResource("v_ult")
 
 [resource]
 script = ExtResource("s_champion")

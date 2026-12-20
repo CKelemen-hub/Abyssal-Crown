@@ -370,8 +370,16 @@ func _try_start_cast(move_dir: Vector3) -> bool:
 	return true
 
 
-## Ultimates open with a short slow-motion beat (real time, so it isn't slowed itself).
+## Ultimates open with an optional fullscreen cut-in video, then a short slow-motion beat.
 func _start_opening_beat(ability: AbilityData) -> void:
+	if ability.cutscene:
+		var overlay := CutsceneOverlay.play(self, ability.cutscene, ability.color)
+		if overlay:
+			overlay.finished.connect(func() -> void:
+				if is_inside_tree() and ability.opening_slow_motion > 0.0:
+					HitStop.stop(ability.opening_slow_motion, ability.opening_time_scale)
+					_vfx_ultimate_opening(ability))
+			return
 	if ability.opening_slow_motion <= 0.0:
 		return
 	HitStop.stop(ability.opening_slow_motion, ability.opening_time_scale)
