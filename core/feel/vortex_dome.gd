@@ -7,6 +7,7 @@ extends Node3D
 const SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
+const VORTEX_FLIPBOOK_PATH := "res://assets/vfx/flipbooks/storm_vortex_4x4.png"
 const GROW_TIME := 0.18
 const FADE_TIME := 0.3
 
@@ -77,6 +78,8 @@ static func spawn(parent: Node, center: Vector3, radius: float, duration: float,
 	var crack_node := FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.05), cracks)
 	crack_node.position.y = 0.02
 	fx._materials.append(cracks)
+	if ResourceLoader.exists(VORTEX_FLIPBOOK_PATH):
+		FlipbookBurst.spawn_floor(parent, center, load(VORTEX_FLIPBOOK_PATH), radius * 2.1, fx._duration, color.lerp(Color.WHITE, 0.3), 1.05, true)
 	# Two orbiting lightning-serpent wind ribbons circling inside the dome.
 	fx._orbiters = Node3D.new()
 	fx.add_child(fx._orbiters)

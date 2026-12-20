@@ -7,6 +7,10 @@ extends Node3D
 
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
 const DRAGON_MODEL_PATH := "res://assets/models/vfx/storm_dragon_coiled.glb"
+const DRAGON_ALBEDO_PATH := "res://assets/vfx/textures/storm_dragon_albedo.png"
+const DRAGON_NORMAL_PATH := "res://assets/vfx/textures/storm_dragon_normal.png"
+const DRAGON_EMISSION_PATH := "res://assets/vfx/textures/storm_dragon_emission.png"
+const STORM_FLIPBOOK_PATH := "res://assets/vfx/flipbooks/storm_lightning_4x4.png"
 const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
@@ -130,10 +134,18 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 		"body_color": color,
 		"edge_color": core,
 		"accent_color": accent,
-		"energy": 1.15,
+		"energy": 1.05,
 		"scales": 44.0,
 		"fade": 1.0,
 	})
+	if ResourceLoader.exists(DRAGON_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_NORMAL_PATH) and ResourceLoader.exists(DRAGON_EMISSION_PATH):
+		_dragon_mat.set_shader_parameter("albedo_tex", load(DRAGON_ALBEDO_PATH))
+		_dragon_mat.set_shader_parameter("normal_tex", load(DRAGON_NORMAL_PATH))
+		_dragon_mat.set_shader_parameter("emission_tex", load(DRAGON_EMISSION_PATH))
+		_dragon_mat.set_shader_parameter("use_textures", 1.0)
+	if ResourceLoader.exists(STORM_FLIPBOOK_PATH):
+		var fb_tex: Texture2D = load(STORM_FLIPBOOK_PATH)
+		FlipbookBurst.spawn_floor(parent, ground, fb_tex, _radius * 2.15, minf(_duration * 0.75, 2.2), color.lerp(Color.WHITE, 0.35), 1.15, false)
 	if ResourceLoader.exists(DRAGON_MODEL_PATH):
 		var dscene: PackedScene = load(DRAGON_MODEL_PATH)
 		if dscene != null:

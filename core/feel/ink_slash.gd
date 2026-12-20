@@ -5,6 +5,7 @@ extends Node3D
 ## InkSlash.spawn(parent, origin, facing, reach, arc_degrees, ink, edge)
 
 const SHADER := preload("res://core/feel/shaders/ink_ribbon.gdshader")
+const INK_FLIPBOOK_PATH := "res://assets/vfx/flipbooks/shadow_ink_4x4.png"
 ## Share of the duration spent sweeping out; the rest burns away.
 const SWEEP_SHARE := 0.28
 
@@ -69,6 +70,9 @@ static func spawn(parent: Node, origin: Vector3, facing: Vector3, reach: float, 
 		fx._materials.append(sub_mat)
 
 	var dir := FxKit.flat(facing)
+	if ResourceLoader.exists(INK_FLIPBOOK_PATH):
+		FlipbookBurst.spawn_billboard(parent, origin + dir * reach * 0.72 + Vector3.UP * height,
+			load(INK_FLIPBOOK_PATH), reach * 1.1, fx._duration * 1.15, edge.lerp(Color.WHITE, 0.25), 0.95, false)
 	if sparks.a > 0.0:
 		var s := FxKit.Burst.new()
 		s.amount = 18

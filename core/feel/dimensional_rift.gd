@@ -9,6 +9,7 @@ extends Node3D
 
 const FRACTURE_SHADER := preload("res://core/feel/shaders/fracture.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
+const RIFT_FLIPBOOK_PATH := "res://assets/vfx/flipbooks/shadow_rift_4x4.png"
 const OPEN_TIME := 0.14
 const CLOSE_TIME := 0.28
 
@@ -81,8 +82,11 @@ func _build(void_col: Color) -> void:
 	cnode.position.y = FxKit.FLOOR_LIFT
 	_materials.append(cmat)
 
-	# 5. Initial radial eruption: white-violet spark streaks + dark floating obsidian debris shards.
+	# 5. Initial radial eruption: MP4-extracted spatial crack flipbook + sparks + obsidian shards.
 	var world_center := to_global(center)
+	if ResourceLoader.exists(RIFT_FLIPBOOK_PATH):
+		FlipbookBurst.spawn_billboard(parent, world_center, load(RIFT_FLIPBOOK_PATH), _length * 1.15,
+			minf(_duration * 0.85, 2.2), _violet.lerp(Color.WHITE, 0.45), 1.35, false)
 	var sparks := FxKit.Burst.new()
 	sparks.amount = 28
 	sparks.lifetime = 0.55

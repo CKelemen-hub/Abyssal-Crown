@@ -11,6 +11,9 @@ const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
 const HEAD_MODEL_PATH := "res://assets/models/vfx/storm_dragon_head.glb"
+const DRAGON_ALBEDO_PATH := "res://assets/vfx/textures/storm_dragon_albedo.png"
+const DRAGON_NORMAL_PATH := "res://assets/vfx/textures/storm_dragon_normal.png"
+const DRAGON_EMISSION_PATH := "res://assets/vfx/textures/storm_dragon_emission.png"
 const SHOOT_TIME := 0.08
 const BEAM_FADE := 0.16
 const GROUND_FADE := 0.45
@@ -166,10 +169,15 @@ func _build_dragon_muzzle(accent: Color) -> void:
 		"body_color": _color,
 		"edge_color": _core,
 		"accent_color": accent,
-		"energy": 1.15,
+		"energy": 1.08,
 		"scales": 28.0,
 		"fade": 1.0,
 	})
+	if ResourceLoader.exists(DRAGON_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_NORMAL_PATH) and ResourceLoader.exists(DRAGON_EMISSION_PATH):
+		_dragon_mat.set_shader_parameter("albedo_tex", load(DRAGON_ALBEDO_PATH))
+		_dragon_mat.set_shader_parameter("normal_tex", load(DRAGON_NORMAL_PATH))
+		_dragon_mat.set_shader_parameter("emission_tex", load(DRAGON_EMISSION_PATH))
+		_dragon_mat.set_shader_parameter("use_textures", 1.0)
 	var s := clampf(_width * 0.85, 0.75, 1.9)
 	if ResourceLoader.exists(HEAD_MODEL_PATH):
 		var hscene: PackedScene = load(HEAD_MODEL_PATH)
