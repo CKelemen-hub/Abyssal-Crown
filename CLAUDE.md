@@ -77,7 +77,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
-## Current state (2026-12-20, 17:02, handover written by Gemini)
+## Current state (2026-12-20, 17:44, handover written by Gemini)
 
 Claude and Gemini both work in this folder, often one after the other when
 usage runs out. **Keep this section and `docs/README.md` current before you
@@ -107,7 +107,14 @@ stop**, so the next assistant can pick up from here.
   - Built 4-zone connected map (`game/levels/frozen_alps/frozen_alps_map.gd` + 4K triplanar snow/black-ice shader `frozen_alps_surface.gdshader`): **Glacial Entry**, **Icebridge Gorge**, **Frost Gauntlet**, and **Citadel Boss Arena** featuring `crystal_dragon.glb` perched over the north rim, `stone_gargoyle.glb` entrance sentinels, gothic ice arches, 16 braziers, and falling blizzard snow (`GPUParticles3D`). Visually verified via Forward+ renders.
   - Added **Frost Giant** T3 mini-boss (`frost_giant.glb`, `FrozenAlpsRoster.make_frost_giant()`) alongside the 4 rigged Frozen Alps mobs (`berserker`, `archer`, `relic_caller`, `matriarch`) and playable run (`game/frozen_alps_run.gd`, `game/frozen_alps.tscn`, press **`F`** in Blossom Pond to enter).
   - Canonical bestiary & lore written by Narrative Director in `docs/story/regions/frozen-alps.md` and `docs/story/regions/hollow-abyss.md`.
-  - Smoke test **30/30 PASS** (zero engine errors).
+- **Anime Cel-Shaded Ground Lightning & Blue-Fire Electricity Beam (`VX-8`, `VX-8c`, `VX-9`, Gemini):**
+  - Replaced all flat painted floor-crack decals (`CRACKS_SHADER`) across all 6 abilities (`SpiritBeam`, `TempestDragon`, `VortexDome`, `ShadowPortal`, `DimensionSlash`, `DimensionalRift`) with `GroundLightning` (`core/feel/ground_lightning.gd`) + `anime_lightning.gdshader` (`core/feel/shaders/anime_lightning.gdshader`): thinned-out, dark-outlined anime cel-shaded lightning tendrils (`#060B24` ink rim → `#2552EB` / `#6D28D9` electric body → thin white core) slowly crawling and scattering outward in distinct directions with dark storm-ink mist and moody royal-blue/violet flickering `OmniLight3D`.
+  - Upgraded Susanoo's `Q` (`SpiritBeam` / `energy_beam.gdshader`) by combining Vefects Stylized Fire erosion noise (`T_VFX_Noise_03.tga` + `T_VFX_Noise_07.tga`) recolored to dark-indigo → electric cobalt → white-cyan with Vefects Zap electricity texture (`T_VFX_Zap_Lightning_01_H.tga`) crackling down the flame torrent.
+- **Hold-to-Aim & 2s Charge-Scaling Comic Indicators + Ability Stutter Fix (`CMB-2`, `PERF-1`, Gemini):**
+  - Added `AimIndicator` (`core/feel/aim_indicator.gd` + `core/feel/shaders/aim_indicator.gdshader`): translucent cyan comic-style Line/Beam (mode 0) and AoE Arcane Rune Circle (mode 1) indicators with comic halftone fill, dark ink hairlines, animated charge-fill sweep, and NO outer range circle outline.
+  - Wired hold-to-charge into `AbilityData` (`indicator_type`, `max_charge_time`, `charge_damage_bonus`, `charge_size_bonus`), `AbilityCaster.release(..., charge_ratio)`, `Player`, `storm.tres` (Susanoo `Q` & `R` charge up to 2.0 s for up to `1.85×` damage & `1.65×` size; `RMB` up to 1.5 s), and `shadow.tres` (`RMB` up to 1.5 s). Quick taps fire at exact base power; dashing cancels cleanly.
+  - Added `VfxPrewarm` (`core/feel/vfx_prewarm.gd`) called on room boot (`main.gd`, `hollow_abyss_run.gd`, `frozen_alps_run.gd`) to cache heavy Vefects/GLB resources and warm Vulkan shader pipelines off-screen for 3 frames — eliminating the 1-second freeze on first ability cast.
+  - Smoke test **30/30 PASS** (zero engine errors); all commits pushed to `origin/main`.
 - **Gameplay feel, Camera Zoom & High-Res Nebula Space Cracks (Gemini):** Reduced basic attack speed by 50% (`Player.BASE_ATTACK_SPEED := 0.5` + matched 3D swing speed in `champion_body.gd`); added smooth mouse-wheel scroll zoom (`0.45×`–`1.35×`) to `FollowCamera`; upgraded `fracture.gdshader`, `DimensionalRift`, and `DimensionSlash` (floating Starry Nebula cracks triggered per enemy hit during Veyrath's Ultimate with varied elevation, size, and 3 distinct shapes).
 - **Cutscene CS-01 Start → End keyframes (Gemini):** Generated dramatic First Frame → Last Frame pairs for all 5 remaining `CS-01` shots (`art/cutscenes/keyframes/cs01_shot*_{start,end}.jpg`, documented in `docs/story/cutscenes/01-intro-and-hollow-abyss.md`).
 - **Hollow Abyss rooms & props** (`L-4` Claude, `E-2` Gemini): rebuilt to the Stitch zone map, Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena; all 15 Hollow Abyss prop models + `stone_pillar_broken.glb` built and exported to `assets/models/hollow_abyss/<id>.glb` (auto-loaded by `HollowAbyssProps.instance()`, gallery preview `art/environment/hollow_abyss/previews/e2_props_gallery.png`, smoke test 29/29 pass).
