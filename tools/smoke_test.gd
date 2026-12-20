@@ -75,6 +75,7 @@ func _ready() -> void:
 	await _run_step("enemy framework and player death", _test_enemy_framework_and_death)
 	await _run_step("shadow soldiers leave with their summoner", _test_soldiers_leave_on_death)
 	await _run_step("hollow abyss run waves", _test_hollow_abyss_run)
+	await _run_step("blossom pond rim and model checks", _test_blossom_pond_and_models)
 	_finish()
 
 
@@ -932,6 +933,13 @@ func _test_enemy_framework_and_death() -> bool:
 	var boss := HollowAbyssRoster.make_hollow_sovereign()
 	_check(boss.all_abilities().size() == 9, "Hollow Sovereign should inherit all 9 abilities from 3 archetypes (has %d)" % boss.all_abilities().size())
 
+	var alps_b := FrozenAlpsRoster.make_berserker()
+	var alps_a := FrozenAlpsRoster.make_archer()
+	var alps_r := FrozenAlpsRoster.make_relic_caller()
+	var alps_boss := FrozenAlpsRoster.make_black_ice_matriarch()
+	_check(alps_b.model_scene != null and alps_a.model_scene != null and alps_r.model_scene != null and alps_boss.model_scene != null, "Frozen Alps roster should load all 4 mob GLB model scenes")
+	_check(alps_boss.all_abilities().size() == 9, "Black-Ice Matriarch should inherit all 9 abilities from 3 Frozen Alps archetypes (has %d)" % alps_boss.all_abilities().size())
+
 	GameState.select(&"shadow")
 	var main: Node3D = load("res://game/main.tscn").instantiate()
 	add_child(main)
@@ -967,22 +975,67 @@ func _test_enemy_framework_and_death() -> bool:
 
 
 func _test_hollow_abyss_run() -> bool:
-	print("-- hollow abyss connected 4-zone map & gauntlet (B-2) --")
+	print("-- hollow abyss connected 4-zone map & gauntlet (B-2 / Q-4) --")
 	GameState.select(&"shadow")
 	var run: Node3D = load("res://game/hollow_abyss.tscn").instantiate()
 	add_child(run)
 	await _physics_frames(5)
-	_check(run.alive_enemies.size() >= 8, "Hollow Abyss open zones should spawn 8 enemies across Sanctum & Corridor (alive %d)" % run.alive_enemies.size())
-	# Walk north into the Sunken Archive trigger to lock the 2-wave gauntlet.
-	run.player.global_position = Vector3(0.0, 0.0, -52.0)
+	_check(run.alive_enemies.size() >= 8, "Hollow Abyss open zones should spawn 8 enemies across the Corridor packs (alive %d)" % run.alive_enemies.size())
+	_check(HollowAbyssMap.in_gauntlet_trigger(HollowAbyssMap.SOUTH_TRIGGER), "south rune circle should trigger the Gauntlet Room")
+	var east_gate: Node = run.map.get_node_or_null("GauntletEastSeal")
+	if east_gate is Node3D:
+		_check((east_gate as Node3D).visible, "Gauntlet Room east exit should start sealed before Wave 2 is cleared")
+	# Step onto the south rune circle in the Gauntlet Room to start Wave 1.
+	run.player.global_position = HollowAbyssMap.SOUTH_TRIGGER
 	await _physics_frames(5)
-	_check(run.archive_started and run.gauntlet_wave == 1, "entering the Sunken Archive should start Gauntlet Wave 1")
+	_check(run.archive_started and run.gauntlet_wave == 1, "stepping on the Gauntlet Room south rune circle should start Gauntlet Wave 1")
 	var w1: Array = run._gauntlet_enemies.duplicate()
 	for e in w1:
 		Hits.deal(e, DamageInfo.new(999.0, Vector3.ZERO, run.player))
 	var reached_w2 := await _wait_until(func() -> bool: return run.gauntlet_wave == 2 and not run._gauntlet_enemies.is_empty(), 150)
 	_check(reached_w2, "clearing Gauntlet Wave 1 should spawn Wave 2 with the T3 Mini-Boss")
+	var w2: Array = run._gauntlet_enemies.duplicate()
+	for e in w2:
+		Hits.deal(e, DamageInfo.new(999.0, Vector3.ZERO, run.player))
+	var cleared := await _wait_until(func() -> bool: return run.archive_cleared, 150)
+	_check(cleared, "clearing Gauntlet Wave 2 should open the path east to the Boss Arena")
+	# Close the UpgradePicker popup (which pauses the tree) before walking into the Boss Arena.
+	for child in run.get_children():
+		if child is UpgradePicker:
+			child.queue_free()
+	get_tree().paused = false
+	# Walk into the Boss Arena to verify the encounter & arena seal trigger.
+	run.player.global_position = HollowAbyssMap.ARENA_CENTER
+	await _physics_frames(5)
+	_check(run.boss_started, "entering the Boss Arena should start the boss encounter and seal the arena")
 	run.queue_free()
+	await _physics_frames(3)
+	return true
+
+
+func _test_blossom_pond_and_models() -> bool:
+	print("-- blossom pond rim & model checks (Q-1 / S-08 / E-2) --")
+	_check(BlossomPond.POND_RADIUS > 10.0 and BlossomPond.DUMMY_SPOTS.size() == 5, "BlossomPond room API constants should be defined (radius %.1f, %d dummy spots)" % [BlossomPond.POND_RADIUS, BlossomPond.DUMMY_SPOTS.size()])
+	var all_props_ok := true
+	for prop_id in HollowAbyssProps.IDS:
+		all_props_ok = all_props_ok and HollowAbyssProps.has_model(prop_id)
+	all_props_ok = all_props_ok and HollowAbyssProps.has_model(&"stone_pillar", &"broken")
+	_check(all_props_ok, "all 15 Hollow Abyss E-2 prop models + broken pillar variant should be exported")
+
+	GameState.select(&"shadow")
+	var main: Node3D = load("res://game/main.tscn").instantiate()
+	add_child(main)
+	await _physics_frames(5)
+	var player: Player = main.player
+	_check(player.champion.model_scene != null, "Shadow champion model_scene should load cleanly (S-08)")
+	# Push player outward against the rim wall and verify they stay inside POND_RADIUS + 0.6 m.
+	player.global_position = Vector3(BlossomPond.POND_RADIUS - 0.8, 0.0, 0.0)
+	Input.action_press(&"move_right")
+	await _physics_frames(45)
+	Input.action_release(&"move_right")
+	var dist := Vector2(player.global_position.x, player.global_position.z).length()
+	_check(dist <= BlossomPond.POND_RADIUS + 0.6, "BlossomPond rim wall should keep the player inside the arena (at %.2f m, radius %.2f m)" % [dist, BlossomPond.POND_RADIUS])
+	main.queue_free()
 	await _physics_frames(3)
 	return true
 

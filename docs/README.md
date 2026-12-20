@@ -7,6 +7,8 @@ what waits for the user). Then read the docs your task needs, and `board.md`
 before you write anything. Claude and Gemini both work in this folder: update
 `CLAUDE.md` (Current state) and this index before you stop.
 
+> **Latest handover (2026-12-20, Gemini):** `E-2` (all 15 Hollow Abyss prop GLBs + `stone_pillar_broken.glb`), Frozen Alps MCP mobs + `FrozenAlpsRoster`, `Q-4` (Hollow Abyss tour + smoke test updates), `Q-1` (Blossom Pond rim test), `S-08` (model checks), and `VX-B3` (`portal_duration` 0.9 s) are complete and committed locally on `main` (not pushed). Smoke test passes **30/30 steps**. Claude's superseded `art/vfx/storm_dragon/` WIP was deleted on the user's word; `SW-2` remains untouched waiting on `SW-G2`.
+
 | Doc | Settles | Who edits |
 |---|---|---|
 | [stitch.md](stitch.md) | **Where every design comes from:** the user's Stitch project, the rules for using it, where pulls are filed, the pull log | Game Director |

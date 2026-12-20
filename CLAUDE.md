@@ -77,7 +77,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
-## Current state (2026-12-20, 05:30, handover written by Claude)
+## Current state (2026-12-20, 05:37, handover written by Gemini)
 
 Claude and Gemini both work in this folder, often one after the other when
 usage runs out. **Keep this section and `docs/README.md` current before you
@@ -98,14 +98,16 @@ stop**, so the next assistant can pick up from here.
 - **Title screen and cut-ins:** per-champion title videos and the ultimate cut-in (`.ogv` in `assets/cutscenes/`), `CutsceneOverlay`.
 - **Audio:** stylised combat sound effects and an `Sfx` player.
 - **Textures:** PBR texture packs for all 3 regions (`assets/environment/pbr/`), wired into the Blossom Pond.
-- **Hollow Abyss rooms** (`L-4`, Claude): rebuilt to the Stitch zone map, Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena, with 15 prop stand-ins in named slots that load `assets/models/hollow_abyss/<id>.glb` when it exists (convention in `docs/technical-standards.md`).
+- **Hollow Abyss rooms & props** (`L-4` Claude, `E-2` Gemini): rebuilt to the Stitch zone map, Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena; all 15 Hollow Abyss prop models + `stone_pillar_broken.glb` built and exported to `assets/models/hollow_abyss/<id>.glb` (auto-loaded by `HollowAbyssProps.instance()`, gallery preview `art/environment/hollow_abyss/previews/e2_props_gallery.png`, smoke test 29/29 pass).
+- **Frozen Alps mobs & roster (pulled via `gobkit-free-3d` MCP, Gemini):** 4 rigged CC0 mob GLBs processed, scaled (1.85–2.45 m), grounded, lowercased clips (`idle`, `walk`, `run`, `attack`, `hit`, `death`, `special`), imported cleanly into Godot (`assets/characters/alps_berserker/berserker.glb`, `alps_archer/archer.glb`, `alps_relic_caller/relic_caller.glb`, `alps_matriarch/matriarch.glb`), and wired into `game/enemies/frozen_alps_roster.gd` (`FrozenAlpsRoster`, covered in smoke test).
+- **Hollow Abyss tour & QA (`Q-4`, `Q-1`, `S-08`, `VX-B3`, Gemini):** `tools/hollow_abyss_tour.gd` updated to `HollowAbyssMap.ROOM_CENTERS` (game + wide shots + 116 m orthographic overview), rendered and visually inspected with all 16 live `E-2` props; `tools/smoke_test.gd` updated with `FrozenAlpsRoster`, south rune circle, Boss Arena trigger, Blossom Pond rim wall (`Q-1`), and model checks (`S-08` / `E-2`), **30/30 steps PASS**; `SummonEffect.portal_duration` shortened to 0.9 s (`VX-B3`).
+- **Deleted:** Claude's superseded `art/vfx/storm_dragon/` WIP removed on the user's word.
 - **Story:** `docs/story/` (world bible, voices, Hollow Abyss, cutscenes, quests), plus the `narrative-director` agent.
 
 ### Claude's open tasks (leave these files alone)
 | Task | State | Files (claimed on `docs/board.md`) |
 |---|---|---|
 | `SW-2` Shadow Wolf, Stage 2 base model (DEC-0007) | **Waiting for the user's Stage 2 approval** (`SW-G2`). `shadow_wolf_v010.blend` has body, fur, claws, armour and flame cards, 6,630 triangles, committed. The face is a rough block, to be redone in Stage 3 (the user's choice). | `art/characters/shadow_wolf/**` (except `reference/stitch_*`), `docs/characters/shadow_wolf-tech.md` |
-| `VX-2a` (Claude's version) | **Superseded by Gemini's dragons above.** Work in progress is left in `art/vfx/storm_dragon/` (`storm_dragon_v008.blend`, not exported). Keep it or delete it on the user's word. | `art/vfx/storm_dragon/**` |
 
 **If an assistant stops mid-task,** its files stay uncommitted in the working tree.
 - Don't commit someone else's half-done files.
@@ -125,10 +127,8 @@ Gemini left these untracked; they belong to its own commits:
 - **Rule 1 note:** Susanoo and Kushinadahime are public-domain mythology (DEC-0008). "Susanoo" is also a famous technique in Naruto, so storm's designs should not borrow that look (a giant armoured spirit warrior).
 
 ### Next
-- `SW-2` gate, then Shadow Wolf Stage 3 (the fused face).
-- `Q-4`: the Hollow Abyss tour for the new rooms.
-- Then `E-2`: the 15 Hollow Abyss props as models, placed into L-4's stand-in slots.
-- Then the Shadow Wolf Stages 3 to 6.
+- `SW-2` gate, then Shadow Wolf Stages 3 to 6.
+- Frozen Alps region map (`game/levels/frozen_alps/`) using `FrozenAlpsRoster`.
 - More on `docs/board.md`.
 
 ## Team

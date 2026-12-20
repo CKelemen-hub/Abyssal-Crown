@@ -28,7 +28,7 @@ extends AbilityEffect
 ## ...and this far in front.
 @export var fallback_forward: float = 0.8
 @export var portal_radius: float = 1.0
-@export var portal_duration: float = 1.6
+@export var portal_duration: float = 0.9
 ## Game visual for the slam, the rising and the leaving (see above).
 @export var vfx_id: StringName = &""
 
