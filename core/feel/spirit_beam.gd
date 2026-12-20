@@ -21,6 +21,9 @@ const DRAGON_NORMAL_PATH := "res://assets/vfx/textures/storm_dragon_normal.png"
 const DRAGON_EMISSION_PATH := "res://assets/vfx/textures/storm_dragon_emission.png"
 const VEFECTS_ZAP_PATH := "res://Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_02_Blue.tscn"
 const VEFECTS_WIND_PATH := "res://Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_02_Fast.tscn"
+const VEFECTS_FIRE_NOISE_PATH := "res://Vefects/Free Fire VFX/Textures/T_VFX_Noise_03.tga"
+const VEFECTS_FIRE_DISTORT_PATH := "res://Vefects/Free Fire VFX/Textures/T_VFX_Noise_07.tga"
+const VEFECTS_ELECTRIC_TEX_PATH := "res://Vefects/Zap VFX/VFX/Zap/Textures/T_VFX_Zap_Lightning_01_H.tga"
 const SHOOT_TIME := 0.08
 const BEAM_FADE := 0.16
 const GROUND_FADE := 0.45
@@ -72,16 +75,36 @@ func _build(accent: Color) -> void:
 	add_child(_beam_root)
 
 	# Inner crisp white-cyan core + vibrant turquoise mid sheath + deep electric-blue outer aura.
-	for layer in [[0.17, 1.85, 8.5, _core, _color], [0.36, 0.95, 5.5, _color.lerp(_core, 0.45), accent], [0.54, 0.55, 3.8, accent, accent]]:
-		var mat := FxKit.shader_material(BEAM_SHADER, {
+	# Stylized blue-fire + crackling electricity beam tubes (core + roaring flame + outer electric plasma).
+	var fire_noise: Texture2D = load(VEFECTS_FIRE_NOISE_PATH) if ResourceLoader.exists(VEFECTS_FIRE_NOISE_PATH) else null
+	var fire_distort: Texture2D = load(VEFECTS_FIRE_DISTORT_PATH) if ResourceLoader.exists(VEFECTS_FIRE_DISTORT_PATH) else null
+	var elec_tex: Texture2D = load(VEFECTS_ELECTRIC_TEX_PATH) if ResourceLoader.exists(VEFECTS_ELECTRIC_TEX_PATH) else null
+	var deep_indigo := Color("071036")
+	var electric_blue := Color("1D4ED8").lerp(_color, 0.42)
+	for layer in [
+		[0.19, 2.35, 7.5, _core, electric_blue, 0.14, 1.8],
+		[0.40, 1.75, 5.4, electric_blue.lerp(_core, 0.45), accent, 0.28, 2.6],
+		[0.62, 1.30, 3.8, accent, deep_indigo, 0.42, 3.2],
+	]:
+		var params := {
+			"dark_edge_color": deep_indigo,
 			"core_color": layer[3],
 			"edge_color": layer[4],
 			"energy": layer[1],
 			"scroll": layer[2],
+			"erosion": layer[5],
+			"electric_strength": layer[6],
 			"reach": 0.0,
 			"fade": 1.0,
-		})
-		var tube := _beam_tube(_width * layer[0], _length, 20)
+		}
+		if fire_noise != null:
+			params["fire_noise_tex"] = fire_noise
+		if fire_distort != null:
+			params["distortion_tex"] = fire_distort
+		if elec_tex != null:
+			params["electric_tex"] = elec_tex
+		var mat := FxKit.shader_material(BEAM_SHADER, params)
+		var tube := _beam_tube(_width * layer[0], _length, 24)
 		FxKit.mesh_node(_beam_root, tube, mat)
 		_beam_mats.append(mat)
 
