@@ -4,6 +4,14 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+uniform sampler2D grass_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_roughness : filter_linear_mipmap, repeat_enable;
+uniform sampler2D stone_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D stone_roughness : filter_linear_mipmap, repeat_enable;
+uniform float use_pbr = 0.0;
+
 uniform vec4 moss_dark : source_color = vec4(0.04, 0.09, 0.08, 1.0);
 uniform vec4 moss_light : source_color = vec4(0.09, 0.19, 0.13, 1.0);
 uniform vec4 earth_color : source_color = vec4(0.07, 0.08, 0.08, 1.0);
@@ -71,6 +79,14 @@ void fragment() {
 	col *= 0.8 + 0.25 * n2 + 0.15 * strokes;
 	col = mix(col, earth_color.rgb, smoothstep(0.62, 0.8, n2) * 0.6);
 	float rough = 0.75;
+	vec3 nmap = vec3(0.5, 0.5, 1.0);
+	if (use_pbr > 0.5) {
+		vec2 guv = p * 0.28;
+		vec3 gtex = texture(grass_albedo, guv).rgb;
+		col = mix(col, gtex * vec3(0.28, 0.42, 0.36), 0.65);
+		rough = mix(0.45, 0.85, texture(grass_roughness, guv).r);
+		nmap = texture(grass_normal, guv).rgb;
+	}
 
 	// Paving ring next to the rim, overgrown in patches.
 	float wobble = (n - 0.5) * 1.6;
@@ -97,13 +113,25 @@ void fragment() {
 			stones = vec4(paving_color.rgb * (0.75 + 0.45 * hash(floor(cell))), edge);
 		}
 		vec3 stone = stones.rgb * (0.85 + 0.3 * n2);
+		float srough = 0.45;
+		if (use_pbr > 0.5) {
+			vec2 suv = p * 0.35;
+			vec3 stex = texture(stone_albedo, suv).rgb;
+			stone = mix(stone, stex * vec3(0.32, 0.40, 0.42), 0.6);
+			srough = mix(0.28, 0.62, texture(stone_roughness, suv).r);
+			nmap = mix(nmap, texture(stone_normal, suv).rgb, pave);
+		}
 		stone = mix(grout_color.rgb, stone, smoothstep(0.03, 0.08, stones.a));
 		col = mix(col, stone, pave);
-		rough = mix(rough, 0.45, pave);
+		rough = mix(rough, srough, pave);
 	}
 	// Steep ground (slopes, bumps) darker, like shadowed earth.
 	col *= mix(0.6, 1.0, smoothstep(0.6, 0.95, wnormal.y));
 	ALBEDO = col;
 	ROUGHNESS = rough;
-	SPECULAR = 0.35;
+	SPECULAR = 0.4;
+	if (use_pbr > 0.5) {
+		NORMAL_MAP = nmap;
+		NORMAL_MAP_DEPTH = 0.75;
+	}
 }

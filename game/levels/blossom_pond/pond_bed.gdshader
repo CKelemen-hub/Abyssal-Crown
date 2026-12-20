@@ -4,6 +4,10 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_disabled;
 
+uniform sampler2D stone_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float use_pbr = 0.0;
+
 uniform vec4 stone_color : source_color = vec4(0.2, 0.27, 0.27, 1.0);
 uniform vec4 grout_color : source_color = vec4(0.04, 0.07, 0.08, 1.0);
 uniform vec4 carve_color : source_color = vec4(0.07, 0.12, 0.13, 1.0);
@@ -108,6 +112,13 @@ void fragment() {
 		// Some tiles sit a little lower and darker (sunken, broken).
 		col *= h < 0.08 ? 0.7 : 1.0;
 	}
+	if (use_pbr > 0.5) {
+		vec2 suv = p * 0.32;
+		vec3 stex = texture(stone_albedo, suv).rgb;
+		col = mix(col, stex * vec3(0.32, 0.42, 0.44), 0.55);
+		NORMAL_MAP = texture(stone_normal, suv).rgb;
+		NORMAL_MAP_DEPTH = 0.65;
+	}
 	col *= 0.82 + 0.36 * wear;
 	col = mix(col, carve_color.rgb, carve * 0.85);
 	float grout = 1.0 - smoothstep(0.025, 0.07, edge);
@@ -115,5 +126,5 @@ void fragment() {
 	float moss = smoothstep(0.55, 0.8, fbm(p * 0.6 + 9.0)) * (0.4 + 0.6 * grout);
 	col = mix(col, moss_color.rgb, moss * 0.7);
 	ALBEDO = col;
-	ROUGHNESS = 0.85;
+	ROUGHNESS = 0.72;
 }

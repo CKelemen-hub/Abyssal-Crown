@@ -126,6 +126,7 @@ static func make_environment() -> Environment:
 	env.glow_bloom = 0.05
 	env.glow_hdr_threshold = 0.9
 	env.ssao_enabled = true
+	env.ssil_enabled = true
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.1, 0.19, 0.21)
 	env.fog_density = 0.004
@@ -158,7 +159,12 @@ func _build_floor() -> void:
 
 	var bed := LevelMeshKit.Builder.new()
 	bed.add_disc(Vector3.ZERO, RIM_OUTER - 0.3, Color.WHITE, 96)
-	_add_mesh(bed.commit(), _shader_material(BED_SHADER), "PondBed")
+	var bed_mat := _shader_material(BED_SHADER)
+	if ResourceLoader.exists("res://assets/environment/pbr/blossom_pond/stone_albedo.jpg"):
+		bed_mat.set_shader_parameter("stone_albedo", load("res://assets/environment/pbr/blossom_pond/stone_albedo.jpg"))
+		bed_mat.set_shader_parameter("stone_normal", load("res://assets/environment/pbr/blossom_pond/stone_normal.png"))
+		bed_mat.set_shader_parameter("use_pbr", 1.0)
+	_add_mesh(bed.commit(), bed_mat, "PondBed")
 
 	var water := LevelMeshKit.Builder.new()
 	water.add_disc(Vector3(0.0, WATER_Y, 0.0), RIM_OUTER - 0.4, Color.WHITE, 96)
@@ -224,6 +230,14 @@ func _build_ledge() -> void:
 	ground_material.set_shader_parameter("path_start", Vector2(LevelMeshKit.polar(EXIT_ANGLE, 12.4).x, LevelMeshKit.polar(EXIT_ANGLE, 12.4).z))
 	ground_material.set_shader_parameter("path_dir", Vector2(EXIT_DIRECTION.x, EXIT_DIRECTION.z))
 	ground_material.set_shader_parameter("path_length", _ledge_outer(EXIT_ANGLE) - 12.4)
+	if ResourceLoader.exists("res://assets/environment/pbr/blossom_pond/grass_albedo.jpg"):
+		ground_material.set_shader_parameter("grass_albedo", load("res://assets/environment/pbr/blossom_pond/grass_albedo.jpg"))
+		ground_material.set_shader_parameter("grass_normal", load("res://assets/environment/pbr/blossom_pond/grass_normal.png"))
+		ground_material.set_shader_parameter("grass_roughness", load("res://assets/environment/pbr/blossom_pond/grass_roughness.png"))
+		ground_material.set_shader_parameter("stone_albedo", load("res://assets/environment/pbr/blossom_pond/stone_albedo.jpg"))
+		ground_material.set_shader_parameter("stone_normal", load("res://assets/environment/pbr/blossom_pond/stone_normal.png"))
+		ground_material.set_shader_parameter("stone_roughness", load("res://assets/environment/pbr/blossom_pond/stone_roughness.png"))
+		ground_material.set_shader_parameter("use_pbr", 1.0)
 	_add_mesh(ground.commit(), ground_material, "LedgeGround")
 	_add_mesh(cliff.commit(), BlossomProps.cliff_material(), "Cliffs")
 
