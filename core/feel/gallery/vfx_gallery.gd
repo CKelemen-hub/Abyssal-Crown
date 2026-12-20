@@ -60,6 +60,7 @@ func _tour() -> void:
 	var steps: Array[Callable] = [
 		_ink_slash, _decoy, _sigil_pulse, _shadow_portal, _dimension_slash,
 		_claw_and_cone, _wind_cyclone, _storm_sphere, _spirit_beam, _tempest_dragon,
+		_dimensional_rift,
 	]
 	for i in steps.size():
 		var number := i + 1
@@ -259,6 +260,18 @@ func _tempest_dragon() -> void:
 	await _shot("10b_tempest_dragon_dive")
 	await _wait(0.85)
 	await _shot("10c_tempest_dragon_coil")
+
+
+func _dimensional_rift() -> void:
+	_title("11 DimensionalRift (Void Severance Tier 3)")
+	_actor = _mannequin(OBSIDIAN, VIOLET, Vector3(0.0, 0.0, 1.5), Vector3.FORWARD)
+	_focus = Vector3(0.0, 0.0, -0.5)
+	await _wait(0.3)
+	DimensionalRift.spawn(_stage, Vector3(0.0, 0.0, -1.2), Vector3.FORWARD, 3.6, 3.0)
+	await _wait(0.22)
+	await _shot("11a_dimensional_rift_open")
+	await _wait(1.2)
+	await _shot("11b_dimensional_rift_hold")
 
 
 # --- World and stand-ins ----------------------------------------------------------

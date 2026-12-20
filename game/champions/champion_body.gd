@@ -36,6 +36,7 @@ var _katana_tween: Tween
 var _katana_back_socket: Node3D
 var _katana_hand_socket: Node3D
 var _katana_aura: WeaponAura
+var _katana_stance := false
 var _pose: StringName = &""
 var _storm_sphere: StormSphere
 
@@ -277,8 +278,17 @@ func _vfx_severance_draw() -> void:
 	_move_katana(Transform3D(Basis.from_euler(Vector3(deg_to_rad(90.0), 0.0, 0.0)), Vector3(0.35, 1.1, -0.9)), 0.08)
 
 
+## Tier 2+ Void Katana Stance: keeps the infused katana drawn in hand after Void Severance.
+func set_katana_stance(active: bool) -> void:
+	_katana_stance = active
+	if active:
+		_vfx_severance_draw()
+	else:
+		_vfx_severance_sheathe()
+
+
 func _vfx_severance_sheathe() -> void:
-	if _katana == null:
+	if _katana == null or _katana_stance:
 		return
 	if _katana_aura:
 		_katana_aura.infused = false

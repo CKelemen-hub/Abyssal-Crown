@@ -45,6 +45,15 @@ var body: ChampionBody
 var state: State = State.MOVE
 var facing: Vector3 = Vector3.FORWARD
 
+## Ultimate skill tree tier (1 = base, 2 = Void Katana Stance, 3 = every 3rd slash opens a 3 s Dimensional Rift).
+@export_range(1, 3) var ultimate_tier: int = 1
+var _katana_stance_left := 0.0
+var _katana_slash_count := 0
+const KATANA_STANCE_DURATION := 8.0
+const RIFT_DURATION := 3.0
+const RIFT_BURST_DAMAGE := 14.0
+const RIFT_BURST_RADIUS := 2.6
+
 var _state_time := 0.0
 var _combo_index := 0
 var _time_since_attack := 99.0
@@ -162,6 +171,11 @@ func _physics_process(delta: float) -> void:
 	_dash_buffer = maxf(_dash_buffer - delta, 0.0)
 	_spell_buffer = maxf(_spell_buffer - delta, 0.0)
 	_read_buttons()
+
+	if _katana_stance_left > 0.0:
+		_katana_stance_left = maxf(_katana_stance_left - delta, 0.0)
+		if _katana_stance_left <= 0.0:
+			body.set_katana_stance(false)
 
 	match state:
 		State.MOVE:
@@ -318,19 +332,33 @@ func _process_attack(delta: float) -> void:
 
 func _land_hit(step: AttackStep) -> void:
 	var origin := global_position + Vector3.UP * 0.9
-	var targets := MeleeArc.query(get_world_3d(), origin, facing, step.reach, step.arc_degrees, PhysicsLayers.ENEMY)
+	var in_stance := _katana_stance_left > 0.0
+	var reach := step.reach * (1.35 if in_stance else 1.0)
+	var arc := minf(step.arc_degrees * (1.25 if in_stance else 1.0), 359.0)
+	var dmg := step.damage * (1.35 if in_stance else 1.0)
+	var targets := MeleeArc.query(get_world_3d(), origin, facing, reach, arc, PhysicsLayers.ENEMY)
 	var hits := 0
 	for target in targets:
 		var push := target.global_position - global_position
 		push.y = 0.0
-		if Hits.deal(target, DamageInfo.new(step.damage, push.normalized() * step.knockback, self)):
+		if Hits.deal(target, DamageInfo.new(dmg, push.normalized() * step.knockback, self)):
 			hits += 1
 			if step.mark_duration > 0.0:
 				var target_status := StatusEffects.of(target)
 				if target_status:
 					var look := _vfx.mark_colors()
 					target_status.mark(step.mark_duration, look[0], look[1], look[2])
-	_vfx.attack(get_parent(), step, global_position, facing)
+	if in_stance:
+		var crimson := _vfx.color(&"blood", champion.accent_color)
+		var violet := _vfx.color(&"glow", champion.secondary_color)
+		InkSlash.spawn(get_parent(), global_position, facing, reach, arc,
+			_vfx.color(&"ink", champion.base_color), crimson, 0.34, Color(violet, 0.38), crimson,
+			step.vfx_mirror, 0.95, violet)
+		_katana_slash_count += 1
+		if ultimate_tier >= 3 and _katana_slash_count % 3 == 0:
+			_crack_dimensional_rift(global_position + facing * (reach * 0.85))
+	else:
+		_vfx.attack(get_parent(), step, global_position, facing)
 	if hits > 0:
 		mana.gain(champion.mana_on_hit * hits)
 		if charges and step.charge_gain > 0:
@@ -338,6 +366,19 @@ func _land_hit(step: AttackStep) -> void:
 		HitStop.stop(step.hit_stop)
 		if camera:
 			camera.add_shake(step.shake)
+
+
+func _crack_dimensional_rift(rift_pos: Vector3) -> void:
+	DimensionalRift.spawn(get_parent(), rift_pos, facing, 3.4, RIFT_DURATION)
+	var origin := rift_pos + Vector3.UP * 0.9
+	for target in MeleeArc.query(get_world_3d(), origin, facing, RIFT_BURST_RADIUS, 360.0, PhysicsLayers.ENEMY):
+		var push := target.global_position - rift_pos
+		push.y = 0.0
+		var info := DamageInfo.new(RIFT_BURST_DAMAGE, push.normalized() * 3.0, self)
+		info.fills_gauge = false
+		Hits.deal(target, info)
+	if camera:
+		camera.add_shake(0.32)
 
 
 # --- Abilities ---------------------------------------------------------------
@@ -460,6 +501,10 @@ func _release_cast() -> void:
 	if not caster.release(_cast_slot, center, facing, get_parent()):
 		var reason := caster.blocked_reason(_cast_slot, center, facing, get_parent())
 		cast_failed.emit(_cast_slot, reason if not reason.is_empty() else "Not ready")
+	elif _cast_slot == ultimate_slot and champion.id == &"shadow" and ultimate_tier >= 2:
+		_katana_stance_left = KATANA_STANCE_DURATION
+		_katana_slash_count = 0
+		body.set_katana_stance(true)
 
 
 func _on_ability_hits(ability: AbilityData, _count: int) -> void:

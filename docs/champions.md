@@ -39,6 +39,11 @@ wind-and-lightning dragon martial artist with a spirit companion.
 - Storm champion (`storm`): **Susanoo**
 - Spirit companion: **Kushinadahime**
 
+**Ultimate Skill Tree Progression (Veyrath — Void Severance, 2026-12-20):**
+- **Tier 1 (Base):** Bloody-eye anime cut-in (`shadow_ultimate.ogv`) → draws infused Void Katana (`katana.glb`) → Void Severance zig-zag fracture slash & shatter.
+- **Tier 2 (Void Blade Stance):** After Void Severance, Veyrath keeps the infused Void Katana drawn in hand for 8 s (`WeaponAura` crimson lightning + shadow corrosion), upgrading basic attacks into wider, longer, harder-hitting crimson Void Katana slashes (+35% reach, +25% arc, +35% damage).
+- **Tier 3 (Dimensional Rift Severance):** While slashing in Void Blade Stance, **every 3rd slash** cracks open a glowing **Dimensional Rift** (`DimensionalRift`, reference: `art/reference/vfx/shadow_r_rift.mp4`) that erupts with void lightning damage and disappears after **3 seconds**.
+
 ---
 
 ## 1. Shared rules
