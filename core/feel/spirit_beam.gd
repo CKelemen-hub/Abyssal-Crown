@@ -10,6 +10,7 @@ const BEAM_SHADER := preload("res://core/feel/shaders/energy_beam.gdshader")
 const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
+const HEAD_MODEL_PATH := "res://assets/models/vfx/storm_dragon_head.glb"
 const SHOOT_TIME := 0.08
 const BEAM_FADE := 0.16
 const GROUND_FADE := 0.45
@@ -159,18 +160,28 @@ func _build(accent: Color) -> void:
 
 func _build_dragon_muzzle(accent: Color) -> void:
 	_dragon_head = Node3D.new()
-	_dragon_head.position = Vector3(0.0, 0.0, -0.25)
+	_dragon_head.position = Vector3(0.0, 0.0, -0.55)
 	_beam_root.add_child(_dragon_head)
 	_dragon_mat = FxKit.shader_material(SPIRIT_SHADER, {
 		"body_color": _color,
 		"edge_color": _core,
 		"accent_color": accent,
-		"energy": 1.2,
-		"scales": 24.0,
+		"energy": 0.65,
+		"scales": 28.0,
 		"fade": 1.0,
 	})
-	var s := clampf(_width * 0.8, 0.7, 1.8)
-	# Upper snout / brow crest opening toward -Z.
+	var s := clampf(_width * 0.85, 0.75, 1.9)
+	if ResourceLoader.exists(HEAD_MODEL_PATH):
+		var hscene: PackedScene = load(HEAD_MODEL_PATH)
+		if hscene != null:
+			var hinst := hscene.instantiate()
+			if hinst is Node3D:
+				var hnode := hinst as Node3D
+				hnode.scale = Vector3.ONE * (s * 1.15)
+				_apply_mat(hnode, _dragon_mat)
+				_dragon_head.add_child(hnode)
+				return
+	# Procedural fallback if GLB is unavailable.
 	var upper := PrismMesh.new()
 	upper.size = Vector3(0.95 * s, 0.55 * s, 1.35 * s)
 	var u_node := FxKit.mesh_node(_dragon_head, upper, _dragon_mat)
@@ -192,6 +203,15 @@ func _build_dragon_muzzle(accent: Color) -> void:
 		var h_node := FxKit.mesh_node(_dragon_head, horn, _dragon_mat)
 		h_node.position = Vector3(side * 0.46 * s, 0.42 * s, 0.25 * s)
 		h_node.rotation_degrees = Vector3(58.0, 0.0, -side * 28.0)
+
+
+static func _apply_mat(node: Node, mat: Material) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_apply_mat(child, mat)
 
 
 func _process(delta: float) -> void:

@@ -6,6 +6,7 @@ extends Node3D
 ## Purely visual: leap movement and vortex pull/damage stay in Leap and Vortex.
 
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
+const DRAGON_MODEL_PATH := "res://assets/models/vfx/storm_dragon_coiled.glb"
 const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
@@ -122,18 +123,68 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 		_spinners.append(spinner)
 		_spin_speeds.append(-3.2 - i * 2.6)
 
-	# 4. Coiled translucent energy storm dragon spiraling up out of the vortex.
+	# 4. Sculpted 3D coiled Eastern storm dragon (Blender GLB with procedural fallback).
 	_dragon_root = Node3D.new()
 	add_child(_dragon_root)
 	_dragon_mat = FxKit.shader_material(SPIRIT_SHADER, {
 		"body_color": color,
 		"edge_color": core,
 		"accent_color": accent,
-		"energy": 1.05,
-		"scales": 54.0,
+		"energy": 0.62,
+		"scales": 42.0,
 		"fade": 1.0,
 	})
-	FxKit.mesh_node(_dragon_root, _dragon_mesh(_radius * 0.56, 4.4), _dragon_mat)
+	if ResourceLoader.exists(DRAGON_MODEL_PATH):
+		var dscene: PackedScene = load(DRAGON_MODEL_PATH)
+		if dscene != null:
+			var dinst := dscene.instantiate()
+			if dinst is Node3D:
+				var dnode := dinst as Node3D
+				var s := clampf(_radius / 4.2, 0.72, 1.55)
+				dnode.scale = Vector3.ONE * s
+				_apply_material_recursive(dnode, _dragon_mat)
+				_dragon_root.add_child(dnode)
+	if _dragon_root.get_child_count() == 0:
+		FxKit.mesh_node(_dragon_root, _dragon_mesh(_radius * 0.56, 4.4), _dragon_mat)
+
+	# Outer kicked-up dust clouds & rock pebbles around the vortex rim (storm_r_dragon_ref.jpg).
+	var dust := FxKit.Burst.new()
+	dust.amount = 24
+	dust.lifetime = minf(_duration * 0.65, 1.8)
+	dust.explosiveness = 0.55
+	dust.additive = false
+	dust.color = Color(0.42, 0.44, 0.40, 0.55)
+	dust.end_color = Color(0.42, 0.44, 0.40, 0.0)
+	dust.size = 0.65
+	dust.size_end = 1.45
+	dust.shape = 1
+	dust.radius = _radius * 0.92
+	dust.direction = Vector3.UP
+	dust.spread = 45.0
+	dust.speed_min = 0.8
+	dust.speed_max = 2.4
+	dust.gravity = Vector3(0.0, -1.5, 0.0)
+	dust.damping = 1.6
+	FxKit.burst(parent, ground + Vector3.UP * 0.2, dust)
+
+	var pebbles := FxKit.Burst.new()
+	pebbles.amount = 18
+	pebbles.lifetime = 0.95
+	pebbles.explosiveness = 0.7
+	pebbles.additive = false
+	pebbles.color = Color(0.14, 0.14, 0.16, 0.95)
+	pebbles.end_color = Color(0.14, 0.14, 0.16, 0.0)
+	pebbles.size = 0.14
+	pebbles.mesh = FxKit.shard_mesh()
+	pebbles.shape = 1
+	pebbles.radius = _radius * 0.85
+	pebbles.direction = Vector3.UP
+	pebbles.spread = 55.0
+	pebbles.speed_min = 2.5
+	pebbles.speed_max = 6.0
+	pebbles.gravity = Vector3(0.0, -9.5, 0.0)
+	pebbles.spin = 14.0
+	FxKit.burst(parent, ground + Vector3.UP * 0.15, pebbles)
 
 	# 5. Swirling cyan embers + pink blossom petals (from storm_r.mp4).
 	_petal_burst(parent, ground, _radius * 0.85, petal_color, 34, _duration)
@@ -206,6 +257,15 @@ func _vortex_fork() -> void:
 	var to := c + Vector3(cos(b) * r, randf_range(0.15, 0.8), sin(b) * r)
 	LightningArc.spawn(get_parent(), from, to, _lightning, 0.12, 0.065, 0.35)
 	_light.light_energy = 4.2
+
+
+static func _apply_material_recursive(node: Node, mat: Material) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_apply_material_recursive(child, mat)
 
 
 static func _petal_burst(parent: Node, center: Vector3, radius: float, color: Color, amount: int, lifetime: float) -> void:
