@@ -11,6 +11,7 @@ Blocked (waiting on something outside the team).
 
 | ID | Item | Needs |
 |---|---|---|
+| SW-G2 | Shadow Wolf Stage 2 gate: base model with fur, claws, armour and flame cards (`art/characters/shadow_wolf/previews/stage2_v010_*.png`, `docs/characters/shadow_wolf-tech.md` section 10) | The user's yes, or changes |
 | N-3 | The Shadow Wolf sheet's title in Stitch uses "Shadow Slave" (a novel's title), "Shadow Monarch" and "Arise". The game uses "Shadow Wolf"; renaming the Stitch screen is up to the user | The user renames it in Stitch (optional) |
 
 ## Shadow champion: model and integration
@@ -59,7 +60,7 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Owner | Status | Claims | Done when |
 |---|---|---|---|---|---|
-| SW-2 | **Shadow Wolf, Stage 2: base model** per the approved plan (DEC-0007). Body blocked out (v005); the face fell short after one fix round, and the user chose on 2026-12-20: finish fur, claws, armour and flame cards now, redo the face in Stage 3 as one fused surface | Blender Artist | In progress | `art/characters/shadow_wolf/**` except the `reference/stitch_*` files, `docs/characters/shadow_wolf-tech.md` | Previews from all views beside the reference, and at the game camera beside shadow, inspected; **approved by the user** (Stage 2 gate) |
+| SW-2 | **Shadow Wolf, Stage 2: base model** per the approved plan (DEC-0007). Body blocked out (v005); the face fell short after one fix round, and the user chose on 2026-12-20: finish fur, claws, armour and flame cards now, redo the face in Stage 3 as one fused surface | Blender Artist | **Waiting for approval** (Stage 2 gate, SW-G2): `shadow_wolf_v010.blend`, 6,630 triangles; face left as a rough block for Stage 3 | `art/characters/shadow_wolf/**` except the `reference/stitch_*` files, `docs/characters/shadow_wolf-tech.md` | Previews from all views beside the reference, and at the game camera beside shadow, inspected; **approved by the user** (Stage 2 gate) |
 | SW | Shadow Wolf Stages 3 to 6, then the Systems Engineer sets it as Shadow Soldiers' `fallback` model (`SummonData.model_scene`) | Blender Artist, Systems Engineer | Backlog: after SW-1 |  |  |
 | VX-1 | The ten Concept A effects as reusable effect classes with documented spawn calls, a gallery scene, `docs/vfx.md`. Shadow gets violet lightning where the Stitch pictures show it (DEC-0005) | VFX Artist | Done (all 10 effects built, upgraded against `art/reference/vfx/*.mp4`, wired in, gallery rendered & inspected, smoke test passing) | `core/feel/**` except `toon.gd`, `shaders/toon.gdshader`, `shaders/outline.gdshader`; `assets/vfx/**`; `docs/vfx.md` | Each effect rendered in the gallery and the screenshots inspected; smoke test passes |
 | C-1 | Camera: don't follow the champion up during the Twin Dragon Ascension leap | Systems Engineer | Done (`FollowCamera.follow_y = false`, covered in smoke test) | `core/camera/**` | Screenshot of the leap shows the arena steady |

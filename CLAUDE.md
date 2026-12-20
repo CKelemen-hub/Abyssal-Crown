@@ -104,7 +104,7 @@ stop**, so the next assistant can pick up from here.
 | Task | State | Files (claimed on `docs/board.md`) |
 |---|---|---|
 | `L-4` Hollow Abyss rooms to the Stitch zone map (R-9): Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena, prop stand-ins | **Half done.** Stopped at the usage limit and now resumed. **The smoke test fails until it is finished:** `hollow_abyss_run.gd` still refers to the old `ARCHIVE_TRIGGER_Z` and `BOSS_TRIGGER_Z` constants. Every other step passes. | `game/levels/**`, `game/hollow_abyss.tscn`, `game/hollow_abyss_run.gd`, `assets/environment/hollow_abyss/**` |
-| `SW-2` Shadow Wolf, Stage 2 base model (DEC-0007) | Body blocked out (`shadow_wolf_v005.blend`). Now adding fur, claws, armour and flame cards; the face waits for Stage 3 (the user's choice). Stops at the Stage 2 gate for the user's approval. | `art/characters/shadow_wolf/**` (except `reference/stitch_*`), `docs/characters/shadow_wolf-tech.md` |
+| `SW-2` Shadow Wolf, Stage 2 base model (DEC-0007) | **Waiting for the user's Stage 2 approval** (`SW-G2`). `shadow_wolf_v010.blend` has body, fur, claws, armour and flame cards, 6,630 triangles, committed. The face is a rough block, to be redone in Stage 3 (the user's choice). | `art/characters/shadow_wolf/**` (except `reference/stitch_*`), `docs/characters/shadow_wolf-tech.md` |
 | `VX-2a` (Claude's version) | **Superseded by Gemini's dragons above.** Work in progress is left in `art/vfx/storm_dragon/` (`storm_dragon_v008.blend`, not exported). Keep it or delete it on the user's word. | `art/vfx/storm_dragon/**` |
 
 **If an assistant stops mid-task,** its files stay uncommitted in the working tree.
@@ -118,7 +118,7 @@ Gemini left these untracked; they belong to its own commits:
 - several `.uid` files: `core/feel/*.gd.uid`, `game/ui/title_screen.gd.uid`, `assets/cutscenes/*.ogv.uid`
 
 ### Waiting for the user
-- **`SW-2` Stage 2 gate:** wolf previews to approve when it reports.
+- **`SW-G2`:** approve the Shadow Wolf Stage 2 base model (previews `art/characters/shadow_wolf/previews/stage2_v010_*.png`).
 - **`N-3`:** the Shadow Wolf sheet's title in Stitch uses borrowed words.
 - **`L-3`:** move `mesh_kit.gd` to `core/levels/` (approval item).
 - **Rule 1 note:** Susanoo and Kushinadahime are public-domain mythology (DEC-0008). "Susanoo" is also a famous technique in Naruto, so storm's designs should not borrow that look (a giant armoured spirit warrior).

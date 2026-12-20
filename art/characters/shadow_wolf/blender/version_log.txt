@@ -1,0 +1,10 @@
+shadow_wolf_v001.blend  2026-12-20 01:22  03_body.py  scene setup; base body: torso, neck, legs, paws, tail core (lofted, subsurf 1)
+shadow_wolf_v002.blend  2026-12-20 01:27  03_body.py  scene setup; base body: torso, neck, legs, paws, tail core (lofted, subsurf 1). Re-run for v002: thigh/hock/rump back, foreleg back, longer front paws
+shadow_wolf_v003.blend  2026-12-20 01:27  04_head.py  head: skull/muzzle, open jaw, ears, brows, snarl ridges, nose; eyes; teeth and fangs
+shadow_wolf_v004.blend  2026-12-20 01:29  04_head.py  head fix round: deeper blunter muzzle, jaw rooted in cheek, broad ears, bigger eyes, brow masses, snarl folds, wrinkles, mouth interior, more teeth
+shadow_wolf_v005.blend  2026-12-20 01:30  04_head.py  head fix round (v004): deeper blunter muzzle, jaw rooted in cheek, broad ears, bigger eyes, brow masses, snarl folds, wrinkles, mouth interior, more teeth; v005: brows moved off the eyes, smaller cheeks and lip folds
+shadow_wolf_v006.blend  2026-12-20 04:54  05_body_refine.py  body refined: shaped legs, toed paws, chest tapered; teeth cut to ~140 tris
+shadow_wolf_v007.blend  2026-12-20 04:56  06_fur_claws.py  fur: neck ruff with bib, cheek/bib/belly/elbow/thigh/gaskin/hock/croup/tail tufts; claws
+shadow_wolf_v008.blend  2026-12-20 04:57  07_armour.py  armour: pauldrons L/R (3 jagged lames, spikes), gauntlets L/R (3 cuffs, spikes)
+shadow_wolf_v009.blend  2026-12-20 04:58  08_flames.py  flame cards: mane (11) and tail (4), thin blades for review
+shadow_wolf_v010.blend  2026-12-20 05:00  08_flames.py  flame cards fix round: wide wavy flame-tongue ribbons, crossed side/front/top (mane 15, tail 5), two-sheet for review

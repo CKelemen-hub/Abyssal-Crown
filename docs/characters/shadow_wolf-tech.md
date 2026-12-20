@@ -1,7 +1,8 @@
 # Shadow Wolf: technical report (`shadow_wolf`)
 
-**Status: Stage 1 (reference analysis and plan), waiting for the user's approval
-(SW-1).** No modelling until the gate in section 9 is approved.
+**Status:**
+- Stage 1 was approved on 2026-12-20 (DEC-0007).
+- Stage 2 (SW-2) is finished and waiting for approval (section 10). The user chose to finish the body now and redo the face in Stage 3.
 
 The Shadow Wolf is what shadow's Q, Shadow Soldiers, summons (two of them) when no
 enemy fell nearby (`SummonEffect.fallback`, `soldier_wolf` in
@@ -230,3 +231,85 @@ The risks are the snarling head by script (the hardest part), the gallop by
 script (feet sliding) and the flame cards reading from above. If the head falls
 short at Stage 2, the DEC-0003 fallback (AI image-to-3D base mesh) is a new
 decision for the user.
+
+## 10. Stage 2: base model (SW-2)
+
+**Status:** finished, waiting for the user's Stage 2 approval.
+
+**The user's choice on the head** (2026-12-20, option 3 of the head check): finish the body now and redo the face in Stage 3. The head is a rough block for now.
+
+- **Latest file:** `art/characters/shadow_wolf/blender/shadow_wolf_v010.blend`.
+- **Setup:** metres, faces −Y, origin on the floor at the centre of the four paws, collections as in asset-pipeline.md.
+- **Version log:** `blender/version_log.txt`.
+
+| Step | Script | Versions | What |
+|---|---|---|---|
+| 03 | `scripts/03_body.py` | v001, v002 | Scene setup and the first lofted body. v002 corrected the thigh, hock, rump and foreleg from the side overlay |
+| 04 | `scripts/04_head.py` | v003 to v005 | Head block: skull, muzzle, open jaw, cheeks, ears, brows, snarl folds, nose; eyes, mouth interior, teeth. v004 was the fix round, v005 moved the brows off the eyes |
+| 05 | `scripts/05_body_refine.py` | v006 | Body rebuilt: legs shaped like a wolf's (muscular upper arm, elbow point, forearm tapering to a narrow wrist, angled pastern; big thigh, calf, hock point, thin metatarsus), paws with four toes, chest narrowed into the ruff. Teeth cut from 1,000 to 140 triangles |
+| 06 | `scripts/06_fur_claws.py` | v007 | `shadow_wolf_fur`: the neck ruff, a spiky collar from behind the head to the shoulders, wrapping under the throat into the chest bib (down to about 0.38 m, as on the sheet); cheek, bib, belly, elbow, thigh, gaskin, hock, croup and tail-end tufts. `shadow_wolf_claws`: 16 hooked claws |
+| 07 | `scripts/07_armour.py` | v008 | `shadow_wolf_pauldron_L/R`: three overlapping lames with jagged lower edges, 0.70 m across, six spikes each. `shadow_wolf_gauntlet_L/R`: three flared cuffs from below the elbow to the wrist, spikes along the back edge and at the outer top. The sheet shows no back or neck plate, so none is built |
+| 08 | `scripts/08_flames.py` | v009, v010 | `shadow_wolf_mane_flame` (15 cards), `shadow_wolf_tail_flame` (5 cards). v009's narrow blades read as quills. v010 (fix round) uses wide, wavy flame-tongue ribbons that rise, sweep back and flick up, crossed to face the side, the front and the top |
+| | `scripts/wolf_lib.py`, `scripts/wolf_previews.py` | | Shared shapes and positions; clay previews, comparisons beside the crops, overlays, game camera with shadow's model (read only) |
+
+**Counts, v010** (stored triangles; `art/scripts/report.py`, full table in `previews/stage2_v010_counts.txt`):
+
+| Part | Objects | Triangles |
+|---|---|---:|
+| Body (torso, neck, legs, paws with toes, tail core) | `shadow_wolf_body` | 2,068 |
+| Head block (face redone in Stage 3) | `shadow_wolf_head` | 1,544 |
+| Fur (ruff, bib, fringes, tufts) | `shadow_wolf_fur` | 778 |
+| Claws | `shadow_wolf_claws` | 144 |
+| Eyes | `shadow_wolf_eyes` | 200 |
+| Teeth and fangs | `shadow_wolf_teeth` | 140 |
+| Mouth interior | `shadow_wolf_mouth` | 100 |
+| Shoulder plates | `shadow_wolf_pauldron_L`, `_R` | 720 (360 each) |
+| Gauntlets | `shadow_wolf_gauntlet_L`, `_R` | 496 (248 each) |
+| Flame cards, mane | `shadow_wolf_mane_flame` | 330 |
+| Flame cards, tail | `shadow_wolf_tail_flame` | 110 |
+| **Total** | | **6,630** |
+
+- The total is under the 8,000 cap and about 630 over the 6,000 target.
+- Stage 3 brings it to about the target:
+  - flame cards become single sheets (−220);
+  - the fused head is about 1,100 instead of 1,544;
+  - the eyes get lighter (−100).
+- Body, head and mouth carry a subdivision modifier (level 1) for the previews only (19,070 triangles evaluated). The stored mesh is what gets exported; the modifier is removed in Stage 3.
+- No materials, textures or bones yet. Preview colours only: violet flames, cyan eyes and teeth.
+
+**What matches the reference** (`previews/stage2_v010_overlay_*.png`):
+- **Side:** withers 0.85 m, the back and belly line, legs and hocks, the shoulder plates and gauntlets in place, and the flame envelope (tallest tips about 1.5 m over the hips).
+- **Front:** the plates' 0.70 m span and height, gauntlet columns, the chest bib's V and point, and a central flame above the head (about 1.56 m) with tongues to both sides.
+- **Top:** the plates, the flame mass over the neck and shoulders, and the tail plume.
+- **Game camera** (`previews/stage2_v010_game.png`, real size `_game_x4.png`): about two thirds of shadow's on-screen height. The violet flame crown over a dark armoured body is the main read.
+
+**Face plan for Stage 3** (the user's choice, my option 1):
+- Rebuild the head as one fused surface: voxel-remesh the skull, muzzle, jaw, cheeks and brows into one mesh, smooth it, and reproject it.
+- Then cut in eye sockets that hold the eyes, a heavy brow shelf over them, a deeper and more angular muzzle, and snarl wrinkles along the muzzle and nose bridge. Keep the open jaw as part of the same surface, hinged for the bite.
+- Retopologise to about 1,100 triangles, with loops round the eyes and mouth for the jaw bone.
+- Merge it with `shadow_wolf_body`, together with the fur, claws and mouth interior, into one body mesh (as planned in section 4).
+
+**Changed from the plan:**
+- The pauldron span is 0.70 m, measured on the front crop (section 1 estimated 0.85 m).
+- The front legs stand wide, at ±0.20 m.
+- In Stage 2 these are separate objects, for review: head, fur, claws and mouth interior. They merge into `shadow_wolf_body` in Stage 3.
+- Stage 2 flame cards are two sheets 3 mm apart, so they show from both sides in the clay previews. Stage 3 makes them single sheets with the shader layout.
+
+**Known weaknesses (Stage 3 work):**
+- The face (above).
+- The gauntlets are plain flared cuffs; they need segment detail and fins.
+- The plates are faceted and need rims.
+- The fur tufts are stiff cones.
+- The legs read slender from the rear.
+- The flame cards are angular. Their softness and motion come from the VFX shader.
+
+**Previews** (`art/characters/shadow_wolf/previews/`):
+- `stage2_v010_vs_side|front|rear|top.png`: crop beside the model, same scale.
+- `stage2_v010_overlay_*.png`: the model over the crop.
+- `stage2_v010_side|front|rear|top|tq.png`
+- `stage2_v010_game.png` and `stage2_v010_game_x4.png`: game camera beside shadow (his rest T-pose).
+- `wip/`: earlier steps and the head close-ups.
+
+**Limits of the comparisons:**
+- The drawing's top view is longer through the torso than its side view; its crop is aligned at the mid-body.
+- The darker patches on the flatter flame cards in the top and rear views are their undersides, seen from below. That is shading, not broken geometry.

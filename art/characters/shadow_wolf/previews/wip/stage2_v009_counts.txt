@@ -1,0 +1,28 @@
+File: shadow_wolf_v009.blend
+
+object                       collection       cage  evaluated  verts  modifiers
+shadow_wolf_mane_flame       ACCESSORIES       418        418    231  
+shadow_wolf_tail_flame       ACCESSORIES       152        152     84  
+shadow_wolf_gauntlet_L       ARMOUR            248        248    132  
+shadow_wolf_gauntlet_R       ARMOUR            248        248    132  
+shadow_wolf_pauldron_L       ARMOUR            360        360    198  
+shadow_wolf_pauldron_R       ARMOUR            360        360    198  
+shadow_wolf_body             BODY             2068       9008   4558  subsurf:1
+shadow_wolf_claws            BODY              144        144    112  
+shadow_wolf_fur              BODY              778        778    467  
+shadow_wolf_head             BODY             1544       6704   3380  subsurf:1
+shadow_wolf_eyes             HEAD              200        200    104  
+shadow_wolf_mouth            HEAD              100        440    222  subsurf:1
+shadow_wolf_teeth            HEAD              140        140    148  
+TOTAL                                         6760      19200
+
+By collection (cage / evaluated):
+  ACCESSORIES       570        570
+  ARMOUR           1216       1216
+  BODY             4534      16634
+  HEAD              440        780
+
+Materials (0): none
+Textures (0): none
+Bones: none (no armature yet)
+Objects with unapplied rotation/scale: none

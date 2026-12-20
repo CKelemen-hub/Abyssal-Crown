@@ -1,0 +1,18 @@
+File: shadow_wolf_v005.blend
+
+object                       collection       cage  evaluated  verts  modifiers
+shadow_wolf_body             BODY             2784      12076   6092  subsurf:1
+shadow_wolf_head             BODY             1544       6704   3380  subsurf:1
+shadow_wolf_eyes             HEAD              200        200    104  
+shadow_wolf_mouth            HEAD              100        440    222  subsurf:1
+shadow_wolf_teeth            HEAD             1000       1000    556  
+TOTAL                                         5628      20420
+
+By collection (cage / evaluated):
+  BODY             4328      18780
+  HEAD             1300       1640
+
+Materials (0): none
+Textures (0): none
+Bones: none (no armature yet)
+Objects with unapplied rotation/scale: none
