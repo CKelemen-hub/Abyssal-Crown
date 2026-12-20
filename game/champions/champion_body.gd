@@ -143,8 +143,9 @@ func play_death() -> void:
 		_action_lock = anim_res.length if anim_res != null else 2.5
 
 
-## Plays one combo hit. `speed` above 1 makes it faster (attack speed buffs).
+## Plays one combo hit. `speed` scales animation and weapon-swing pace (e.g. 0.5 at base, higher with buffs).
 func play_attack(step: AttackStep, speed: float = 1.0) -> void:
+	var effective_speed := maxf(speed, 0.1)
 	if _anim != null and not _dead:
 		var clip := ""
 		if champion != null and champion.body_style == &"shadow":
@@ -161,12 +162,12 @@ func play_attack(step: AttackStep, speed: float = 1.0) -> void:
 			clip = "attack"
 		if not clip.is_empty():
 			_anim.stop()
-			_anim.play(clip, 0.05, speed)
-			_action_lock = (step.windup + step.recovery) / maxf(speed, 0.2)
+			_anim.play(clip, 0.05, effective_speed)
+			_action_lock = (step.windup + step.recovery) / effective_speed
 	_kill_tween()
 	_rig.rotation.y = 0.0
-	var strike := (step.windup + 0.04) / speed
-	var hold := step.recovery * 0.5 / speed
+	var strike := (step.windup + 0.04) / effective_speed
+	var hold := step.recovery * 0.5 / effective_speed
 	_tween = create_tween().set_parallel(true)
 	for i in _weapons.size():
 		var w := _weapons[i]
@@ -184,12 +185,12 @@ func play_attack(step: AttackStep, speed: float = 1.0) -> void:
 				w.position = _rest_position[i] + Vector3(0.0, 0.0, 0.3)
 				_tween.tween_property(w, "position:z", _rest_position[i].z - 0.4, strike).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if step.motion == AttackStep.Motion.SPIN:
-		_tween.tween_property(_rig, "rotation:y", -TAU, strike + 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(_rig, "rotation:y", -TAU, strike + 0.08 / effective_speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if spirit:
 		spirit.flare()
 	_tween.chain().tween_interval(hold)
 	_tween.chain().tween_callback(func() -> void: _rig.rotation.y = 0.0)
-	_return_to_rest(0.15 / speed, true)
+	_return_to_rest(0.15 / effective_speed, true)
 
 
 ## Puts the weapons back at rest straight away (e.g. when a dash cancels a swing).

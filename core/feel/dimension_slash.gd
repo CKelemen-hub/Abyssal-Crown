@@ -79,58 +79,72 @@ static func cut(parent: Node, from: Vector3, to: Vector3, edge: Color, glow: Col
 	fx._lightning = glow
 	parent.add_child(fx)
 
-	var a := from + Vector3.UP * 1.05
-	var b := to + Vector3.UP * 1.05
+	var a := from + Vector3.UP * 1.08
+	var b := to + Vector3.UP * 1.08
 	fx._end_point = a.lerp(b, 0.5)
 	var span := b - a
-	var length := maxf(span.length(), 0.4)
-	var dir := span / length
+	var raw_len := maxf(span.length(), 0.4)
+	var dir := span / raw_len
+	# Extend visual tear tips so katana slashes span ~3.8-4.8 m with long razor needle ends.
+	var target_len := clampf(raw_len * 1.48, 3.8, 4.8) if raw_len < 4.4 else raw_len + 0.7
+	var half_ext := (target_len - raw_len) * 0.5
+	a -= dir * half_ext
+	b += dir * half_ext
+	var length := target_len
 	var flat_side := dir.cross(Vector3.UP).normalized()
 	if flat_side.length() < 0.1:
 		flat_side = Vector3.RIGHT
-	# Tilt the blade ribbon ~35 deg so it reads sharply from the top-down camera.
-	var ribbon_side := (flat_side * 0.8 + Vector3.UP * 0.6).normalized()
+	# Tilt the blade ribbon toward the top-down camera so the starry nebula interior reads crisply.
+	var ribbon_side := (flat_side * 0.84 + Vector3.UP * 0.54).normalized()
 	var points := PackedVector3Array()
 	var sides := PackedVector3Array()
-	var segs := clampi(int(length * 2.5), 6, 20)
+	var segs := clampi(int(length * 3.0), 10, 24)
 	for i in segs + 1:
 		var t := float(i) / segs
-		var jag := 0.0 if (i == 0 or i == segs) else randf_range(-0.14, 0.14)
+		var jag := 0.0 if (i == 0 or i == segs) else randf_range(-0.18, 0.18)
 		points.append(a.lerp(b, t) + flat_side * jag)
 		sides.append(ribbon_side)
 
+	var main_w := 2.05
 	var mat := FxKit.shader_material(FRACTURE_SHADER, {
 		"slit_color": slit,
 		"lip_color": edge.lerp(Color.WHITE, 0.65),
 		"glow_color": glow,
-		"energy": 3.4,
-		"slit": 0.14,
-		"lip": 0.18,
+		"violet_accent": Color(0.718, 0.333, 0.973, 1.0),
+		"cyan_accent": Color(0.173, 0.988, 0.976, 1.0),
+		"energy": 3.2,
+		"slit": 0.46,
+		"lip": 0.16,
+		"aspect": clampf(length / main_w, 1.5, 8.0),
 		"reveal": 0.0,
 		"fade": 1.0,
 		"flash": 0.0,
 	})
 	_bind_nebula(mat)
-	FxKit.mesh_node(fx, FxKit.ribbon(points, sides, 0.72), mat)
+	FxKit.mesh_node(fx, FxKit.ribbon(points, sides, main_w), mat)
 	fx._materials.append(mat)
 
 	# Secondary crimson-teal accent streak slightly offset for anime slash depth.
+	var accent_w := 0.64
 	var accent_mat := FxKit.shader_material(FRACTURE_SHADER, {
-		"slit_color": Color(slit.r, slit.g, slit.b, 0.6),
+		"slit_color": Color(slit.r, slit.g, slit.b, 0.55),
 		"lip_color": accent.lerp(Color.WHITE, 0.4),
 		"glow_color": edge,
+		"violet_accent": Color(0.718, 0.333, 0.973, 1.0),
+		"cyan_accent": Color(0.173, 0.988, 0.976, 1.0),
 		"energy": 2.4,
-		"slit": 0.08,
-		"lip": 0.12,
+		"slit": 0.22,
+		"lip": 0.16,
+		"aspect": clampf(length / accent_w, 2.0, 10.0),
 		"reveal": 0.0,
-		"fade": 0.75,
+		"fade": 0.72,
 		"flash": 0.0,
 	})
 	_bind_nebula(accent_mat)
 	var offset_pts := PackedVector3Array()
 	for p in points:
-		offset_pts.append(p + flat_side * 0.14 + Vector3.UP * 0.08)
-	FxKit.mesh_node(fx, FxKit.ribbon(offset_pts, sides, 0.36), accent_mat)
+		offset_pts.append(p + flat_side * 0.28 + Vector3.UP * 0.10)
+	FxKit.mesh_node(fx, FxKit.ribbon(offset_pts, sides, accent_w), accent_mat)
 	fx._materials.append(accent_mat)
 
 	# Crackling purple lightning skimming the cut.
@@ -150,43 +164,51 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 	parent.add_child(fx)
 	fx.global_position = center + Vector3.UP * (FxKit.FLOOR_LIFT + 0.03)
 
-	# X-shaped floor fracture + aerial chest-height crimson-teal X-slash (shadow_r.mp4).
+	# X-shaped floor fracture + aerial chest-height crimson-teal X-slash (~5.8 m floor, ~4.7 m aerial).
 	for angle in [PI * 0.25, -PI * 0.25]:
 		var dir := Vector3(cos(angle), 0.0, sin(angle))
 		var side := Vector3(-sin(angle), 0.0, cos(angle))
-		var pts := PackedVector3Array([-dir * 2.1, Vector3.ZERO, dir * 2.1])
+		var pts := PackedVector3Array([-dir * 2.9, Vector3.ZERO, dir * 2.9])
 		var sides := PackedVector3Array([side, side, side])
+		var floor_w := 2.15
 		var fmat := FxKit.shader_material(FRACTURE_SHADER, {
-			"slit_color": Color(0.02, 0.02, 0.04, 1.0),
+			"slit_color": Color(0.02, 0.012, 0.055, 1.0),
 			"lip_color": edge.lerp(Color.WHITE, 0.7),
 			"glow_color": glow,
-			"energy": 2.6,
-			"slit": 0.16,
-			"lip": 0.18,
+			"violet_accent": Color(0.718, 0.333, 0.973, 1.0),
+			"cyan_accent": Color(0.173, 0.988, 0.976, 1.0),
+			"energy": 2.8,
+			"slit": 0.46,
+			"lip": 0.16,
+			"aspect": 5.8 / floor_w,
 			"reveal": 0.0,
 			"fade": 1.0,
 			"flash": 0.7,
 		})
 		_bind_nebula(fmat)
-		FxKit.mesh_node(fx, FxKit.ribbon(pts, sides, 0.85), fmat)
+		FxKit.mesh_node(fx, FxKit.ribbon(pts, sides, floor_w), fmat)
 		fx._materials.append(fmat)
 
-		var air_pts := PackedVector3Array([-dir * 1.7 + Vector3.UP * 0.95, Vector3.UP * 1.05, dir * 1.7 + Vector3.UP * 0.95])
-		var air_side := (side * 0.65 + Vector3.UP * 0.75).normalized()
+		var air_pts := PackedVector3Array([-dir * 2.35 + Vector3.UP * 0.98, Vector3.UP * 1.08, dir * 2.35 + Vector3.UP * 0.98])
+		var air_side := (side * 0.72 + Vector3.UP * 0.69).normalized()
 		var air_sides := PackedVector3Array([air_side, air_side, air_side])
+		var air_w := 1.15
 		var amat := FxKit.shader_material(FRACTURE_SHADER, {
-			"slit_color": Color(0.02, 0.02, 0.04, 0.85),
+			"slit_color": Color(0.02, 0.012, 0.055, 0.9),
 			"lip_color": accent.lerp(Color.WHITE, 0.45),
 			"glow_color": edge,
-			"energy": 2.4,
-			"slit": 0.1,
+			"violet_accent": Color(0.718, 0.333, 0.973, 1.0),
+			"cyan_accent": Color(0.173, 0.988, 0.976, 1.0),
+			"energy": 2.5,
+			"slit": 0.34,
 			"lip": 0.16,
+			"aspect": 4.7 / air_w,
 			"reveal": 0.0,
 			"fade": 0.9,
 			"flash": 0.8,
 		})
 		_bind_nebula(amat)
-		FxKit.mesh_node(fx, FxKit.ribbon(air_pts, air_sides, 0.42), amat)
+		FxKit.mesh_node(fx, FxKit.ribbon(air_pts, air_sides, air_w), amat)
 		fx._materials.append(amat)
 
 	# Radial electrified floor cracks disc beneath the X.
@@ -202,7 +224,7 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 		"fade": 1.0,
 		"seed": randf() * 10.0,
 	})
-	FxKit.mesh_node(fx, FxKit.floor_quad(4.6), cmat)
+	FxKit.mesh_node(fx, FxKit.floor_quad(6.4), cmat)
 	fx._materials.append(cmat)
 
 	# Purple lightning arcs bursting out from the X.

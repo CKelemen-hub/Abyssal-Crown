@@ -165,7 +165,7 @@ func _step_first_hit() -> bool:
 	await _physics_frames(5)
 	_fresh(dummy)
 	await _tap("attack")
-	await _physics_frames(30)
+	await _physics_frames(45)
 	_check_damage(dummy, _champion.weapon.combo[0].damage, "first hit")
 	return true
 
@@ -174,13 +174,14 @@ func _step_first_hit() -> bool:
 func _step_full_combo() -> bool:
 	var combo := _champion.weapon.combo
 	var dummy := _dummy_at(Vector3(0, 0, -2))
-	await _physics_frames(40)
+	var attack_speed := _player._attack_speed()
+	await _physics_frames(ceili(_champion.weapon.combo_reset_time / attack_speed * PHYSICS_FPS) + 10)
 	dummy.health.revive()
 	var combo_total := 0.0
 	for step in combo:
 		combo_total += step.damage
 		await _tap("attack")
-		await _physics_frames(ceili((step.windup + step.recovery * 0.5) * PHYSICS_FPS) + 2)
+		await _physics_frames(ceili((step.windup + step.recovery * 0.5) / attack_speed * PHYSICS_FPS) + 2)
 	await _physics_frames(60)
 	_check_damage(dummy, combo_total, "full %d-hit combo" % combo.size())
 	if _champion.bonus_vs_marked > 0.0:
@@ -287,7 +288,7 @@ func _step_mana_on_hit() -> bool:
 	await _physics_frames(30)
 	var mana_before_swing := _player.mana.current
 	await _tap("attack")
-	await _physics_frames(20)
+	await _physics_frames(30)
 	_check(_player.mana.current >= mana_before_swing + _champion.mana_on_hit, "a basic attack should restore %.0f mana (%.1f -> %.1f)" % [_champion.mana_on_hit, mana_before_swing, _player.mana.current])
 	return true
 
@@ -312,7 +313,7 @@ func _step_gauge() -> bool:
 	await _physics_frames(30)
 	gauge.spend(gauge.current)
 	await _tap("attack")
-	await _physics_frames(20)
+	await _physics_frames(50)
 	var dealt := east.health.max_health - east.health.current
 	var per_point := _champion.damage_per_gauge_point
 	_check(dealt > 0.0 and is_equal_approx(gauge.current, dealt / per_point), "dealing %.0f damage should add %.2f to the gauge, 1 per %.0f (has %.2f)" % [dealt, dealt / per_point, per_point, gauge.current])

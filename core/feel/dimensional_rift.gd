@@ -51,12 +51,12 @@ static func _get_wormhole_scene() -> PackedScene:
 
 
 ## Spawns a jagged spatial rift hovering at chest height, oriented across `facing`.
-static func spawn(parent: Node, origin: Vector3, facing: Vector3, length: float = 3.4,
+static func spawn(parent: Node, origin: Vector3, facing: Vector3, length: float = 3.8,
 		duration: float = 3.0, violet: Color = Color(0.68, 0.22, 1.0),
-		hot: Color = Color(0.95, 0.72, 1.0), void_col: Color = Color(0.06, 0.015, 0.14, 0.98)) -> DimensionalRift:
+		hot: Color = Color(0.95, 0.72, 1.0), void_col: Color = Color(0.025, 0.012, 0.075, 0.98)) -> DimensionalRift:
 	var fx := DimensionalRift.new()
 	fx._duration = maxf(duration, OPEN_TIME + CLOSE_TIME + 0.1)
-	fx._length = maxf(length, 1.4)
+	fx._length = clampf(length * 1.55, 4.4, 7.0)
 	fx._violet = violet
 	fx._hot = hot
 	parent.add_child(fx)
@@ -68,30 +68,31 @@ static func spawn(parent: Node, origin: Vector3, facing: Vector3, length: float 
 
 func _build(void_col: Color) -> void:
 	var parent := get_parent()
-	var center := Vector3(0.0, 1.15, 0.0)
-	# Pitch slightly toward the top-down camera so the jagged void interior reads boldly.
-	var ribbon_side := Vector3(0.0, 0.62, 0.78).normalized()
+	var center := Vector3(0.0, 1.18, 0.0)
+	# Pitch toward the top-down camera so the wide starry nebula interior reads unmistakably.
+	var ribbon_side := Vector3(0.0, 0.56, 0.83).normalized()
 
-	# 1. Main jagged horizontal-diagonal spatial tear across X.
-	_add_fissure(center + Vector3(-_length * 0.56, -0.18, 0.0), center + Vector3(_length * 0.56, 0.22, 0.0),
-		ribbon_side, 1.25, 0.34, 0.22, 2.2, void_col)
+	# 1. Main jagged horizontal-diagonal spatial tear (~5.0-7.0 m needle-to-needle, ~1.0-1.3 m open slit).
+	var main_w := clampf(_length * 0.42, 2.0, 2.65)
+	_add_fissure(center + Vector3(-_length * 0.56, -0.22, 0.0), center + Vector3(_length * 0.56, 0.26, 0.0),
+		ribbon_side, main_w, 0.48, 0.16, 2.6, void_col)
 
-	# 2. Two branching side fissures (matching shadow_r_rift.mp4's forked crack!).
-	_add_fissure(center + Vector3(-_length * 0.14, 0.02, 0.0), center + Vector3(_length * 0.38, 0.62, -0.14),
-		ribbon_side, 0.64, 0.26, 0.20, 2.0, void_col)
-	_add_fissure(center + Vector3(-_length * 0.08, -0.04, 0.0), center + Vector3(-_length * 0.46, -0.54, 0.16),
-		ribbon_side, 0.58, 0.26, 0.20, 2.0, void_col)
+	# 2. Two branching side fissures (matching the forked dimensional crack silhouette).
+	_add_fissure(center + Vector3(-_length * 0.14, 0.04, 0.0), center + Vector3(_length * 0.44, 0.78, -0.18),
+		ribbon_side, 1.15, 0.42, 0.16, 2.2, void_col)
+	_add_fissure(center + Vector3(-_length * 0.08, -0.05, 0.0), center + Vector3(-_length * 0.50, -0.68, 0.20),
+		ribbon_side, 1.05, 0.42, 0.16, 2.2, void_col)
 
-	# 3. Crisp pinpoint white-violet singularity star + thin anime lens-flare streak (no bloom blowout).
+	# 3. Crisp pinpoint white-violet singularity star + thin anime lens-flare streak (kept tight so nebula stays clear).
 	_core_flare = Node3D.new()
 	_core_flare.position = center
 	add_child(_core_flare)
-	_add_flare_quad(_core_flare, Vector2(0.38, 0.38), Color(1.0, 0.92, 1.0), 1.65)
-	_add_flare_quad(_core_flare, Vector2(_length * 0.68, 0.06), _hot, 1.4)
-	_add_flare_quad(_core_flare, Vector2(0.06, 0.65), _violet.lerp(Color.WHITE, 0.4), 1.25)
+	_add_flare_quad(_core_flare, Vector2(0.24, 0.24), Color(1.0, 0.94, 1.0), 1.15)
+	_add_flare_quad(_core_flare, Vector2(_length * 0.72, 0.05), _hot, 1.2)
+	_add_flare_quad(_core_flare, Vector2(0.05, 0.52), _violet.lerp(Color.WHITE, 0.4), 1.05)
 
-	# 3b. Swirling 5th-dimension wormhole core mesh normalized to the rift's scale.
-	_add_wormhole_mesh(center)
+	# 3b. Subtle 5th-dimension wormhole depth accent behind the tear (non-obstructive).
+	_add_wormhole_mesh(center + Vector3(0.0, -0.06, -0.18))
 
 	# 4. Glowing violet floor cracks grounding the rift in the arena.
 	var cmat := FxKit.shader_material(CRACKS_SHADER, {
@@ -106,15 +107,15 @@ func _build(void_col: Color) -> void:
 		"fade": 1.0,
 		"seed": randf() * 10.0,
 	})
-	var cnode := FxKit.mesh_node(self, FxKit.floor_quad(_length * 1.15), cmat)
+	var cnode := FxKit.mesh_node(self, FxKit.floor_quad(_length * 1.18), cmat)
 	cnode.position.y = FxKit.FLOOR_LIFT
 	_materials.append(cmat)
 
-	# 5. Initial radial eruption: MP4-extracted spatial crack flipbook + sparks + obsidian shards.
+	# 5. Initial radial eruption: brief spatial crack snap + sparks + obsidian shards.
 	var world_center := to_global(center)
 	if ResourceLoader.exists(RIFT_FLIPBOOK_PATH):
-		FlipbookBurst.spawn_billboard(parent, world_center, load(RIFT_FLIPBOOK_PATH), _length * 1.15,
-			minf(_duration * 0.85, 2.2), _violet.lerp(Color.WHITE, 0.45), 1.35, false)
+		FlipbookBurst.spawn_billboard(parent, world_center, load(RIFT_FLIPBOOK_PATH), _length * 0.68,
+			minf(_duration * 0.4, 0.75), _violet.lerp(Color.WHITE, 0.45), 0.72, false)
 	var sparks := FxKit.Burst.new()
 	sparks.amount = 28
 	sparks.lifetime = 0.55
@@ -159,20 +160,24 @@ func _add_fissure(a: Vector3, b: Vector3, side: Vector3, width: float, slit: flo
 		lip: float, energy: float, void_col: Color) -> void:
 	var pts := PackedVector3Array()
 	var sides := PackedVector3Array()
-	var segs := 14
+	var segs := 18
 	var perp := Vector3(0.0, 1.0, 0.0)
 	for i in segs + 1:
 		var t := float(i) / segs
-		var jag := 0.0 if (i == 0 or i == segs) else randf_range(-0.14, 0.14)
+		var jag := 0.0 if (i == 0 or i == segs) else randf_range(-0.18, 0.18)
 		pts.append(a.lerp(b, t) + perp * jag)
 		sides.append(side)
+	var span_len := maxf(a.distance_to(b), 0.5)
 	var mat := FxKit.shader_material(FRACTURE_SHADER, {
 		"slit_color": void_col,
 		"lip_color": _hot,
 		"glow_color": _violet,
+		"violet_accent": Color(0.718, 0.333, 0.973, 1.0),
+		"cyan_accent": Color(0.173, 0.988, 0.976, 1.0),
 		"energy": energy,
 		"slit": slit,
 		"lip": lip,
+		"aspect": clampf(span_len / maxf(width, 0.1), 1.5, 8.0),
 		"reveal": 0.0,
 		"fade": 1.0,
 		"flash": 0.85,
@@ -204,7 +209,7 @@ func _add_wormhole_mesh(center: Vector3) -> void:
 	var aabb := _compute_local_aabb(inst)
 	var max_extent := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
 	if max_extent > 0.0001:
-		var target_size := clampf(_length * 0.55, 0.9, 2.0)
+		var target_size := clampf(_length * 0.22, 0.55, 1.1)
 		var norm_scale := target_size / max_extent
 		norm_holder.scale = Vector3.ONE * norm_scale
 		norm_holder.position = -aabb.get_center() * norm_scale
@@ -260,9 +265,9 @@ func _style_wormhole_tree(root: Node) -> void:
 				mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 				mat.disable_fog = true
 				mat.emission_enabled = true
-				mat.emission = _violet
-				mat.emission_energy_multiplier = 1.4
-				mat.albedo_color = Color(_violet.r * 1.35, _violet.g * 1.35, _violet.b * 1.35, 0.72)
+				mat.emission = _violet * 0.75
+				mat.emission_energy_multiplier = 0.55
+				mat.albedo_color = Color(_violet.r * 0.9, _violet.g * 0.9, _violet.b * 0.9, 0.22)
 				mi.set_surface_override_material(s, mat)
 				_wormhole_materials.append(mat)
 		elif node is AnimationPlayer:
@@ -316,10 +321,10 @@ func _process(delta: float) -> void:
 		_wormhole_pivot.rotate_y(delta * 0.25)
 		_wormhole_pivot.scale = Vector3.ONE * maxf(rev * fade, 0.001)
 		var w_vis := rev * fade * (0.9 + 0.1 * pulse)
-		var w_tint := _violet.lerp(_hot, clampf(opening_flash * 0.35, 0.0, 0.5))
+		var w_tint := _violet.lerp(_hot, clampf(opening_flash * 0.25, 0.0, 0.35))
 		for wmat in _wormhole_materials:
-			wmat.albedo_color = Color(w_tint.r * 1.35, w_tint.g * 1.35, w_tint.b * 1.35, 0.72 * w_vis)
-			wmat.emission = w_tint
+			wmat.albedo_color = Color(w_tint.r * 0.9, w_tint.g * 0.9, w_tint.b * 0.9, 0.22 * w_vis)
+			wmat.emission = w_tint * 0.75
 	if _light:
 		_light.light_energy = (2.8 * pulse + opening_flash * 2.0) * fade * rev
 

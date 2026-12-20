@@ -19,6 +19,8 @@ signal died
 enum State { MOVE, ATTACK, DASH, CAST, HELD, DEAD }
 
 const GRAVITY := 30.0
+## Global base attack speed multiplier (0.5 = half swing speed / 2x duration per attack).
+const BASE_ATTACK_SPEED := 0.5
 const ABILITY_ACTIONS := ["spell_1", "spell_2"]
 const ULTIMATE_ACTION := "ultimate"
 ## Ability hits within this long of using the ability get the full freeze-frame;
@@ -236,7 +238,7 @@ func _can_dash() -> bool:
 
 
 func _attack_speed() -> float:
-	return status.attack_speed_multiplier()
+	return BASE_ATTACK_SPEED * status.attack_speed_multiplier()
 
 
 # --- Moving ------------------------------------------------------------------
@@ -295,7 +297,8 @@ func _start_attack(move_dir: Vector3) -> void:
 	var weapon := champion.weapon
 	if weapon == null or weapon.combo.is_empty():
 		return
-	if _time_since_attack > weapon.combo_reset_time:
+	var speed := _attack_speed()
+	if _time_since_attack > weapon.combo_reset_time / speed:
 		_combo_index = 0
 	_attack_step = weapon.combo[_combo_index]
 	_combo_index = (_combo_index + 1) % weapon.combo.size()
@@ -303,7 +306,7 @@ func _start_attack(move_dir: Vector3) -> void:
 	state = State.ATTACK
 	_state_time = 0.0
 	_attack_hit_done = false
-	body.play_attack(_attack_step, _attack_speed())
+	body.play_attack(_attack_step, speed)
 
 
 func _process_attack(delta: float) -> void:
