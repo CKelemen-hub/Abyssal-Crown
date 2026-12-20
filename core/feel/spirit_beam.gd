@@ -76,9 +76,9 @@ func _build(accent: Color) -> void:
 
 	# Inner crisp white-cyan core + vibrant turquoise mid sheath + deep electric-blue outer aura.
 	# Stylized blue-fire + crackling electricity beam tubes (core + roaring flame + outer electric plasma).
-	var fire_noise: Texture2D = load(VEFECTS_FIRE_NOISE_PATH) if ResourceLoader.exists(VEFECTS_FIRE_NOISE_PATH) else null
-	var fire_distort: Texture2D = load(VEFECTS_FIRE_DISTORT_PATH) if ResourceLoader.exists(VEFECTS_FIRE_DISTORT_PATH) else null
-	var elec_tex: Texture2D = load(VEFECTS_ELECTRIC_TEX_PATH) if ResourceLoader.exists(VEFECTS_ELECTRIC_TEX_PATH) else null
+	var fire_noise := VfxPrewarm.get_texture(VEFECTS_FIRE_NOISE_PATH)
+	var fire_distort := VfxPrewarm.get_texture(VEFECTS_FIRE_DISTORT_PATH)
+	var elec_tex := VfxPrewarm.get_texture(VEFECTS_ELECTRIC_TEX_PATH)
 	var deep_indigo := Color("071036")
 	var electric_blue := Color("1D4ED8").lerp(_color, 0.42)
 	for layer in [
@@ -362,9 +362,9 @@ func _beam_bolt() -> void:
 
 static func _spawn_lightning_arrow(parent: Node, from_pos: Vector3, to_pos: Vector3,
 		bolt_color: Color, bolt_scale: float, duration: float) -> void:
-	if parent == null or not ResourceLoader.exists(LIGHTNING_ARROW_MODEL_PATH):
+	if parent == null:
 		return
-	var scene: PackedScene = load(LIGHTNING_ARROW_MODEL_PATH)
+	var scene := VfxPrewarm.get_scene(LIGHTNING_ARROW_MODEL_PATH)
 	if scene == null:
 		return
 	var inst := scene.instantiate()

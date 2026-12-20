@@ -39,6 +39,20 @@ extends Resource
 ## Per charge spent: +15% damage by default.
 @export var damage_per_charge: float = 0.15
 
+@export_group("Aim & Charge")
+## 0 = None, 1 = Line/Beam indicator, 2 = AoE Rune Circle indicator.
+@export_enum("None:0", "Line:1", "AoE:2") var indicator_type: int = 0
+@export var indicator_length: float = 14.0
+@export var indicator_width: float = 1.4
+@export var indicator_radius: float = 4.0
+@export var indicator_forward_offset: float = 0.0
+## Hold-to-charge duration in seconds (0 = tap only, e.g. 2.0 for Susanoo Q & R).
+@export var max_charge_time: float = 0.0
+## Extra damage multiplier at full hold charge (+0.85 = 1.85x damage).
+@export var charge_damage_bonus: float = 0.85
+## Extra size multiplier at full hold charge (+0.65 = 1.65x width/radius).
+@export var charge_size_bonus: float = 0.65
+
 @export_group("Effects")
 @export var effects: Array[AbilityEffect] = []
 

@@ -63,6 +63,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind_player(player)
+	VfxPrewarm.warm_up(self)
 
 	_bgm = AudioStreamPlayer.new()
 	_bgm.name = "BGM"

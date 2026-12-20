@@ -83,7 +83,7 @@ func blocked_reason(slot: int, center: Vector3, direction: Vector3, effects_pare
 ## Uses the ability in `slot` from `center` toward `direction`. Effect nodes are added
 ## to `effects_parent`. Returns false (and does nothing) if on cooldown, unaffordable,
 ## or an effect can't go off (blocked_reason() says why).
-func release(slot: int, center: Vector3, direction: Vector3, effects_parent: Node) -> bool:
+func release(slot: int, center: Vector3, direction: Vector3, effects_parent: Node, charge_ratio: float = 0.0) -> bool:
 	if not is_ready(slot) or not can_afford(slot):
 		return false
 	var ability := abilities[slot]
@@ -91,8 +91,9 @@ func release(slot: int, center: Vector3, direction: Vector3, effects_parent: Nod
 	if not _effects_check(ability, ctx).is_empty():
 		return false
 	var stacks := _pay(slot, ability)
-	ctx.size_scale = 1.0 + stacks * ability.size_per_charge
-	ctx.damage_scale = 1.0 + stacks * ability.damage_per_charge
+	var cr := clampf(charge_ratio, 0.0, 1.0)
+	ctx.size_scale = (1.0 + stacks * ability.size_per_charge) * (1.0 + cr * ability.charge_size_bonus)
+	ctx.damage_scale = (1.0 + stacks * ability.damage_per_charge) * (1.0 + cr * ability.charge_damage_bonus)
 	ctx.fills_gauge = ability.gauge_cost <= 0.0
 	ctx.on_hits = _on_hits.bind(ability)
 	for effect in ability.effects:

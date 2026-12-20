@@ -216,9 +216,7 @@ func _spawn_crawling_tendril(with_light: bool) -> void:
 
 func _spawn_subtle_zap() -> void:
 	var zap_path := VEFECTS_ZAP_PURPLE if _violet else VEFECTS_ZAP_BLUE
-	if not ResourceLoader.exists(zap_path):
-		return
-	var scene: PackedScene = load(zap_path)
+	var scene := VfxPrewarm.get_scene(zap_path)
 	if scene == null:
 		return
 	var inst := scene.instantiate()

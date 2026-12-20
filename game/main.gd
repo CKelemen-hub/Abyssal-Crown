@@ -29,6 +29,7 @@ func _ready() -> void:
 	hud.bind_player(player)
 	player.died.connect(_on_player_died)
 	_update_quest()
+	VfxPrewarm.warm_up(self)
 	hud.show_message("System", "%s enters the Blossom Pond.\nBreak %d training dummies — or press H for Hollow Abyss / F for Frozen Alps." % [player.champion.display_name, QUEST_GOAL], 5.5)
 
 

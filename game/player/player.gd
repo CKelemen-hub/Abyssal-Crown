@@ -82,6 +82,8 @@ var _aim_with_mouse := true
 var _held_last_position := Vector3.ZERO
 ## Plays the champion's Stitch effects (combo swings, dash, ability visuals).
 var _vfx: ChampionVfx
+var _aim_indicator: AimIndicator
+var _charge_ratio := 0.0
 
 
 func _ready() -> void:
@@ -129,6 +131,9 @@ func _ready() -> void:
 	caster.vfx_handler = _on_effect_vfx
 
 	_build_body()
+	_aim_indicator = AimIndicator.new()
+	_aim_indicator.name = "AimIndicator"
+	add_child(_aim_indicator)
 	if charges:
 		charges.changed.connect(func(current: float, max_value: float) -> void: body.set_charge_level(current / max_value))
 
@@ -414,12 +419,14 @@ func _try_start_cast(move_dir: Vector3) -> bool:
 	_cast_slot = slot
 	_cast_released = false
 	_lunging = false
+	_charge_ratio = 0.0
 	_face(aim)
 	state = State.CAST
 	_state_time = 0.0
 	body.rest()
 	body.show_charge(ability.color, 0.0)
 	body.begin_pose(ability.cast_pose, ability.cast_time, get_parent())
+	_update_aim_indicator(ability)
 	_start_opening_beat(ability)
 	return true
 
@@ -444,6 +451,34 @@ func _cast_center() -> Vector3:
 	return global_position + Vector3.UP * 1.0
 
 
+func _action_for_slot(slot: int) -> StringName:
+	if slot == ultimate_slot:
+		return ULTIMATE_ACTION
+	if slot >= 0 and slot < ABILITY_ACTIONS.size():
+		return ABILITY_ACTIONS[slot]
+	return &""
+
+
+func _update_aim_indicator(ability: AbilityData) -> void:
+	if _aim_indicator == null or ability == null or ability.indicator_type == 0:
+		_hide_aim_indicator()
+		return
+	var stacks := int(charges.current) if (charges != null and ability.consumes_charges) else 0
+	var size_mult := (1.0 + float(stacks) * ability.size_per_charge) * (1.0 + _charge_ratio * ability.charge_size_bonus)
+	var base_pos := Vector3(global_position.x, global_position.y, global_position.z)
+	if ability.indicator_type == 1:
+		var origin := base_pos + facing * ability.indicator_forward_offset
+		_aim_indicator.show_line(origin, facing, ability.indicator_length, ability.indicator_width * size_mult, _charge_ratio, ability.color)
+	elif ability.indicator_type == 2:
+		var center := base_pos + facing * ability.indicator_forward_offset
+		_aim_indicator.show_aoe(center, ability.indicator_radius * size_mult, _charge_ratio, ability.color)
+
+
+func _hide_aim_indicator() -> void:
+	if _aim_indicator != null:
+		_aim_indicator.hide_indicator()
+
+
 func _process_cast(delta: float) -> void:
 	var ability := caster.abilities[_cast_slot]
 	var move_dir := _get_move_input()
@@ -455,8 +490,22 @@ func _process_cast(delta: float) -> void:
 	_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * champion.move_speed * ability.cast_move_factor, acceleration * delta))
 
 	if not _cast_released:
-		body.show_charge(ability.color, _state_time / maxf(ability.cast_time, 0.01))
-		if _state_time >= ability.cast_time:
+		# Allow continuous mouse aiming while charging so the cyan indicator tracks the cursor.
+		_face(_get_aim_direction(move_dir))
+		var action := _action_for_slot(_cast_slot)
+		var holding := ability.max_charge_time > 0.0 and not action.is_empty() and Input.is_action_pressed(action)
+		if _state_time < ability.cast_time:
+			_charge_ratio = 0.0
+			body.show_charge(ability.color, _state_time / maxf(ability.cast_time, 0.01))
+			_update_aim_indicator(ability)
+		elif holding and _state_time < ability.cast_time + ability.max_charge_time:
+			_charge_ratio = clampf((_state_time - ability.cast_time) / ability.max_charge_time, 0.0, 1.0)
+			body.show_charge(ability.color, _charge_ratio)
+			_update_aim_indicator(ability)
+		else:
+			if holding and ability.max_charge_time > 0.0:
+				_charge_ratio = 1.0
+			_hide_aim_indicator()
 			if ability.lunge_distance > 0.0:
 				_start_lunge(ability)
 				return
@@ -467,6 +516,7 @@ func _process_cast(delta: float) -> void:
 	# Dashing cancels the charge (nothing is paid if it hadn't gone off yet).
 	if _can_dash():
 		body.hide_charge()
+		_hide_aim_indicator()
 		_start_dash(move_dir)
 		return
 	if not _cast_released:
@@ -510,8 +560,9 @@ func _release_cast() -> void:
 	_release_time = _state_time
 	_last_release_msec = Time.get_ticks_msec()
 	body.hide_charge()
+	_hide_aim_indicator()
 	var center := _cast_center()
-	if not caster.release(_cast_slot, center, facing, get_parent()):
+	if not caster.release(_cast_slot, center, facing, get_parent(), _charge_ratio):
 		var reason := caster.blocked_reason(_cast_slot, center, facing, get_parent())
 		cast_failed.emit(_cast_slot, reason if not reason.is_empty() else "Not ready")
 	else:

@@ -120,6 +120,12 @@ color = Color(0.133, 0.827, 0.933, 1)
 hit_stop = 0.06
 shake = 0.35
 cast_pose = &"storm_sphere"
+indicator_type = 2
+indicator_radius = 3.0
+indicator_forward_offset = 4.0
+max_charge_time = 1.5
+charge_damage_bonus = 0.65
+charge_size_bonus = 0.45
 
 [sub_resource type="Resource" id="roar_beam"]
 script = ExtResource("s_beam")
@@ -150,6 +156,13 @@ color = Color(0.365, 0.902, 1, 1)
 hit_stop = 0.02
 shake = 0.25
 cast_pose = &"spirit_brace"
+indicator_type = 1
+indicator_length = 14.0
+indicator_width = 1.4
+indicator_forward_offset = 0.6
+max_charge_time = 2.0
+charge_damage_bonus = 0.85
+charge_size_bonus = 0.65
 
 [sub_resource type="Resource" id="ascension_vortex"]
 script = ExtResource("s_vortex")
@@ -178,6 +191,12 @@ gauge_cost = 100.0
 cooldown = 1.0
 cast_time = 0.15
 recovery = 0.2
+indicator_type = 2
+indicator_radius = 6.0
+indicator_forward_offset = 0.0
+max_charge_time = 2.0
+charge_damage_bonus = 0.85
+charge_size_bonus = 0.55
 cast_move_factor = 0.0
 opening_slow_motion = 0.25
 opening_time_scale = 0.1

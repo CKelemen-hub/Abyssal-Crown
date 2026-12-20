@@ -138,6 +138,11 @@ effects = Array[ExtResource("s_effect")]([SubResource("pact_ring"), SubResource(
 color = Color(0.882, 0.114, 0.282, 1)
 hit_stop = 0.05
 shake = 0.3
+indicator_type = 2
+indicator_radius = 5.0
+max_charge_time = 1.5
+charge_damage_bonus = 0.7
+charge_size_bonus = 0.4
 
 [sub_resource type="Resource" id="soldier_shade"]
 script = ExtResource("s_summon_data")
