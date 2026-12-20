@@ -33,6 +33,9 @@ var _lean_tween: Tween
 var _katana: Node3D
 var _katana_rest: Transform3D
 var _katana_tween: Tween
+var _katana_back_socket: Node3D
+var _katana_hand_socket: Node3D
+var _katana_aura: WeaponAura
 var _pose: StringName = &""
 var _storm_sphere: StormSphere
 
@@ -259,17 +262,32 @@ func _vfx_tempest_sphere(charge_time: float, effects_parent: Node) -> void:
 		c.get(&"silver", Color.WHITE), c.get(&"lightning", champion.secondary_color), maxf(charge_time, 0.05), self)
 
 
-## The katana leaves his back for his right hand, blade forward.
+## The katana leaves his back for his right hand, blade forward, and ignites its infused aura.
 func _vfx_severance_draw() -> void:
 	if _katana == null:
 		return
-	# The katana's hilt is its +Y end: turned so the hilt sits in front of his chest.
+	if _katana_aura:
+		_katana_aura.infused = true
+	if _katana_hand_socket != null:
+		if _katana.get_parent() != _katana_hand_socket:
+			_katana.reparent(_katana_hand_socket, false)
+		_katana.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-85.0), 0.0, 0.0)), Vector3.ZERO)
+		return
+	# Placeholder body fallback: hilt sits in front of his chest.
 	_move_katana(Transform3D(Basis.from_euler(Vector3(deg_to_rad(90.0), 0.0, 0.0)), Vector3(0.35, 1.1, -0.9)), 0.08)
 
 
 func _vfx_severance_sheathe() -> void:
-	if _katana:
-		_move_katana(_katana_rest, 0.2)
+	if _katana == null:
+		return
+	if _katana_aura:
+		_katana_aura.infused = false
+	if _katana_back_socket != null:
+		if _katana.get_parent() != _katana_back_socket:
+			_katana.reparent(_katana_back_socket, false)
+		_katana.transform = _katana_rest
+		return
+	_move_katana(_katana_rest, 0.2)
 
 
 func _move_katana(to: Transform3D, duration: float) -> void:
@@ -348,6 +366,58 @@ func _build_from_model() -> void:
 		spirit.name = "Spirit"
 		spirit.anchor = self
 		add_child(spirit)
+	elif champion.body_style == &"shadow":
+		_attach_shadow_katana()
+
+
+func _attach_shadow_katana() -> void:
+	const KATANA_PATH := "res://assets/characters/shadow/katana.glb"
+	if _model_root == null or not ResourceLoader.exists(KATANA_PATH):
+		return
+	var scene: PackedScene = load(KATANA_PATH)
+	if scene == null:
+		return
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		return
+	_katana = inst as Node3D
+	_katana.name = "VoidKatana"
+	var skel := _find_skeleton(_model_root)
+	if skel != null and skel.find_bone("socket_back_weapon") >= 0:
+		var back := BoneAttachment3D.new()
+		back.name = "KatanaBackSocket"
+		back.bone_name = "socket_back_weapon"
+		skel.add_child(back)
+		_katana_back_socket = back
+	if skel != null and skel.find_bone("socket_hand_R") >= 0:
+		var hand := BoneAttachment3D.new()
+		hand.name = "KatanaHandSocket"
+		hand.bone_name = "socket_hand_R"
+		skel.add_child(hand)
+		_katana_hand_socket = hand
+
+	if _katana_back_socket != null:
+		# Diagonal back mount: hilt above right shoulder, curved crimson blade sweeping down-left.
+		_katana_rest = Transform3D(Basis.from_euler(Vector3(deg_to_rad(145.0), deg_to_rad(12.0), deg_to_rad(-32.0))), Vector3(0.0, 0.06, 0.04))
+		_katana_back_socket.add_child(_katana)
+		_katana.transform = _katana_rest
+	else:
+		_katana_rest = Transform3D(Basis.from_euler(Vector3(deg_to_rad(145.0), 0.0, deg_to_rad(-32.0))), Vector3(0.18, 1.48, 0.22))
+		_rig.add_child(_katana)
+		_katana.transform = _katana_rest
+
+	_katana_aura = WeaponAura.attach(_katana, Vector3(0.0, 0.18, 0.0), Vector3(0.0, 1.02, 0.05),
+		Color(1.0, 0.14, 0.26), Color(0.08, 0.02, 0.04, 0.8), false)
+
+
+static func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 
 static func _find_animation_player(node: Node) -> AnimationPlayer:
