@@ -77,7 +77,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
-## Current state (2026-12-20, 05:00, handover written by Claude)
+## Current state (2026-12-20, 05:30, handover written by Claude)
 
 Claude and Gemini both work in this folder, often one after the other when
 usage runs out. **Keep this section and `docs/README.md` current before you
@@ -98,12 +98,12 @@ stop**, so the next assistant can pick up from here.
 - **Title screen and cut-ins:** per-champion title videos and the ultimate cut-in (`.ogv` in `assets/cutscenes/`), `CutsceneOverlay`.
 - **Audio:** stylised combat sound effects and an `Sfx` player.
 - **Textures:** PBR texture packs for all 3 regions (`assets/environment/pbr/`), wired into the Blossom Pond.
+- **Hollow Abyss rooms** (`L-4`, Claude): rebuilt to the Stitch zone map, Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena, with 15 prop stand-ins in named slots that load `assets/models/hollow_abyss/<id>.glb` when it exists (convention in `docs/technical-standards.md`).
 - **Story:** `docs/story/` (world bible, voices, Hollow Abyss, cutscenes, quests), plus the `narrative-director` agent.
 
-### In progress, NOT committed (Claude's tasks; leave these files alone)
+### Claude's open tasks (leave these files alone)
 | Task | State | Files (claimed on `docs/board.md`) |
 |---|---|---|
-| `L-4` Hollow Abyss rooms to the Stitch zone map (R-9): Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena, prop stand-ins | **Half done.** Stopped at the usage limit and now resumed. **The smoke test fails until it is finished:** `hollow_abyss_run.gd` still refers to the old `ARCHIVE_TRIGGER_Z` and `BOSS_TRIGGER_Z` constants. Every other step passes. | `game/levels/**`, `game/hollow_abyss.tscn`, `game/hollow_abyss_run.gd`, `assets/environment/hollow_abyss/**` |
 | `SW-2` Shadow Wolf, Stage 2 base model (DEC-0007) | **Waiting for the user's Stage 2 approval** (`SW-G2`). `shadow_wolf_v010.blend` has body, fur, claws, armour and flame cards, 6,630 triangles, committed. The face is a rough block, to be redone in Stage 3 (the user's choice). | `art/characters/shadow_wolf/**` (except `reference/stitch_*`), `docs/characters/shadow_wolf-tech.md` |
 | `VX-2a` (Claude's version) | **Superseded by Gemini's dragons above.** Work in progress is left in `art/vfx/storm_dragon/` (`storm_dragon_v008.blend`, not exported). Keep it or delete it on the user's word. | `art/vfx/storm_dragon/**` |
 
@@ -121,10 +121,12 @@ Gemini left these untracked; they belong to its own commits:
 - **`SW-G2`:** approve the Shadow Wolf Stage 2 base model (previews `art/characters/shadow_wolf/previews/stage2_v010_*.png`).
 - **`N-3`:** the Shadow Wolf sheet's title in Stitch uses borrowed words.
 - **`L-3`:** move `mesh_kit.gd` to `core/levels/` (approval item).
+- **`L-5`:** delete the unused old Hollow Abyss files. **`N-4`:** keep or rename the HUD's "System" wording. **`R-12`:** rune glyphs and other Hollow Abyss designs missing from Stitch.
 - **Rule 1 note:** Susanoo and Kushinadahime are public-domain mythology (DEC-0008). "Susanoo" is also a famous technique in Naruto, so storm's designs should not borrow that look (a giant armoured spirit warrior).
 
 ### Next
-- Finish `L-4` and `SW-2`.
+- `SW-2` gate, then Shadow Wolf Stage 3 (the fused face).
+- `Q-4`: the Hollow Abyss tour for the new rooms.
 - Then `E-2`: the 15 Hollow Abyss props as models, placed into L-4's stand-in slots.
 - Then the Shadow Wolf Stages 3 to 6.
 - More on `docs/board.md`.

@@ -126,6 +126,40 @@ ability should mostly be a new list of existing effects.
   targets; the wolf is a grey-box body. Stitch still needs: the wolf design, the
   shades' exact look, their strike effect, an icon.
 
+### Hollow Abyss map and prop slots (L-4, 2026-12-20)
+
+The map follows the user's Stitch zone map (R-9): four rooms west to east,
+Start Room, Corridor, Gauntlet Room (octagon), Boss Arena (round).
+- **Code:** `game/levels/hollow_abyss/hollow_abyss_map.gd` (layout), `hollow_abyss_props.gd`
+  (stand-ins), `abyss_surface.gdshader` (floors and walls: palette #0F141A, #154245,
+  #4E626B, #2CFCF9, #B755F8, cyan and violet rim light, rune glow), `abyss_prop.gdshader`,
+  `abyss_texture_gen.gd` (bakes `abyss_cracked_floor_albedo.png` and `abyss_rune_mask.png`;
+  can be re-run). Flow: `game/hollow_abyss_run.gd`.
+- **Room centres:** `HollowAbyssMap.ROOM_CENTERS`: `start_room` (-51, 0, -44), `corridor`
+  (-25.4, 0, -44), `gauntlet_room` (0, 0, -44), `boss_arena` (32, 0, -44).
+- **Gauntlet:** stepping on the north or south rune circle starts it; the east exit stays
+  sealed until wave 2 is cleared. The arena seals once the player is within 11.5 m of its
+  centre. Smoke-test names kept: `archive_started`, `gauntlet_wave`, `_gauntlet_enemies`,
+  `alive_enemies`.
+- **Prop slots:** `HollowAbyssMap.prop_slots()` returns `{id, position, yaw, variant,
+  height}`. Each slot becomes a `Marker3D` named `prop_<id>_<nn>` under the map's `Props`
+  node. Yaw 0 means the prop's front faces +Z (towards the camera), 90 east, 180 north.
+  Collision, lights and flames belong to the slot, so they stay when a model replaces a
+  stand-in.
+- **Models for the slots (E-2):** `HollowAbyssProps.instance()` loads
+  `res://assets/models/hollow_abyss/<id>.glb` as soon as it exists, trying
+  `<id>_<variant>.glb` first (the broken corridor pillars use `stone_pillar_broken.glb`).
+  Metres at scale 1, origin at the centre of the base on the ground, front facing
+  Blender's -Y. Ids: `barrel`, `bookshelf`, `lectern`, `crate`, `soul_lantern`,
+  `abyssal_tree`, `shadow_bush`, `rune_moss`, `vine_archway`, `waystone`, `stone_pillar`,
+  `iron_door`, `brazier`, `dragon_statue`, `rubble`.
+- **Placeholders (Stitch gives no sizes):** prop heights in metres: barrel 0.9, bookshelf
+  2.4, lectern 1.2, crate 0.86, soul_lantern 2.0, abyssal_tree 5.0, shadow_bush 1.0,
+  rune_moss 0.5, vine_archway 3.6, waystone 2.65, stone_pillar 4.5, iron_door 3.6, brazier
+  1.05, dragon_statue 2.6, rubble 0.8. Rooms: Start Room 24 x 22 m, Corridor 9 m wide and
+  about 28 m long, octagon 11 m centre to wall, arena radius 15.2 m. The rune glyphs are
+  generated shapes, not Stitch runes.
+
 ## Performance targets
 
 - 60 fps at 1600×900 on the user's PC, with headroom for about 30 enemies and

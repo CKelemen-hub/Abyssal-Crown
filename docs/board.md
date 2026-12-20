@@ -12,6 +12,9 @@ Blocked (waiting on something outside the team).
 | ID | Item | Needs |
 |---|---|---|
 | SW-G2 | Shadow Wolf Stage 2 gate: base model with fur, claws, armour and flame cards (`art/characters/shadow_wolf/previews/stage2_v010_*.png`, `docs/characters/shadow_wolf-tech.md` section 10) | The user's yes, or changes |
+| L-5 | Delete the Hollow Abyss files the rebuild no longer uses: `game/levels/hollow_abyss/hollow_abyss_sanctum.gd` (invented "Sunken Obsidian Sanctum") and the old textures `abyss_flagstone`, `abyss_moss_ground`, `abyss_bookshelf`, `abyss_root_bark` | The user's yes (deleting assets) |
+| N-4 | Rule 1: the HUD's "System" message titles and "System Upgrade" (upgrade picker) may lean on Solo Leveling's "System". Keep or rename? | The user's call; new wording from Stitch if renamed |
+| R-12 | Missing from Stitch for the Hollow Abyss: real rune glyphs, a broken-pillar variant, what the start-room chests hold | Designs in Stitch |
 | N-3 | The Shadow Wolf sheet's title in Stitch uses "Shadow Slave" (a novel's title), "Shadow Monarch" and "Arise". The game uses "Shadow Wolf"; renaming the Stitch screen is up to the user | The user renames it in Stitch (optional) |
 
 ## Shadow champion: model and integration
@@ -44,8 +47,8 @@ Runs alongside S-02 (no shared files).
 | L-3 | Proposal: move `game/levels/mesh_kit.gd` (generic mesh helpers) to `core/levels/` | Director | Needs the user's approval (new `core/` folder) | | |
 | Q-1 | Tests: the rim wall keeps the player in; room API constants | QA Engineer | Backlog | `tools/**` | Smoke test covers it and passes |
 | E-1 | Blossom pond props as real models (tree, lantern, pillar, rocks, steps) | Blender Artist | Backlog: after the shadow model's Stage 4 | `art/environment/blossom_pond/**`, `assets/environment/blossom_pond/models/**` | Grey-box props replaced, previews inspected |
-| L-4 | **Hollow Abyss rooms to the Stitch zone map (R-9):** Start Room, Corridor, Gauntlet Room (octagonal, rune doors north and south), Boss Arena (round, arches, cyan flames); the sheet's room names replace the invented ones in on-screen text; floors and walls to the art and texture board; stand-ins where props will go; remove "Hades" and "Path of Exile" from comments | Level Designer | In progress: half done, resumed after the usage limit; the smoke test fails until it is finished | `game/levels/**`, `game/hollow_abyss.tscn`, `game/hollow_abyss_run.gd`, `assets/environment/hollow_abyss/**` | Tour screenshots of all four rooms beside the zone map, inspected; smoke test passes |
 | E-2 | **Hollow Abyss props (R-9), 15 models** from the three props sheets, exported for Godot; the Level Designer places them | Blender Artist | Backlog: after SW-2 reaches its gate | `art/environment/hollow_abyss/**` except `reference/`, `assets/models/hollow_abyss/**` | Previews of each prop beside its sheet and at the game camera, inspected; counts reported |
+| Q-4 | Update `tools/hollow_abyss_tour.gd` to the new rooms (use `HollowAbyssMap.ROOM_CENTERS`, the game camera plus a wider shot, an orthographic overview of size 116 centred on (-8, 0, -44)); fix the stale step text "Sanctum" and "Sunken Archive" in the smoke test; test the sealed east exit, the arena seal and the south rune circle | QA Engineer | Ready | `tools/**` | Tour shots of all four rooms inspected; smoke test passes |
 
 Room-specific ambient particles (rain, petals, mist) are built by the Level
 Designer inside `game/levels/`; reusable effects stay with the VFX Artist.
@@ -79,6 +82,7 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Date |
 |---|---|---|
+| L-4 | Hollow Abyss rooms to the Stitch zone map (R-9): Start Room, Corridor, octagonal Gauntlet Room with rune circles, round Boss Arena with arches and braziers; 15 prop stand-ins in named slots; texture-board floor and rim light (API and prop convention in technical-standards.md); smoke test 29 steps pass | 2026-12-20 |
 | SW-1 | Shadow Wolf Stage 1: analysis and plan (`docs/characters/shadow_wolf-tech.md`), approved (DEC-0007) | 2026-12-20 |
 | A2-Q | Shadow Soldiers, shadow's Q (replaces Shadow Bolt): shades from recent kills, grey-box wolves otherwise, 10 s; reusable `SummonEffect`, `SummonedAlly`, `FallenLog` (technical-standards.md). Also fixed cast poses being cancelled every frame | 2026-12-20 |
 | Q-3 | Smoke test covers Shadow Soldiers (29 steps); showcase shot `shadow_7_shadow_soldiers` | 2026-12-20 |
