@@ -77,20 +77,57 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
-## Current state (2026-12-20)
+## Current state (2026-12-20, 05:00, handover written by Claude)
 
-- **Repo:** `C:\Users\Raiki\Projects\ShadowStorm` (branch `main`, Git LFS active).
-- **Stitch pulls (through `R-10`):** Shadow & Storm model/ability sheets, dagger 4-view + infused, katana 4-view (`R-10`: `art/characters/shadow/reference/stitch_katana_4view.jpg`), Shadow Wolf turnaround (`R-8`), Hollow Abyss & Frozen Alps enemies/bosses, and Hollow Abyss zone map, mood board & 3 prop sheets (`R-9`).
-- **Models:** **BOTH CHAMPIONS, SPIRIT KUSHINADAHIME & HOLLOW ABYSS ENEMIES/BOSS LIVE IN GODOT!**
-  - Veyrath (`assets/characters/shadow/shadow.glb`, 20,740 tris, 55 bones, 4 clips), Susanoo (`assets/characters/storm/storm.glb`, 22,620 tris, 41 bones, 4 clips), and Kushinadahime (`assets/characters/storm/spirit.glb`, 11,932 tris, 38 bones, `idle` clip).
-  - Hollow Abyss enemies & boss (`B-2c`): `abyss_juggernaut/juggernaut.glb`, `abyss_revenant/revenant.glb`, `void_wraith/wraith.glb`, and `sovereign/sovereign.glb` live in `assets/characters/`.
-  - **In progress (Claude):** Shadow Wolf summon model (`SW-2`, `art/characters/shadow_wolf/blender/shadow_wolf_v005.blend` — body blocked out, moving into fur/claws/armour/flame cards per user's 2026-12-20 call; gameplay fallback wolf already live in `A2-Q`!) and Eastern Storm Dragon VFX mesh (`VX-2a`, `art/vfx/storm_dragon/blender/storm_dragon_v008.blend`).
-- **Combat & Abilities (`A2-Q`, `B-2c`, `UI-B1`):**
-  - Shadow's `Q` (**Shadow Soldiers**) is playable: raises fallen enemies as violet shadow allies (or fallback Shadow Wolf), verified by the 29-step smoke test (`Q-3`).
-  - Run upgrades (`UpgradePicker`), boss health bar, `Player.State.DEAD` + restart, and `FollowCamera.follow_y = false` (`B-1`, `C-1`, `B-2c`) are live.
-- **VFX (`VX-1`, `VX-1b`, `VX-2`):** All 10 champion ability VFX in `core/feel/` are wired to `art/reference/vfx/*.mp4` (11 videos, including `shadow_dagger_vfx.mp4`), rendered in `core/feel/gallery/vfx_gallery.tscn`. Open VFX work: `VX-2a`/`VX-2b` (swap in Blender Eastern dragon GLB when ready), `VX-B1` (dummy hit flash vs slash visibility), `VX-B3` (ShadowPortal clearing before soldiers attack).
-- **Hollow Abyss Map (`B-2b` → `L-4`):** Connected 4-zone Hollow Abyss map (`game/hollow_abyss.tscn`, press `H` from Blossom Pond) with painterly textures and toon shader (`abyss_surface.gdshader`): Start Room → Corridor → Gauntlet Room (locked-in waves) → Boss Arena (**The Hollow Sovereign** → Frozen Alps region portal). Claude is actively upgrading layout, textures & Stitch props (`L-4` in `game/levels/hollow_abyss/`).
-- **Next ready tasks:** see `docs/board.md`.
+Claude and Gemini both work in this folder, often one after the other when
+usage runs out. **Keep this section and `docs/README.md` current before you
+stop**, so the next assistant can pick up from here.
+
+### Live in the game (committed on `main`)
+- **Champions** (names per DEC-0008):
+  - **Veyrath, the Void Ripper** (`shadow`): `assets/characters/shadow/shadow.glb`, Void Katana attached.
+  - **Susanoo** (`storm`) with spirit **Kushinadahime**: `storm.glb`, `spirit.glb`.
+  - Mixamo combat clips are retargeted onto both champions.
+  - All 10 ability effects live in `core/feel/`, plus the Dimensional Rifts and a Wind Meter on the HUD.
+  - Shadow's Q is **Shadow Soldiers** (`A2-Q`): raised shades, or grey-box wolves when no enemy fell nearby.
+- **Storm dragons** (Gemini, commits 95efdb3, 4a4831b, b22fbbe):
+  - `assets/models/vfx/storm_dragon_coiled.glb` and `storm_dragon_head.glb`, wired into `TempestDragon` (R) and `SpiritBeam` (Q).
+  - Painted dragon textures, and flipbook atlases made from the MP4s (`assets/vfx/flipbooks/`, `core/feel/flipbook_burst.gd`, `tools/mp4_to_flipbook.py`).
+  - This covers board tasks `VX-2a` and `VX-2b`.
+- **Hollow Abyss enemies and boss** (`B-2c`), enemy framework (`B-1`), upgrade picker, boss bar, death and restart.
+- **Title screen and cut-ins:** per-champion title videos and the ultimate cut-in (`.ogv` in `assets/cutscenes/`), `CutsceneOverlay`.
+- **Audio:** stylised combat sound effects and an `Sfx` player.
+- **Textures:** PBR texture packs for all 3 regions (`assets/environment/pbr/`), wired into the Blossom Pond.
+- **Story:** `docs/story/` (world bible, voices, Hollow Abyss, cutscenes, quests), plus the `narrative-director` agent.
+
+### In progress, NOT committed (Claude's tasks; leave these files alone)
+| Task | State | Files (claimed on `docs/board.md`) |
+|---|---|---|
+| `L-4` Hollow Abyss rooms to the Stitch zone map (R-9): Start Room, Corridor, octagonal Gauntlet Room, round Boss Arena, prop stand-ins | **Half done.** Stopped at the usage limit and now resumed. **The smoke test fails until it is finished:** `hollow_abyss_run.gd` still refers to the old `ARCHIVE_TRIGGER_Z` and `BOSS_TRIGGER_Z` constants. Every other step passes. | `game/levels/**`, `game/hollow_abyss.tscn`, `game/hollow_abyss_run.gd`, `assets/environment/hollow_abyss/**` |
+| `SW-2` Shadow Wolf, Stage 2 base model (DEC-0007) | Body blocked out (`shadow_wolf_v005.blend`). Now adding fur, claws, armour and flame cards; the face waits for Stage 3 (the user's choice). Stops at the Stage 2 gate for the user's approval. | `art/characters/shadow_wolf/**` (except `reference/stitch_*`), `docs/characters/shadow_wolf-tech.md` |
+| `VX-2a` (Claude's version) | **Superseded by Gemini's dragons above.** Work in progress is left in `art/vfx/storm_dragon/` (`storm_dragon_v008.blend`, not exported). Keep it or delete it on the user's word. | `art/vfx/storm_dragon/**` |
+
+**If an assistant stops mid-task,** its files stay uncommitted in the working tree.
+- Don't commit someone else's half-done files.
+- Run the smoke test before any commit.
+- Commit only the files of the task you finished.
+
+Gemini left these untracked; they belong to its own commits:
+- `art/animation/`
+- `assets/characters/shadow/katana_*.png`
+- several `.uid` files: `core/feel/*.gd.uid`, `game/ui/title_screen.gd.uid`, `assets/cutscenes/*.ogv.uid`
+
+### Waiting for the user
+- **`SW-2` Stage 2 gate:** wolf previews to approve when it reports.
+- **`N-3`:** the Shadow Wolf sheet's title in Stitch uses borrowed words.
+- **`L-3`:** move `mesh_kit.gd` to `core/levels/` (approval item).
+- **Rule 1 note:** Susanoo and Kushinadahime are public-domain mythology (DEC-0008). "Susanoo" is also a famous technique in Naruto, so storm's designs should not borrow that look (a giant armoured spirit warrior).
+
+### Next
+- Finish `L-4` and `SW-2`.
+- Then `E-2`: the 15 Hollow Abyss props as models, placed into L-4's stand-in slots.
+- Then the Shadow Wolf Stages 3 to 6.
+- More on `docs/board.md`.
 
 ## Team
 

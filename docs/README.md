@@ -1,7 +1,11 @@
 # Docs index
 
 One place for the game's design, look and technical rules, so every agent works
-from the same picture. Read `CLAUDE.md` first, then the docs your task needs.
+from the same picture. Read `CLAUDE.md` first: its **Current state** section is
+the handover between assistants (what is live, what is half done and uncommitted,
+what waits for the user). Then read the docs your task needs, and `board.md`
+before you write anything. Claude and Gemini both work in this folder: update
+`CLAUDE.md` (Current state) and this index before you stop.
 
 | Doc | Settles | Who edits |
 |---|---|---|
@@ -11,9 +15,9 @@ from the same picture. Read `CLAUDE.md` first, then the docs your task needs.
 | [decisions/](decisions/README.md) | Numbered decision records, Proposed until the user approves | Game Director; any agent may draft one |
 | [game-design.md](game-design.md) | Pillars, core loop, scope, roadmap | Game Director |
 | [story/README.md](story/README.md) | Story, lore bible, cutscene scripts/prompts, dialogue, quests & player choices | Narrative Director |
-| [champions.md](champions.md) | Both champions: look, kit, numbers, canonical names (DEC-0006) | Game Director; Systems Engineer tunes numbers |
-| [characters/shadow_wolf-tech.md](characters/shadow_wolf-tech.md) | The Shadow Wolf summon: analysis, plan, budget, rig, clips | Blender Artist |
-| [vfx.md](vfx.md) | All 10 champion ability VFX (`core/feel/`), spawn APIs, gallery command, and motion reference videos (`art/reference/vfx/*.mp4`) | VFX Artist / Game Director |
+| [champions.md](champions.md) | Both champions: look, kit, numbers, canonical names (DEC-0008: Veyrath, the Void Ripper; Susanoo and Kushinadahime) | Game Director; Systems Engineer tunes numbers |
+| [characters/shadow_wolf-tech.md](characters/shadow_wolf-tech.md) | The Shadow Wolf summon: analysis, plan, budget, rig, clips; Stage 2 in progress (SW-2) | Blender Artist |
+| [vfx.md](vfx.md) | All 10 champion ability VFX (`core/feel/`), spawn APIs, gallery command, motion reference videos (`art/reference/vfx/*.mp4`), the 3D storm dragons (`assets/models/vfx/`) and MP4 flipbooks (`assets/vfx/flipbooks/`) | VFX Artist / Game Director |
 | [art-direction.md](art-direction.md) | Style, palettes, shading, silhouettes, effect colours | Game Director, with the user's approval |
 | [technical-standards.md](technical-standards.md) | Code style, folders, data, signals, performance, testing | Game Director |
 | [asset-pipeline.md](asset-pipeline.md) | Blender to Godot: folders, units, rig, sockets, animation, export, import | Blender Artist drafts, Game Director approves |
