@@ -101,25 +101,28 @@ func _setup() -> void:
 		var light := _make_light(Vector3(0.0, 0.85, 0.0), clampf(_radius * 2.4, 6.5, 13.0))
 		_lights.append(light)
 
-	# 2. Imported Vefects 3D Electric / Void Trail runners racing along the ground.
+	# 2. Imported Vefects 3D Electric / Void Trail runners racing along dynamic jagged zigzag paths.
 	var trail_path := VEFECTS_TRAIL_VOID if _violet else VEFECTS_TRAIL_ELECTRIC
 	var trail_scene: PackedScene = load(trail_path) if ResourceLoader.exists(trail_path) else null
 	if trail_scene:
-		var runner_count := 3 if _mode == Mode.STRIP else 2
+		var runner_count := 4 if _mode == Mode.STRIP else 3
 		for i in range(runner_count):
 			var holder := Node3D.new()
 			add_child(holder)
 			var inst := trail_scene.instantiate()
 			if inst is Node3D:
-				_tune_trail_instance(inst as Node3D, 0.42 if _mode == Mode.STRIP else clampf(_radius * 0.14, 0.28, 0.55), i > 0)
+				var sc := randf_range(0.30, 0.44) if _mode == Mode.STRIP else clampf(_radius * 0.13, 0.25, 0.48)
+				_tune_trail_instance(inst as Node3D, sc, i > 0)
 				holder.add_child(inst)
+			var pts := _build_strip_zigzag(i, runner_count) if _mode == Mode.STRIP else _build_disc_zigzag()
+			holder.position = pts[0]
 			_runners.append({
 				"node": holder,
-				"phase": float(i) / float(runner_count),
-				"speed": randf_range(1.65, 2.45) if _mode == Mode.STRIP else randf_range(2.6, 3.8),
-				"lane": (float(i) - float(runner_count - 1) * 0.5) * 0.65,
-				"dir": 1.0 if (i % 2 == 0) else -1.0,
-				"freq": randf_range(8.0, 14.0),
+				"path": pts,
+				"t": float(i) / float(runner_count),
+				"speed": randf_range(1.9, 2.8) if _mode == Mode.STRIP else randf_range(1.6, 2.5),
+				"index": i,
+				"count": runner_count,
 			})
 
 	# 3. Initial crackling 3D Vefects Zap burst + ground lightning chains.
@@ -139,7 +142,7 @@ func _process(delta: float) -> void:
 	var active := _age < _duration
 	var fade := clampf((_duration - _age) / 0.4, 0.0, 1.0) if active else 0.0
 
-	# Move Vefects 3D electric trails rapidly across the ground surface.
+	# Move Vefects 3D electric trails along sharp piecewise-linear zigzag paths that scatter outward.
 	for r in _runners:
 		var raw: Variant = r["node"]
 		if not is_instance_valid(raw):
@@ -148,17 +151,13 @@ func _process(delta: float) -> void:
 		if not active:
 			holder.visible = false
 			continue
-		if _mode == Mode.STRIP:
-			var t := fmod(_age * float(r["speed"]) + float(r["phase"]), 1.0)
-			var lane := float(r["lane"]) * _width * 0.42
-			var zig := sin(_age * float(r["freq"]) + float(r["phase"]) * TAU) * _width * 0.24
-			var y := 0.14 + absf(cos(_age * 16.0 + float(r["phase"]) * 9.0)) * 0.22
-			holder.position = Vector3(lane + zig, y, -t * _length)
-		else:
-			var ang := _age * float(r["speed"]) * float(r["dir"]) + float(r["phase"]) * TAU
-			var rad := _radius * (0.48 + 0.42 * sin(_age * 5.2 + float(r["phase"]) * 5.0))
-			var y := 0.14 + absf(sin(_age * 15.0 + float(r["phase"]) * 7.0)) * 0.24
-			holder.position = Vector3(cos(ang) * rad, y, sin(ang) * rad)
+		var t := float(r["t"]) + delta * float(r["speed"])
+		if t >= 1.0:
+			t = fmod(t, 1.0)
+			# Regenerate a brand-new scattered zigzag path every surge so no two bolts repeat.
+			r["path"] = _build_strip_zigzag(int(r["index"]), int(r["count"])) if _mode == Mode.STRIP else _build_disc_zigzag()
+		r["t"] = t
+		holder.position = _sample_polyline(r["path"] as PackedVector3Array, t)
 
 	# Flicker dynamic OmniLight3Ds like live high-voltage electricity.
 	var flicker := 0.72 + 0.52 * sin(_age * 47.0) * cos(_age * 29.0)
@@ -224,9 +223,10 @@ func _spawn_zap_burst() -> void:
 	var fx := inst as Node3D
 	add_child(fx)
 	if _mode == Mode.STRIP:
-		var z := -randf_range(0.4, _length - 0.3)
-		var x := randf_range(-_width * 0.42, _width * 0.42)
-		fx.position = Vector3(x, 0.16, z)
+		var t := randf_range(0.08, 0.96)
+		var cone := lerpf(0.45, 1.35, t) * _width
+		var x := randf_range(-cone * 0.85, cone * 0.85)
+		fx.position = Vector3(x, 0.16, -t * _length)
 		var sc := clampf(_width * 0.28, 0.45, 0.95)
 		fx.scale = Vector3(sc, sc * 0.55, sc)
 	else:
@@ -249,28 +249,81 @@ func _spawn_ground_arc(with_light: bool) -> void:
 	var a_local: Vector3
 	var b_local: Vector3
 	if _mode == Mode.STRIP:
-		var z0 := -randf_range(0.1, maxf(0.2, _length - 2.4))
-		var z1 := clampf(z0 - randf_range(2.2, 4.8), -_length, -0.2)
-		a_local = Vector3(randf_range(-_width * 0.46, _width * 0.46), randf_range(0.08, 0.32), z0)
-		b_local = Vector3(randf_range(-_width * 0.46, _width * 0.46), randf_range(0.08, 0.38), z1)
+		var t0 := randf_range(0.04, 0.78)
+		var t1 := clampf(t0 + randf_range(0.16, 0.36), 0.12, 1.0)
+		var spread0 := lerpf(0.45, 1.35, t0) * _width
+		var spread1 := lerpf(0.55, 1.48, t1) * _width
+		var side_sign := 1.0 if randf() > 0.5 else -1.0
+		var x0 := side_sign * randf_range(0.1, spread0 * 0.72)
+		# Diagonal zigzag jump across or outward from the beam centerline.
+		var x1 := -side_sign * randf_range(0.15, spread1 * 0.85) if randf() < 0.65 else side_sign * randf_range(spread1 * 0.5, spread1)
+		a_local = Vector3(x0, randf_range(0.08, 0.34), -t0 * _length)
+		b_local = Vector3(x1, randf_range(0.08, 0.42), -t1 * _length)
 	else:
 		var ang0 := randf() * TAU
-		var ang1 := ang0 + randf_range(0.7, 2.2)
-		var r0 := randf_range(_radius * 0.12, _radius * 0.92)
-		var r1 := randf_range(_radius * 0.25, _radius * 0.98)
-		a_local = Vector3(cos(ang0) * r0, randf_range(0.08, 0.32), sin(ang0) * r0)
-		b_local = Vector3(cos(ang1) * r1, randf_range(0.08, 0.38), sin(ang1) * r1)
+		var ang1 := ang0 + randf_range(0.8, 2.4)
+		var r0 := randf_range(_radius * 0.12, _radius * 0.96)
+		var r1 := randf_range(_radius * 0.28, _radius * 1.08)
+		a_local = Vector3(cos(ang0) * r0, randf_range(0.08, 0.34), sin(ang0) * r0)
+		b_local = Vector3(cos(ang1) * r1, randf_range(0.08, 0.42), sin(ang1) * r1)
 	LightningArc.spawn(
 		parent,
 		global_transform * a_local,
 		global_transform * b_local,
 		_color,
-		randf_range(0.11, 0.19),
+		randf_range(0.12, 0.21),
 		0.085,
-		0.32,
-		1,
+		0.48,
+		2,
 		with_light
 	)
+
+
+func _build_strip_zigzag(index: int, count: int) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	var steps := randi_range(6, 9)
+	# Outer runners scatter wider into angled side-branches as they travel forward.
+	var bias := (float(index) / maxf(float(count - 1), 1.0) - 0.5) * 1.1
+	var zig_sign := 1.0 if (index % 2 == 0) else -1.0
+	var start_x := randf_range(-_width * 0.22, _width * 0.22)
+	pts.append(Vector3(start_x, randf_range(0.10, 0.22), -0.15))
+	for s in range(1, steps):
+		var t := float(s) / float(steps)
+		var z := -(t * _length + randf_range(-0.35, 0.35))
+		z = clampf(z, -_length, -0.25)
+		# Cone widens forward so lightning scatters out instead of staying in one tight line.
+		var cone := lerpf(0.45, 1.38, t) * _width
+		var x := bias * cone * 0.55 + zig_sign * randf_range(cone * 0.28, cone * 0.78)
+		var y := randf_range(0.08, 0.38)
+		pts.append(Vector3(x, y, z))
+		zig_sign = -zig_sign
+	var end_cone := _width * 1.45
+	var end_x := bias * end_cone * 0.65 + zig_sign * randf_range(end_cone * 0.2, end_cone * 0.7)
+	pts.append(Vector3(end_x, randf_range(0.08, 0.28), -_length * randf_range(0.92, 1.06)))
+	return pts
+
+
+func _build_disc_zigzag() -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	var steps := randi_range(6, 8)
+	var ang := randf() * TAU
+	for s in range(steps + 1):
+		var rad := randf_range(_radius * 0.14, _radius * 1.06)
+		pts.append(Vector3(cos(ang) * rad, randf_range(0.08, 0.36), sin(ang) * rad))
+		ang += randf_range(0.75, 1.85) * (1.0 if randf() > 0.2 else -1.0)
+	return pts
+
+
+static func _sample_polyline(pts: PackedVector3Array, t: float) -> Vector3:
+	var n := pts.size()
+	if n == 0:
+		return Vector3.ZERO
+	if n == 1:
+		return pts[0]
+	var scaled := clampf(t, 0.0, 0.9999) * float(n - 1)
+	var idx := int(scaled)
+	var frac := scaled - float(idx)
+	return pts[idx].lerp(pts[mini(idx + 1, n - 1)], frac)
 
 
 func _spawn_lightning_bolt() -> void:
@@ -288,10 +341,13 @@ func _spawn_lightning_bolt() -> void:
 	var start_l: Vector3
 	var end_l: Vector3
 	if _mode == Mode.STRIP:
-		var z0 := -randf_range(0.2, maxf(0.4, _length * 0.65))
-		var z1 := clampf(z0 - randf_range(2.8, 5.4), -_length, -0.4)
-		start_l = Vector3(randf_range(-_width * 0.35, _width * 0.35), 0.16, z0)
-		end_l = Vector3(randf_range(-_width * 0.35, _width * 0.35), 0.20, z1)
+		var t0 := randf_range(0.05, 0.65)
+		var t1 := clampf(t0 + randf_range(0.22, 0.45), 0.18, 1.04)
+		var c0 := lerpf(0.4, 1.2, t0) * _width
+		var c1 := lerpf(0.55, 1.45, t1) * _width
+		var s := 1.0 if randf() > 0.5 else -1.0
+		start_l = Vector3(s * randf_range(0.05, c0 * 0.65), 0.16, -t0 * _length)
+		end_l = Vector3(-s * randf_range(0.25, c1 * 0.9), 0.20, -t1 * _length)
 	else:
 		var ang := randf() * TAU
 		start_l = Vector3(cos(ang) * _radius * 0.15, 0.16, sin(ang) * _radius * 0.15)
