@@ -44,6 +44,11 @@ wind-and-lightning dragon martial artist with a spirit companion.
 - **Tier 2 (Void Blade Stance):** After Void Severance, Veyrath keeps the infused Void Katana drawn in hand for 8 s (`WeaponAura` crimson lightning + shadow corrosion), upgrading basic attacks into wider, longer, harder-hitting crimson Void Katana slashes (+35% reach, +25% arc, +35% damage).
 - **Tier 3 (Dimensional Rift Severance):** While slashing in Void Blade Stance, **every 3rd slash** cracks open a glowing **Dimensional Rift** (`DimensionalRift`, reference: `art/reference/vfx/shadow_r_rift.mp4`) that erupts with void lightning damage and disappears after **3 seconds**.
 
+**Ultimate Skill Tree Progression (Susanoo — Twin Dragon Ascension, 2026-12-20):**
+- **Tier 1 (Base):** Ultimate cut-in (planned) → leaps into Twin Dragon Ascension coiled storm dragon & lightning vortex.
+- **Tier 2:** Empowered storm state after Twin Dragon Ascension (mirrors Veyrath's Tier 2 skill-tree slot).
+- **Tier 3 (Azure Dimensional Rifts, reference: `art/reference/vfx/storm_r_rift.jpg`):** Every **5th basic attack** cracks open an electric-blue **Dimensional Rift** (3 s), and casting **Twin Dragon Ascension (`R`)** cracks open **3 to 5 electric-blue Dimensional Rifts** around the arena. Currently graphical (`DimensionalRift` in blue/teal); planned future systems upgrade: rifts pull/suck nearby enemies into the void.
+
 ---
 
 ## 1. Shared rules

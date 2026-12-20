@@ -263,11 +263,13 @@ func _tempest_dragon() -> void:
 
 
 func _dimensional_rift() -> void:
-	_title("11 DimensionalRift (Void Severance Tier 3)")
+	_title("11 DimensionalRift (Veyrath Violet + Susanoo Blue)")
 	_actor = _mannequin(OBSIDIAN, VIOLET, Vector3(0.0, 0.0, 1.5), Vector3.FORWARD)
 	_focus = Vector3(0.0, 0.0, -0.5)
 	await _wait(0.3)
-	DimensionalRift.spawn(_stage, Vector3(0.0, 0.0, -1.2), Vector3.FORWARD, 3.6, 3.0)
+	DimensionalRift.spawn(_stage, Vector3(-2.0, 0.0, -1.2), Vector3.FORWARD, 3.4, 3.0)
+	DimensionalRift.spawn(_stage, Vector3(2.0, 0.0, -1.2), Vector3.FORWARD, 3.4, 3.0,
+		Color(0.16, 0.58, 1.0), Color(0.75, 0.96, 1.0), Color(0.015, 0.08, 0.14, 0.98))
 	await _wait(0.22)
 	await _shot("11a_dimensional_rift_open")
 	await _wait(1.2)

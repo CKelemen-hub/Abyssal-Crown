@@ -49,10 +49,14 @@ var facing: Vector3 = Vector3.FORWARD
 @export_range(1, 3) var ultimate_tier: int = 1
 var _katana_stance_left := 0.0
 var _katana_slash_count := 0
+var _storm_attack_count := 0
 const KATANA_STANCE_DURATION := 8.0
 const RIFT_DURATION := 3.0
 const RIFT_BURST_DAMAGE := 14.0
 const RIFT_BURST_RADIUS := 2.6
+const STORM_RIFT_BLUE := Color(0.16, 0.58, 1.0)
+const STORM_RIFT_HOT := Color(0.75, 0.96, 1.0)
+const STORM_RIFT_VOID := Color(0.015, 0.08, 0.14, 0.98)
 
 var _state_time := 0.0
 var _combo_index := 0
@@ -359,6 +363,12 @@ func _land_hit(step: AttackStep) -> void:
 			_crack_dimensional_rift(global_position + facing * (reach * 0.85))
 	else:
 		_vfx.attack(get_parent(), step, global_position, facing)
+		if champion.id == &"storm" and ultimate_tier >= 3:
+			_storm_attack_count += 1
+			if _storm_attack_count % 5 == 0:
+				# Purely graphical blue Dimensional Rift on every 5th attack (future: void suction).
+				DimensionalRift.spawn(get_parent(), global_position + facing * (reach * 0.85), facing,
+					3.4, RIFT_DURATION, STORM_RIFT_BLUE, STORM_RIFT_HOT, STORM_RIFT_VOID)
 	if hits > 0:
 		mana.gain(champion.mana_on_hit * hits)
 		if charges and step.charge_gain > 0:
@@ -505,6 +515,21 @@ func _release_cast() -> void:
 		_katana_stance_left = KATANA_STANCE_DURATION
 		_katana_slash_count = 0
 		body.set_katana_stance(true)
+	elif _cast_slot == ultimate_slot and champion.id == &"storm" and ultimate_tier >= 3:
+		_spawn_storm_ultimate_rifts(global_position)
+
+
+## Purely graphical for now: cracks open 3 to 5 electric-blue Dimensional Rifts around
+## Susanoo's Twin Dragon Ascension ultimate (future systems hook: void suction).
+func _spawn_storm_ultimate_rifts(center: Vector3) -> void:
+	var count := randi_range(3, 5)
+	for i in count:
+		var a := TAU * float(i) / float(count) + randf_range(-0.28, 0.28)
+		var dist := randf_range(2.4, 4.6)
+		var pos := center + Vector3(cos(a) * dist, 0.0, sin(a) * dist)
+		var outward := Vector3(cos(a), 0.0, sin(a))
+		DimensionalRift.spawn(get_parent(), pos, outward, randf_range(2.8, 3.8), RIFT_DURATION,
+			STORM_RIFT_BLUE, STORM_RIFT_HOT, STORM_RIFT_VOID)
 
 
 func _on_ability_hits(ability: AbilityData, _count: int) -> void:
