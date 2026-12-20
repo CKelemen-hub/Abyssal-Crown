@@ -44,8 +44,8 @@ To mechanically reinforce the Dual Champion Perspective Swap during combat (espe
 |---|---|---|
 | **Visual Location** | Same secondary HUD bar beside Mana/Wind Charge | Same secondary HUD bar beside Mana/Blood indicator |
 | **Palette** | Luminous Turquoise `#22D3EE` fading toward pale translucent white-gold at high strain | Deep Void Violet `#7C3AED` igniting into Blood Crimson `#E11D48` at peak hunt |
-| **How It Fills** | Rises each time Susanoo spends **Wind Charge** or casts **Spiraling Tempest / Dragon's Roar Beam / Twin Dragon Ascension** | Rises each time Vesper Kael kills **T2/T3 elites**, **Bosses**, or consumes **Primordial Essence Cores** (does *not* fill from weak/environmental objects) |
-| **Visual / Narrative Payoff** | At >70% strain, Kushinadahime's 3D spirit model visibly flickers/fades slightly and triggers urgent caring barks (Beat #6), yet grants **overcharged storm radius** because she refuses to hold back | At >70% hunt, Vesper Kael's armor/eyes visibly thrum with violet-crimson energy (Beat #6), granting **escalating apex damage & attack speed** against high-tier targets |
+| **How It Fills** | Rises each time Susanoo spends **Wind Charge** or casts **Spiraling Tempest / Dragon's Roar Beam / Twin Dragon Ascension** | Rises each time Veyrath kills **T2/T3 elites**, **Bosses**, or consumes **Primordial Essence Cores** (does *not* fill from weak/environmental objects) |
+| **Visual / Narrative Payoff** | At >70% strain, Kushinadahime's 3D spirit model visibly flickers/fades slightly and triggers urgent caring barks (Beat #6), yet grants **overcharged storm radius** because she refuses to hold back | At >70% hunt, Veyrath's armor/eyes visibly thrum with violet-crimson energy (Beat #6), granting **escalating apex damage & attack speed** against high-tier targets |
 | **Reset / Relief** | Decays out of combat or via melee-only combos / **Ancient Wind Relic** | Decays slowly between rooms; spikes sharply on elite/boss kills |
 
 **Options for the User:**

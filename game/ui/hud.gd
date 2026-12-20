@@ -30,7 +30,9 @@ var _health_text: Label
 var _mana_bar: ProgressBar
 var _mana_text: Label
 var _bars: VBoxContainer
-var _charge_pips: Array[Panel] = []
+var _charge_bar: ProgressBar
+var _charge_text: Label
+var _charge_name := "WIND"
 var _slots: Array[Dictionary] = []
 ## The R slot's parts (frame, style, fill, amount, color, ready). Empty without an ultimate.
 var _ultimate: Dictionary = {}
@@ -150,7 +152,7 @@ func bind_player(player: Player) -> void:
 	_refresh_health()
 	_on_mana_changed(player.mana.current, player.mana.max_mana)
 	if player.charges:
-		_build_charge_pips(champion)
+		_build_charge_meter(champion)
 		player.charges.changed.connect(_on_charges_changed)
 		_on_charges_changed(player.charges.current, player.charges.max_mana)
 
@@ -219,12 +221,16 @@ func _on_mana_changed(current: float, max_value: float) -> void:
 	_mana_text.text = "MP   %d / %d" % [floori(current), roundi(max_value)]
 
 
-func _on_charges_changed(current: float, _max_value: float) -> void:
-	for i in _charge_pips.size():
-		var style: StyleBoxFlat = _charge_pips[i].get_theme_stylebox("panel")
-		var filled := i < int(current)
-		style.bg_color = accent if filled else Color(UiTheme.SURFACE_LOWEST, 0.85)
-		style.shadow_size = 8 if filled else 0
+func _on_charges_changed(current: float, max_value: float) -> void:
+	if _charge_bar == null:
+		return
+	_charge_bar.max_value = max_value
+	_charge_bar.value = current
+	_charge_text.text = "%s   %d / %d" % [_charge_name, floori(current), roundi(max_value)]
+	var fill_style := _charge_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	if fill_style:
+		var full := max_value > 0.0 and current >= max_value
+		fill_style.shadow_size = 10 if full else 0
 
 
 func _on_ultimate_changed(current: float, max_value: float) -> void:
@@ -289,23 +295,19 @@ func _on_cast_failed(slot: int, reason: String) -> void:
 
 # --- Building blocks ---------------------------------------------------------
 
-func _build_charge_pips(champion: ChampionData) -> void:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 8)
-	var label := _shadowed(UiTheme.label(champion.charge_name.to_upper(), UiTheme.spaced(UiTheme.mono_font(), 1), 12, accent))
-	label.custom_minimum_size.x = 110.0
-	row.add_child(label)
-	for i in champion.max_charges:
-		var pip := Panel.new()
-		pip.custom_minimum_size = Vector2(18.0, 18.0)
-		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var style := UiTheme.panel(Color(UiTheme.SURFACE_LOWEST, 0.85), accent, 1, 9)
-		style.shadow_color = Color(accent, 0.6)
-		pip.add_theme_stylebox_override("panel", style)
-		row.add_child(pip)
-		_charge_pips.append(pip)
-	_bars.add_child(row)
+func _build_charge_meter(champion: ChampionData) -> void:
+	_charge_name = champion.charge_name.to_upper()
+	_charge_bar = _make_bar(accent)
+	_charge_bar.custom_minimum_size = Vector2(320.0, 18.0)
+	var bg := _charge_bar.get_theme_stylebox("background") as StyleBoxFlat
+	if bg:
+		bg.border_color = Color(accent, 0.45)
+	var fill := _charge_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	if fill:
+		fill.shadow_color = Color(accent, 0.65)
+	_charge_text = _bar_label(_charge_bar)
+	_charge_text.add_theme_font_size_override("font_size", 11)
+	_bars.add_child(_charge_bar)
 
 
 func _make_slot(ability: AbilityData, key: String) -> Control:

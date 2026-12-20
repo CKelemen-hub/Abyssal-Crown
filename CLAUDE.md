@@ -16,9 +16,9 @@ task needs. Agents start with no memory of earlier work: the docs are the memory
    may mention them as mood references; if a design leans on one, flag it and
    the user changes it in Stitch (rule 9). In files the champions are `shadow`
    and `storm`. Their canonical in-game names are set in
-   `docs/decisions/0006-storm-controls-and-naming.md` and `docs/champions.md`
-   section 0: **Vesper Kael, The Night Regent** (`shadow`) and **Ryun, Gale
-   Dragon Disciple** (`storm`, spirit companion **Seren**).
+   `docs/decisions/0008-champion-names-and-wind-meter.md` and `docs/champions.md`
+   section 0: **Veyrath, the Void Ripper** (`shadow`) and **Susanoo** (`storm`,
+   spirit companion **Kushinadahime**).
 2. **Stay in your lane.** Write only inside the paths your role owns
    (`docs/workflow.md`, section 3). If you need a change elsewhere, say so in
    your report; the Game Director arranges it.
@@ -81,8 +81,8 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
 - **Repo:** `C:\Users\Raiki\Projects\ShadowStorm` (branch `main`, Git LFS active).
 - **Stitch pulls (through `R-10`):** Shadow & Storm model/ability sheets, dagger 4-view + infused, katana 4-view (`R-10`: `art/characters/shadow/reference/stitch_katana_4view.jpg`), Shadow Wolf turnaround (`R-8`), Hollow Abyss & Frozen Alps enemies/bosses, and Hollow Abyss zone map, mood board & 3 prop sheets (`R-9`).
-- **Models:** **BOTH CHAMPIONS, SPIRIT SEREN & HOLLOW ABYSS ENEMIES/BOSS LIVE IN GODOT!**
-  - Shadow (`assets/characters/shadow/shadow.glb`, 20,740 tris, 55 bones, 4 clips), Storm (`assets/characters/storm/storm.glb`, 22,620 tris, 41 bones, 4 clips), and Spirit Seren (`assets/characters/storm/spirit.glb`, 11,932 tris, 38 bones, `idle` clip).
+- **Models:** **BOTH CHAMPIONS, SPIRIT KUSHINADAHIME & HOLLOW ABYSS ENEMIES/BOSS LIVE IN GODOT!**
+  - Veyrath (`assets/characters/shadow/shadow.glb`, 20,740 tris, 55 bones, 4 clips), Susanoo (`assets/characters/storm/storm.glb`, 22,620 tris, 41 bones, 4 clips), and Kushinadahime (`assets/characters/storm/spirit.glb`, 11,932 tris, 38 bones, `idle` clip).
   - Hollow Abyss enemies & boss (`B-2c`): `abyss_juggernaut/juggernaut.glb`, `abyss_revenant/revenant.glb`, `void_wraith/wraith.glb`, and `sovereign/sovereign.glb` live in `assets/characters/`.
   - **In progress (Claude):** Shadow Wolf summon model (`SW-2`, `art/characters/shadow_wolf/blender/shadow_wolf_v005.blend` — body blocked out, moving into fur/claws/armour/flame cards per user's 2026-12-20 call; gameplay fallback wolf already live in `A2-Q`!) and Eastern Storm Dragon VFX mesh (`VX-2a`, `art/vfx/storm_dragon/blender/storm_dragon_v008.blend`).
 - **Combat & Abilities (`A2-Q`, `B-2c`, `UI-B1`):**

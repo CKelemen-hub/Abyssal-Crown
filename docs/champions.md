@@ -25,19 +25,19 @@ wind-and-lightning dragon martial artist with a spirit companion.
 
 | Brief says | Problem | Ours |
 |---|---|---|
-| "Shadow Monarch" | Jin-Woo's exact title | **Vesper Kael, The Night Regent** (DEC-0006; also avoids colliding with the Hollow Abyss boss, The Hollow Sovereign) |
+| "Shadow Monarch" | Jin-Woo's exact title | **Veyrath, the Void Ripper** (DEC-0008; also avoids colliding with the Hollow Abyss boss, The Hollow Sovereign) |
 | "Arise: Shadow Soldiers" | His catchphrase and signature power | **Shadow Soldiers**: raising the fallen is a general necromancer idea; the name and look are new |
 | "Monarch's Severance" | Uses the title | **Void Severance** (DEC-0006) |
 | Sasuke-style eye pattern | Specific design | Our own eye sigils (described in 2.1; overridden by DEC-0005 for the Stitch model) |
-| "Dragonmancer" | Name of a Riot skin line | **Ryun, Gale Dragon Disciple** (DEC-0006; also replaces "Storm Dragon") |
+| "Dragonmancer" | Name of a Riot skin line | **Susanoo** (DEC-0008; public-domain mythology, with spirit companion **Kushinadahime**) |
 | Blindfolded dragon monk | Reads as Lee Sin | Approved as drawn in Stitch (DEC-0006) |
 | "Rasen-Tempest" | Rasengan in the name | **Spiraling Tempest** |
 | Kamehameha cupped-hands beam | Iconic pose | **Dragon's Roar Beam**: the beam fires from his dragon arm as a dragon-head projection, which also fits his theme better |
 
-**Canonical names** (set in DEC-0006):
-- Shadow champion (`shadow`): **Vesper Kael, The Night Regent**
-- Storm champion (`storm`): **Ryun, Gale Dragon Disciple**
-- Spirit companion: **Seren**
+**Canonical names** (updated in DEC-0008):
+- Shadow champion (`shadow`): **Veyrath, the Void Ripper**
+- Storm champion (`storm`): **Susanoo**
+- Spirit companion: **Kushinadahime**
 
 ---
 

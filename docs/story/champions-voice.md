@@ -3,13 +3,13 @@
 > **Status:** Canon Draft v1.0 (2026-12-20).
 > **Owner:** Narrative Director (`docs/story/`).
 > **Code IDs:** `storm` and `shadow` (`GameState.selected_champion`).
-> **IP Rule (`CLAUDE.md` Rule 1):** Strictly original IP (`Vesper Kael, The Night Regent`) and public-domain Japanese mythology (`Susanoo`, `Kushinadahime`, `Yamata no Orochi`).
+> **IP Rule (`CLAUDE.md` Rule 1):** Strictly original IP (`Veyrath, the Void Ripper`) and public-domain Japanese mythology (`Susanoo`, `Kushinadahime`, `Yamata no Orochi`).
 
 ---
 
 ## 1. Storm Champion (`storm`) — Susanoo & Kushinadahime
 
-> **DEC-0006 Confirmation Flag:** Code and `docs/champions.md` currently use `Ryun, Gale Dragon Disciple` + `Seren`. This voice bible uses the user's Story Director Bible canon (**Susanoo** & **Kushinadahime**). Confirming this rename will update `game/champions/storm/storm.tres` and UI labels; `champion_id` remains `storm`.
+> **DEC-0006 Confirmation Flag:** Code and `docs/champions.md` currently use `Susanoo` + `Seren`. This voice bible uses the user's Story Director Bible canon (**Susanoo** & **Kushinadahime**). Confirming this rename will update `game/champions/storm/storm.tres` and UI labels; `champion_id` remains `storm`.
 
 ### 1.1 Premise & Personal Arc
 - **Who He Is:** **Susanoo**, storm-wielding warrior bound by oath and love to **Kushinadahime**.
@@ -37,33 +37,33 @@
 
 ---
 
-## 2. Shadow Champion (`shadow`) — Vesper Kael, The Night Regent
+## 2. Shadow Champion (`shadow`) — Veyrath, the Void Ripper
 
-> **Canonical Naming (`DEC-0006`):** Always **Vesper Kael, The Night Regent** in all scripts, dialogue, UI, and prompts (`champion_id = shadow`). Never use earlier draft placeholder titles.
+> **Canonical Naming (`DEC-0006`):** Always **Veyrath, the Void Ripper** in all scripts, dialogue, UI, and prompts (`champion_id = shadow`). Never use earlier draft placeholder titles.
 
 ### 2.1 Premise & Personal Arc
-- **Who He Is:** **Vesper Kael, The Night Regent** — a cold, asymmetric-eyed predator who walks between void and blood, raising fallen foes as **Shadow Soldiers** and cutting through ranks with twin daggers and a back-slung katana.
-- **The Nature of His Hunger:** Unlike the Primordial Aliens, Vesper Kael **cannot harvest planetary raw materials or ordinary humans**. He is a **hunter, not a farmer**. Weak flesh and raw ore give him nothing; only **condensed, combat-forged essence** from powerful foes (Primordial Vanguard, Yamata no Orochi, the Abyssal King) feeds his ascension.
+- **Who He Is:** **Veyrath, the Void Ripper** — a cold, asymmetric-eyed predator who walks between void and blood, raising fallen foes as **Shadow Soldiers** and cutting through ranks with twin daggers and a back-slung katana.
+- **The Nature of His Hunger:** Unlike the Primordial Aliens, Veyrath **cannot harvest planetary raw materials or ordinary humans**. He is a **hunter, not a farmer**. Weak flesh and raw ore give him nothing; only **condensed, combat-forged essence** from powerful foes (Primordial Vanguard, Yamata no Orochi, the Abyssal King) feeds his ascension.
 - **The Goal:** Hunt the strongest beings on Takamagahara-IX — Vanguard elites, region lieutenants, Orochi, and finally the bearer of the Abyssal Crown itself — absorbing their essence to climb to the apex.
 - **Moral Alignment:** Neither hero nor villain. He saves humanity purely **incidentally** because killing the alien harvesters is what feeds him. If a survivor is left breathing behind him, it is because they were beneath his notice, not out of altruism.
 
 ### 2.2 Speech Patterns & Dynamic
-- **Vesper Kael:** Clipped, surgical, unhurried. Speaks in short observations — appraising threats like cuts of meat or whetstones. Dry contempt for "farmers" who strip-mine worlds instead of earning strength. Quiet, razor-edged satisfaction when facing a genuinely dangerous boss.
+- **Veyrath:** Clipped, surgical, unhurried. Speaks in short observations — appraising threats like cuts of meat or whetstones. Dry contempt for "farmers" who strip-mine worlds instead of earning strength. Quiet, razor-edged satisfaction when facing a genuinely dangerous boss.
 - **Internal Monologue:** Because he fights alone (surrounded only by silent Shadow Soldiers), his narrative beats are internal appraisals and cold retorts to the System and the environment.
 - **Forbidden Tone:** Zero borrowed catchphrases or anime power-up screams. No melodramatic villain monologuing — he isn't evil, he's apex-focused.
 
 ### 2.3 Combat Barks (`shadow`)
 | Trigger | Speaker | Line |
 |---|---|---|
-| **Combo Finisher (`Twin Fang Combo` — Mark)** | Vesper Kael | "Marked." / "You're already slow." |
-| **Dash (`Void Flicker`)** | Vesper Kael | "Too late." / "Empty air." |
-| **Special (`Blood Sacrifice`)** | Vesper Kael | "Blood buys speed." / "A fair trade." |
-| **Cast (`Shadow Soldiers`)** | Vesper Kael | "Stand. Your debt isn't paid." / "Serve the stronger hand." |
-| **Ultimate (`Void Severance`)** | Vesper Kael | "Severed." / "Everything splits cleanly." |
-| **Low HP Warning** | Vesper Kael | "Careless. Take it back in blood." |
-| **Essence/Hunt High (Proposal)** | Vesper Kael | "Good. The armor remembers this taste." |
-| **Enemy Pack Cleared** | Vesper Kael | "Small yield. Where is the lieutenant?" |
-| **Death / Run Reset** | Vesper Kael | "A sloppy hunt. Again." |
+| **Combo Finisher (`Twin Fang Combo` — Mark)** | Veyrath | "Marked." / "You're already slow." |
+| **Dash (`Void Flicker`)** | Veyrath | "Too late." / "Empty air." |
+| **Special (`Blood Sacrifice`)** | Veyrath | "Blood buys speed." / "A fair trade." |
+| **Cast (`Shadow Soldiers`)** | Veyrath | "Stand. Your debt isn't paid." / "Serve the stronger hand." |
+| **Ultimate (`Void Severance`)** | Veyrath | "Severed." / "Everything splits cleanly." |
+| **Low HP Warning** | Veyrath | "Careless. Take it back in blood." |
+| **Essence/Hunt High (Proposal)** | Veyrath | "Good. The armor remembers this taste." |
+| **Enemy Pack Cleared** | Veyrath | "Small yield. Where is the lieutenant?" |
+| **Death / Run Reset** | Veyrath | "A sloppy hunt. Again." |
 
 ---
 
@@ -71,14 +71,14 @@
 
 Every pickup/event below uses the **exact same world prop, trigger ID, and timing**. Only the UI tooltip flavor text and champion VO/monologue swap on `GameState.selected_champion`.
 
-| # | Item / Beat ID | Shared World Object | `storm` (Susanoo & Kushinadahime) | `shadow` (Vesper Kael, The Night Regent) |
+| # | Item / Beat ID | Shared World Object | `storm` (Susanoo & Kushinadahime) | `shadow` (Veyrath, the Void Ripper) |
 |---|---|---|---|---|
-| **1** | `item_ancient_wind_relic` | **Ancient Wind Relic** — weathered jade-and-bronze chime etched with pre-invasion gale glyphs. | **Kushinadahime:** *"This wind remembers the sky before the Crown came... Let me borrow its breath, Susanoo."*<br>**Susanoo:** *"Hold it close. If it eases your strain, even for a moment, it's worth more than gold."* | **Vesper Kael:** *"Old storm-craft. Sentiment wrapped around a kinetic battery. I don't care whose prayer is carved on it—if it sharpens the edge, I'll burn it."* |
-| **2** | `item_primordial_essence_core` | **Primordial Essence Core** — pulsing cyan-violet sphere torn from a Vanguard siphon or T2/T3 elite. | **Susanoo:** *"Stolen life, crushed into a crystal. The aliens drain this world like a dry well."*<br>**Kushinadahime:** *"Destroy it—or turn its spark back against their Vanguard before they harvest another valley."* | **Vesper Kael:** *"Now this is worth the walk. Condensed Vanguard essence—pure, violent, refined. Let the aliens farm the planet; I'll farm the aliens."* |
-| **3** | `item_cursed_seal_orochi_scale` | **Cursed Seal / Orochi Scale** — iridescent obsidian-jade serpent scale nailed into a runic binding talisman. | **Susanoo:** *"Orochi's scale... still warm with the curse that keeps you from my hands."*<br>**Kushinadahime:** *"It means the serpent's trail is fresh. Follow the rot, Susanoo. End it."* | **Vesper Kael:** *"Eight heads, eight tails, and a leash held by an alien king. An intelligent beast that chose to be a harvester's hound. Its essence will taste better than all of these."* |
-| **4** | `item_human_survivor_relic` | **Human Survivor Relic** — cracked lantern-charm or family keepsake left behind in a ransacked alcove. | **Susanoo:** *"Someone sheltered here until the Vanguard broke the arch. We can't let them all vanish into the harvest."*<br>**Kushinadahime:** *"Finish the serpent, and we give them back their sky."* | **Vesper Kael:** *"Fragile. No essence worth taking—nothing here for me. If they survived because I cleared the corridor, that's their luck, not my charity."* |
-| **5** | `item_abyssal_crown_fragment` | **Abyssal Crown Fragment** — jagged shard of black-gold alloy humming with the Abyssal King's sovereign frequency. | **Susanoo:** *"A splinter of the Crown itself. Even broken, it weighs on the air like a dying star."*<br>**Kushinadahime:** *"The Destroyer of Galaxies watches through these shards. When Orochi falls, that throne is next."* | **Vesper Kael:** *"The Abyssal Crown. A title worn by something that eats galaxies... Good. A hunter needs a ceiling worth breaking."* |
-| **6** | `beat_power_channel_reaction` | **Active Power Channel Beat** — triggered during heavy storm/essence exertion (first major cast or post-Gauntlet surge). | **Kushinadahime's Fading Spirit:** Her silhouette visibly flickers translucent as she feeds wind into Susanoo's lightning.<br>**Susanoo:** *"Kushinada—stop! You're burning through yourself!"*<br>**Kushinadahime:** *"Don't ask me to watch from the sidelines. Use my wind—win!"* | **Vesper Kael's Armor & Essence Thrumming:** His obsidian coat and void-violet plates pulse as he drains the ambient storm/alien relic as raw fuel.<br>**Vesper Kael:** *"The armor hums. Power isn't a partner—it's fuel. Pour it in until the blade sings."* |
+| **1** | `item_ancient_wind_relic` | **Ancient Wind Relic** — weathered jade-and-bronze chime etched with pre-invasion gale glyphs. | **Kushinadahime:** *"This wind remembers the sky before the Crown came... Let me borrow its breath, Susanoo."*<br>**Susanoo:** *"Hold it close. If it eases your strain, even for a moment, it's worth more than gold."* | **Veyrath:** *"Old storm-craft. Sentiment wrapped around a kinetic battery. I don't care whose prayer is carved on it—if it sharpens the edge, I'll burn it."* |
+| **2** | `item_primordial_essence_core` | **Primordial Essence Core** — pulsing cyan-violet sphere torn from a Vanguard siphon or T2/T3 elite. | **Susanoo:** *"Stolen life, crushed into a crystal. The aliens drain this world like a dry well."*<br>**Kushinadahime:** *"Destroy it—or turn its spark back against their Vanguard before they harvest another valley."* | **Veyrath:** *"Now this is worth the walk. Condensed Vanguard essence—pure, violent, refined. Let the aliens farm the planet; I'll farm the aliens."* |
+| **3** | `item_cursed_seal_orochi_scale` | **Cursed Seal / Orochi Scale** — iridescent obsidian-jade serpent scale nailed into a runic binding talisman. | **Susanoo:** *"Orochi's scale... still warm with the curse that keeps you from my hands."*<br>**Kushinadahime:** *"It means the serpent's trail is fresh. Follow the rot, Susanoo. End it."* | **Veyrath:** *"Eight heads, eight tails, and a leash held by an alien king. An intelligent beast that chose to be a harvester's hound. Its essence will taste better than all of these."* |
+| **4** | `item_human_survivor_relic` | **Human Survivor Relic** — cracked lantern-charm or family keepsake left behind in a ransacked alcove. | **Susanoo:** *"Someone sheltered here until the Vanguard broke the arch. We can't let them all vanish into the harvest."*<br>**Kushinadahime:** *"Finish the serpent, and we give them back their sky."* | **Veyrath:** *"Fragile. No essence worth taking—nothing here for me. If they survived because I cleared the corridor, that's their luck, not my charity."* |
+| **5** | `item_abyssal_crown_fragment` | **Abyssal Crown Fragment** — jagged shard of black-gold alloy humming with the Abyssal King's sovereign frequency. | **Susanoo:** *"A splinter of the Crown itself. Even broken, it weighs on the air like a dying star."*<br>**Kushinadahime:** *"The Destroyer of Galaxies watches through these shards. When Orochi falls, that throne is next."* | **Veyrath:** *"The Abyssal Crown. A title worn by something that eats galaxies... Good. A hunter needs a ceiling worth breaking."* |
+| **6** | `beat_power_channel_reaction` | **Active Power Channel Beat** — triggered during heavy storm/essence exertion (first major cast or post-Gauntlet surge). | **Kushinadahime's Fading Spirit:** Her silhouette visibly flickers translucent as she feeds wind into Susanoo's lightning.<br>**Susanoo:** *"Kushinada—stop! You're burning through yourself!"*<br>**Kushinadahime:** *"Don't ask me to watch from the sidelines. Use my wind—win!"* | **Veyrath's Armor & Essence Thrumming:** His obsidian coat and void-violet plates pulse as he drains the ambient storm/alien relic as raw fuel.<br>**Veyrath:** *"The armor hums. Power isn't a partner—it's fuel. Pour it in until the blade sings."* |
 
 ---
 

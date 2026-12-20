@@ -242,8 +242,8 @@ cast_pose = &"katana_draw"
 [resource]
 script = ExtResource("s_champion")
 id = &"shadow"
-display_name = "Vesper Kael"
-title = "The Night Regent"
+display_name = "Veyrath"
+title = "The Void Ripper"
 role = "Assassin · Shadow & Blood"
 description = "Fast and fragile. Marks prey with his daggers, pays for power in his own blood, and wins it back by striking."
 max_health = 90.0

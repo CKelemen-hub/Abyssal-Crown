@@ -17,7 +17,7 @@ Bound to the Crown's harvesting machinery is **Yamata no Orochi** — an intelli
 Caught in this planetary extraction is **one unbroken campaign** experienced through **two mutually exclusive lenses** — a **Dual Champion Perspective Swap**:
 
 - **`storm` — Susanoo & Kushinadahime** *(public-domain Japanese mythology; see Naming Note below)*: A personal mythic quest of devotion and sacrifice to slay Yamata no Orochi and break the curse binding Kushinadahime out of her true form.
-- **`shadow` — Vesper Kael, The Night Regent** *(canonical DEC-0006 original name)*: A predatory hunt of cold self-interest to slaughter the strongest alien harvesters, absorb their condensed essence, and ascend to the apex of the food chain.
+- **`shadow` — Veyrath, the Void Ripper** *(canonical DEC-0006 original name)*: A predatory hunt of cold self-interest to slaughter the strongest alien harvesters, absorb their condensed essence, and ascend to the apex of the food chain.
 
 ---
 
@@ -26,13 +26,13 @@ Caught in this planetary extraction is **one unbroken campaign** experienced thr
 This is the foundational narrative and production pillar of *Abyssal Crown*:
 
 1. **One Campaign, Two Perspectives:** Both champions traverse the exact same hub, regions, connected room layouts, enemy placements, locked-in gauntlets, mini-bosses, and final bosses.
-2. **They Never Meet In-World:** Susanoo/Kushinadahime and Vesper Kael exist in parallel playthroughs of the same invasion. Neither references the other, nor do they cross paths in cutscenes or combat.
+2. **They Never Meet In-World:** Susanoo/Kushinadahime and Veyrath exist in parallel playthroughs of the same invasion. Neither references the other, nor do they cross paths in cutscenes or combat.
 3. **Shared Visual Blocking, Swapped Audio & UI Lens:** Cutscenes share identical camera blocking, enemy animations, lighting, and timing. Only the champion rig/VFX, voiceover/monologue track, HUD accent palette, and item/quest framing swap based on `GameState.selected_champion` (`storm` or `shadow`).
-4. **Identical Actions, Opposing Meaning:** Clearing a room of Primordial Vanguard saves trapped human survivors — for Susanoo, it is a side-effect of urgency and compassion; for Vesper Kael, it is pure incidental byproduct because humans hold no essence worth taking while alien elites are feast-grade prey.
+4. **Identical Actions, Opposing Meaning:** Clearing a room of Primordial Vanguard saves trapped human survivors — for Susanoo, it is a side-effect of urgency and compassion; for Veyrath, it is pure incidental byproduct because humans hold no essence worth taking while alien elites are feast-grade prey.
 
 > **Naming Confirmation Note (`DEC-0006` Alignment):**
-> - **`shadow` (`Vesper Kael, The Night Regent`):** Locked canonical name per `docs/decisions/0006-storm-controls-and-naming.md` and `CLAUDE.md` Rule 1. Replaces all earlier draft placeholder titles.
-> - **`storm` (`Susanoo` + `Kushinadahime`):** Public-domain Japanese mythology specified in the user's Story Director Bible. **Approval Note:** Updating `game/champions/storm/storm.tres`, `docs/champions.md`, and `DEC-0006` from `Ryun, Gale Dragon Disciple` / `Seren` to `Susanoo` / `Kushinadahime` requires the user's quick confirmation before Systems/UI touch code or data files.
+> - **`shadow` (`Veyrath, the Void Ripper`):** Locked canonical name per `docs/decisions/0006-storm-controls-and-naming.md` and `CLAUDE.md` Rule 1. Replaces all earlier draft placeholder titles.
+> - **`storm` (`Susanoo` + `Kushinadahime`):** Public-domain Japanese mythology specified in the user's Story Director Bible. **Approval Note:** Updating `game/champions/storm/storm.tres`, `docs/champions.md`, and `DEC-0006` from `Susanoo` / `Seren` to `Susanoo` / `Kushinadahime` requires the user's quick confirmation before Systems/UI touch code or data files.
 
 ---
 
@@ -59,7 +59,7 @@ This is the foundational narrative and production pillar of *Abyssal Crown*:
 - **Role:** The translucent arcane/cosmic interface (`game/ui/`) that issues quests, room alerts, upgrade picks, and level-up banners.
 - **Dual-Lens Framing:**
   - For **Susanoo (`storm`)**, the System's prompts read like resonant shrine omens / tactical spirit-sight readings anchored by Kushinadahime's fading wind-sense.
-  - For **Vesper Kael (`shadow`)**, the System's prompts read like a cold hunter's ledger — cataloging prey tiers, essence yields, and apex targets.
+  - For **Veyrath (`shadow`)**, the System's prompts read like a cold hunter's ledger — cataloging prey tiers, essence yields, and apex targets.
 
 ---
 
@@ -77,7 +77,7 @@ This is the foundational narrative and production pillar of *Abyssal Crown*:
 
 ## 5. Tone & Pillar Guardrails
 
-| Pillar | `storm` (Susanoo & Kushinadahime) | `shadow` (Vesper Kael, The Night Regent) |
+| Pillar | `storm` (Susanoo & Kushinadahime) | `shadow` (Veyrath, the Void Ripper) |
 |---|---|---|
 | **Core Emotion** | Devotion, grief-tinged urgency, mutual sacrifice | Predatory calm, meritocratic hunger, cold clarity |
 | **Stakes** | Every storm cast drains Kushinadahime a little more; he must kill Orochi before she fades completely | Every Vanguard elite is a stepping stone; stopping the harvest is incidental to devouring the harvesters |

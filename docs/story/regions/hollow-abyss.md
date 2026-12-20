@@ -15,7 +15,7 @@
 - **What is happening here:** **The Hollow Sovereign**, a lieutenant of the Primordial Vanguard, has locked the subterranean ley-lines into a siphon grid, guarded by **Abyss Juggernauts**, **Abyss Revenants**, and **Void Wraiths**. Somewhere ahead in the extraction chain lies **Yamata no Orochi's** trail — and beyond the Sovereign's cathedral waits the glacial breach into the **Frozen Alps**.
 - **Dual-Lens Summary:**
   - **`storm` (Susanoo & Kushinadahime):** Tracing a fresh **Cursed Seal / Orochi Scale** signature down from Blossom Pond to break the Vanguard's hold and push toward Orochi before Kushinadahime's spirit thins further.
-  - **`shadow` (Vesper Kael, The Night Regent):** Following the densest concentration of Primordial Vanguard essence beneath the pond — clearing the fodder packs to claim the lieutenant's core.
+  - **`shadow` (Veyrath, the Void Ripper):** Following the densest concentration of Primordial Vanguard essence beneath the pond — clearing the fodder packs to claim the lieutenant's core.
 
 ---
 
@@ -35,7 +35,7 @@
     - *Kushinadahime:* "The roots here are drinking the stone... This was a sanctuary once, before the Crown descended."
     - *Susanoo:* "Orochi's scent runs straight through these arches. Stay close to my shoulder—don't spend your wind until we must."
   - **`shadow`:**
-    - *Vesper Kael:* "Cold stone, stale blood, and alien runes humming beneath the floor. The Vanguard didn't bother cleaning up after the locals. Good—means the lieutenant is still home."
+    - *Veyrath:* "Cold stone, stale blood, and alien runes humming beneath the floor. The Vanguard didn't bother cleaning up after the locals. Good—means the lieutenant is still home."
 - **Environmental Prop / Pickup Hooks (Level Designer Handoff):**
   - **Chest 1 / Lectern (`item_human_survivor_relic`):** Triggers Item Beat #4 (`champions-voice.md` §3).
   - **Chest 2 / Ruined Arch (`item_ancient_wind_relic`):** Triggers Item Beat #1 (`champions-voice.md` §3).
@@ -51,7 +51,7 @@
     - *Kushinadahime:* "I feel a heavy seal pulsing past the broken pillars. Let me lend you my gale!"
     - *Susanoo:* "Not yet. Save your strength for what waits behind the gate."
   - **`shadow`:**
-    - *Vesper Kael:* "Foot soldiers. Thin essence, brittle bones—barely an appetizer. Still, they make decent Shadow Soldiers."
+    - *Veyrath:* "Foot soldiers. Thin essence, brittle bones—barely an appetizer. Still, they make decent Shadow Soldiers."
 - **Elite Drop Hook (`item_primordial_essence_core`):**
   - First T2 Epic enemy defeated in Corridor drops/triggers Item Beat #2 (`champions-voice.md` §3).
 
@@ -59,17 +59,17 @@
 
 ### Room 3: Gauntlet Room
 - **Stitch Layout (`R-9`):** Octagonal chamber, **rune gauntlet triggers north and south**, jagged iron-bound doors that seal on entry, glowing cyan braziers, runic waystone obelisks, four packs / locked-in wave holdout (including T3 Mini-Boss appearances as progression scales).
-- **Narrative Beat:** The Vanguard's automated extraction trap locks the champion inside to harvest them. Forces heavy ability usage, directly firing **Beat #6** (Kushinadahime's Fading Spirit vs. Vesper Kael's Armor/Essence Thrumming).
+- **Narrative Beat:** The Vanguard's automated extraction trap locks the champion inside to harvest them. Forces heavy ability usage, directly firing **Beat #6** (Kushinadahime's Fading Spirit vs. Veyrath's Armor/Essence Thrumming).
 - **Lock-In Trigger (`trigger_ha_gauntlet_lock`, when north/south rune doors slam shut):**
   - *System Banner:* `[EXTRACTION LOCKDOWN — PURGE VANGUARD WAVES]`
   - **`storm`:**
     - *Kushinadahime:* "The runes sealed the doors! They're trying to drain us here—take my wind, Susanoo, all of it!"
     - *Susanoo:* "Hold on—we break this cage together!"
   - **`shadow`:**
-    - *Vesper Kael:* "They locked the door from the outside. Thoughtful of them—saves me the trouble of chasing the stragglers."
+    - *Veyrath:* "They locked the door from the outside. Thoughtful of them—saves me the trouble of chasing the stragglers."
 - **Mid-Gauntlet Power Surge (`trigger_ha_gauntlet_wave_3`, fires Beat #6):**
   - **`storm`:** Kushinadahime's spirit model flickers/fades briefly (`spirit_strain` visual cue) while boosting Susanoo's lightning → plays Beat #6 (`champions-voice.md` §3).
-  - **`shadow`:** Vesper Kael's armor/eyes flare violet-crimson as he drains ambient rune-energy as fuel → plays Beat #6 (`champions-voice.md` §3).
+  - **`shadow`:** Veyrath's armor/eyes flare violet-crimson as he drains ambient rune-energy as fuel → plays Beat #6 (`champions-voice.md` §3).
 - **Gauntlet Clear Trigger (`trigger_ha_gauntlet_clear`, doors unlock + Upgrade Picker spawns):**
   - Drops/reveals **`item_cursed_seal_orochi_scale`** nailed to the northern waystone obelisk → plays Item Beat #3 (`champions-voice.md` §3).
   - *System Banner:* `[LOCKDOWN BROKEN — SELECT UPGRADE]`
@@ -83,14 +83,14 @@
 - **Mid-Fight Phase Shift (`trigger_ha_boss_hp_50`, Sovereign at 50% HP):**
   - *The Hollow Sovereign:* **"The Crown claims this world's marrow. Kneel and be refined."**
   - **`storm`:** *Susanoo:* "Tell your Crown and your serpent—you take nothing else from us!"
-  - **`shadow`:** *Vesper Kael:* "Refine *me*? You're the one bleeding condensed essence onto my floor."
+  - **`shadow`:** *Veyrath:* "Refine *me*? You're the one bleeding condensed essence onto my floor."
 - **Boss Defeat & Region Outro (`trigger_ha_boss_defeat`):**
   - Plays `CS-03: Hollow Sovereign Defeat & Frozen Alps Portal` (see `cutscenes/01-intro-and-hollow-abyss.md`).
   - Drops **`item_abyssal_crown_fragment`** → plays Item Beat #5 (`champions-voice.md` §3).
   - **Frozen Alps Region Portal** ignites at the north gothic arch.
   - **Portal Approach Bark (`trigger_ha_portal_frozen_alps`):**
     - **`storm`:** *Kushinadahime:* "Cold wind... another Vanguard lieutenant holds the peaks ahead. And beyond the ice—Orochi."
-    - **`shadow`:** *Vesper Kael:* "Frozen Alps. Another lieutenant waiting to be carved open. Let's keep moving."
+    - **`shadow`:** *Veyrath:* "Frozen Alps. Another lieutenant waiting to be carved open. Let's keep moving."
 
 ---
 
