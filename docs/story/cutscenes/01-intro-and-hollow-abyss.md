@@ -34,6 +34,14 @@
 
 ### Google Flow Video Prompts (`CS-01`)
 
+> **First Frame → Last Frame Keyframes (`art/cutscenes/keyframes/`):**
+> For stronger motion and dramatic action in Google Flow, drop each shot's `*_start.jpg` into **First Frame** and `*_end.jpg` into **Last Frame**:
+> - **Shot 02 (Orochi):** `cs01_shot02_orochi_harvester_start.jpg` → `cs01_shot02_orochi_harvester_end.jpg`
+> - **Shot 03 (Pond → Abyss):** `cs01_shot03_pond_to_abyss_start.jpg` → `cs01_shot03_pond_to_abyss_end.jpg`
+> - **Shot 04 (Shadow):** `cs01_shot04_hero_shadow_start.jpg` → `cs01_shot04_hero_shadow_end.jpg`
+> - **Shot 04 (Storm):** `cs01_shot04_hero_storm_start.jpg` → `cs01_shot04_hero_storm_end.jpg`
+> - **Shot 05 (Hollow Abyss Reveal):** `cs01_shot05_hollow_abyss_reveal_start.jpg` → `cs01_shot05_hollow_abyss_reveal_end.jpg`
+
 > **Style Lock (append to every Flow generation for visual cohesion with `R-9` Mood Board):**
 > *Painterly dark-fantasy anime style, Hades-inspired bold ink outlines, stepped cel-shaded lighting, deep abyssal black shadows with electric cyan and toxic violet rim lights, cinematic 16:9 widescreen, 24fps, no text or watermarks.*
 
