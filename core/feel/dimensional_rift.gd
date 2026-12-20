@@ -108,23 +108,9 @@ func _build(void_col: Color) -> void:
 	# 3b. Subtle 5th-dimension wormhole depth accent behind the tear (non-obstructive).
 	_add_wormhole_mesh(center + Vector3(0.0, -0.06, -0.18))
 
-	# 4. Glowing violet floor cracks only when the rift hovers low enough to touch the arena.
+	# 4. 3D running violet ground lightning when the rift hovers low enough to arc to the floor.
 	if _elevation <= 1.35:
-		var cmat := FxKit.shader_material(CRACKS_SHADER, {
-			"color": _violet,
-			"hot_color": _hot,
-			"energy": 2.0,
-			"shape": 1.0,
-			"cells": Vector2(5.0, 5.0),
-			"width": 0.065,
-			"flicker": 1.0,
-			"reveal": 0.0,
-			"fade": 1.0,
-			"seed": randf() * 10.0,
-		})
-		var cnode := FxKit.mesh_node(self, FxKit.floor_quad(_length * 0.95), cmat)
-		cnode.position.y = FxKit.FLOOR_LIFT
-		_materials.append(cmat)
+		GroundLightning.spawn_disc(parent, global_position, clampf(_length * 0.42, 1.0, 2.4), minf(_duration, 2.2), _violet, true)
 
 	# 5. Initial radial eruption: brief spatial crack snap + sparks + obsidian shards.
 	var world_center := to_global(center)

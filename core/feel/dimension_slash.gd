@@ -214,21 +214,8 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 		FxKit.mesh_node(fx, FxKit.ribbon(air_pts, air_sides, air_w), amat)
 		fx._materials.append(amat)
 
-	# Radial electrified floor cracks disc beneath the X.
-	var cmat := FxKit.shader_material(CRACKS_SHADER, {
-		"color": glow,
-		"hot_color": edge.lerp(Color.WHITE, 0.6),
-		"energy": 3.0,
-		"shape": 1.0,
-		"cells": Vector2(5.0, 5.0),
-		"width": 0.075,
-		"flicker": 1.0,
-		"reveal": 1.0,
-		"fade": 1.0,
-		"seed": randf() * 10.0,
-	})
-	FxKit.mesh_node(fx, FxKit.floor_quad(6.4), cmat)
-	fx._materials.append(cmat)
+	# 3D running purple void lightning beneath the X shatter (replaces flat floor crack decal).
+	GroundLightning.spawn_disc(parent, center, 3.0, fx._hold + fx._fade_time + 0.35, glow, true)
 
 	# Purple lightning arcs bursting out from the X.
 	var chest := center + Vector3.UP * 1.0

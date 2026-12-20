@@ -29,19 +29,7 @@ static func slam(parent: Node, center: Vector3, edge: Color, glow: Color, durati
 	fx._duration = maxf(duration, 0.35)
 	parent.add_child(fx)
 	fx.global_position = center + Vector3.UP * FxKit.FLOOR_LIFT
-	fx._cracks_mat = FxKit.shader_material(CRACKS_SHADER, {
-		"color": glow,
-		"hot_color": edge.lerp(Color.WHITE, 0.55),
-		"energy": 3.0,
-		"shape": 1.0,
-		"cells": Vector2(6.0, 6.0),
-		"width": 0.07,
-		"flicker": 1.0,
-		"reveal": 0.0,
-		"fade": 1.0,
-		"seed": randf() * 10.0,
-	})
-	FxKit.mesh_node(fx, FxKit.floor_quad(3.2), fx._cracks_mat)
+	GroundLightning.spawn_disc(parent, center, 1.85, fx._duration, glow, true)
 	BurstEffect.ring(parent, center, 2.0, glow, 0.28)
 	BurstEffect.ball(parent, center + Vector3.UP * 0.35, 0.85, edge.lerp(Color.WHITE, 0.3), 0.18)
 	for i in 4:

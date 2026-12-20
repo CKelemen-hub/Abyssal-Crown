@@ -65,22 +65,8 @@ static func spawn(parent: Node, center: Vector3, radius: float, duration: float,
 	var swirl := FxKit.shader_material(SWIRL_SHADER, {"color": color, "core_color": core, "energy": 0.9, "arms": 6.0, "seed": randf()})
 	FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.1), swirl)
 	fx._materials.append(swirl)
-	# Electrified ground cracks beneath the vortex (from storm_rmb.mp4).
-	var cracks := FxKit.shader_material(CRACKS_SHADER, {
-		"color": color,
-		"hot_color": core,
-		"energy": 2.0,
-		"shape": 1.0,
-		"cells": Vector2(5.0, 5.0),
-		"width": 0.06,
-		"flicker": 1.0,
-		"reveal": 1.0,
-		"fade": 1.0,
-		"seed": randf() * 10.0,
-	})
-	var crack_node := FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.05), cracks)
-	crack_node.position.y = 0.02
-	fx._materials.append(cracks)
+	# 3D running ground lightning beneath the vortex (replaces flat floor crack decal).
+	GroundLightning.spawn_disc(parent, center, radius * 0.92, fx._duration, lightning if lightning.a > 0.0 else core, false)
 	if ResourceLoader.exists(VORTEX_FLIPBOOK_PATH):
 		FlipbookBurst.spawn_floor(parent, center, load(VORTEX_FLIPBOOK_PATH), radius * 2.1, fx._duration, color.lerp(Color.WHITE, 0.3), 1.05, true)
 	# Rotating accretion-disk core inside the vortex.

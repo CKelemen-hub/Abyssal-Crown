@@ -129,28 +129,23 @@ func _build(accent: Color) -> void:
 	var wind_y := clampf(_width * 0.04, 0.035, 0.08)
 	_spawn_vefects(_beam_root, VEFECTS_WIND_PATH, Vector3(0.0, -0.35, -0.4), Vector3(wind_xz, wind_y, wind_xz))
 
-	# Electrified floor cracks along the beam path.
+	# 3D running ground lightning along the beam path (replaces flat floor crack decal).
 	if _ground_duration > 0.0:
-		_ground_mat = FxKit.shader_material(CRACKS_SHADER, {
-			"color": _color,
-			"hot_color": _core,
-			"energy": 2.6,
-			"shape": 0.0,
-			"cells": Vector2(maxf(_length * 1.1, 4.0), maxf(_width * 1.6, 2.0)),
-			"width": 0.065,
-			"flicker": 1.0,
-			"reveal": 0.0,
-			"fade": 1.0,
-			"seed": randf() * 10.0,
-		})
-		var strip := _floor_strip(_width * 1.85, _length)
-		var gnode := FxKit.mesh_node(self, strip, _ground_mat)
-		gnode.position.y = FxKit.FLOOR_LIFT
+		GroundLightning.spawn_strip(
+			get_parent(),
+			global_position,
+			-global_transform.basis.z,
+			_length,
+			_width * 1.45,
+			_duration + _ground_duration,
+			_lightning,
+			false
+		)
 
 	_light = OmniLight3D.new()
-	_light.light_color = _color
-	_light.light_energy = 4.2
-	_light.omni_range = _length * 0.55 + 3.0
+	_light.light_color = _lightning.lerp(Color.WHITE, 0.2)
+	_light.light_energy = 5.4
+	_light.omni_range = _length * 0.65 + 4.5
 	_light.shadow_enabled = false
 	_light.position = Vector3(0.0, BEAM_HEIGHT + 0.6, -_length * 0.45)
 	add_child(_light)
@@ -324,10 +319,10 @@ func _process(delta: float) -> void:
 
 	if _light:
 		if not _beam_ended:
-			_light.light_energy = 4.0 + 0.6 * sin(_age * 50.0)
+			_light.light_energy = 5.2 + 1.4 * sin(_age * 52.0)
 		else:
 			var gfade := 1.0 - clampf((_age - (total - GROUND_FADE)) / GROUND_FADE, 0.0, 1.0)
-			_light.light_energy = 1.1 * gfade
+			_light.light_energy = 1.6 * gfade
 
 	if _age >= total + 0.05:
 		queue_free()
@@ -336,10 +331,10 @@ func _process(delta: float) -> void:
 func _beam_bolt() -> void:
 	var a := global_transform * Vector3(randf_range(-0.3, 0.3) * _width, BEAM_HEIGHT + randf_range(-0.25, 0.25), -0.3)
 	var b := global_transform * Vector3(randf_range(-0.35, 0.35) * _width, BEAM_HEIGHT + randf_range(-0.25, 0.25), -_length)
-	LightningArc.spawn(get_parent(), a, b, _lightning, 0.1, 0.07, _width * 0.45)
+	LightningArc.spawn(get_parent(), a, b, _lightning, 0.14, 0.10, _width * 0.48, 2, true)
 	var bolt_from := global_transform * Vector3(randf_range(-0.32, 0.32) * _width, BEAM_HEIGHT + randf_range(-0.22, 0.22), -0.6)
 	var bolt_to := global_transform * Vector3(randf_range(-0.4, 0.4) * _width, BEAM_HEIGHT + randf_range(-0.28, 0.28), -_length)
-	_spawn_lightning_arrow(get_parent(), bolt_from, bolt_to, _lightning, clampf(_width * 0.65, 0.65, 1.4), randf_range(0.16, 0.24))
+	_spawn_lightning_arrow(get_parent(), bolt_from, bolt_to, _lightning, clampf(_width * 0.72, 0.75, 1.55), randf_range(0.18, 0.26))
 
 
 static func _spawn_lightning_arrow(parent: Node, from_pos: Vector3, to_pos: Vector3,

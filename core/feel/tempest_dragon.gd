@@ -94,21 +94,8 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 	var zap_scale := clampf(_radius / 5.5, 0.75, 1.35)
 	_spawn_vefects(self, VEFECTS_ZAP_PATH, Vector3.ZERO, Vector3.ONE * zap_scale)
 
-	# 2. Electrified floor cracks + swirling wind floor disc.
-	var cracks := FxKit.shader_material(CRACKS_SHADER, {
-		"color": color,
-		"hot_color": core,
-		"energy": 1.35,
-		"shape": 1.0,
-		"cells": Vector2(7.0, 7.0),
-		"width": 0.06,
-		"flicker": 1.0,
-		"reveal": 1.0,
-		"fade": 1.0,
-		"seed": randf() * 10.0,
-	})
-	FxKit.mesh_node(self, FxKit.floor_quad(_radius * 2.15), cracks)
-	_materials.append(cracks)
+	# 2. 3D running ground lightning + swirling wind floor disc (replaces flat floor crack decal).
+	GroundLightning.spawn_disc(parent, ground, _radius * 0.95, _duration, _lightning, false)
 
 	var swirl := FxKit.shader_material(SWIRL_SHADER, {
 		"color": color,
