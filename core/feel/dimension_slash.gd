@@ -44,6 +44,11 @@ static func draw(parent: Node, center: Vector3, edge: Color, glow: Color, ink: C
 	fx._materials.append(mat)
 	FxKit.flash_light(parent, center + Vector3.UP * 1.1, glow, 3.0, 5.5, 0.28)
 	BurstEffect.ring(parent, center, 2.0, edge, 0.24)
+	for i in 2:
+		var a := randf() * TAU
+		var p0 := center + Vector3(cos(a) * 1.2, 0.3, sin(a) * 1.2)
+		var p1 := center + Vector3(cos(a + 2.2) * 1.4, 1.35, sin(a + 2.2) * 1.4)
+		LightningArc.spawn(parent, p0, p1, glow.lerp(Color.WHITE, 0.35), 0.18, 0.06, 0.24)
 
 
 ## A dimensional tear hanging in the air from `from` to `to` (floor points),
@@ -129,7 +134,7 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 	parent.add_child(fx)
 	fx.global_position = center + Vector3.UP * (FxKit.FLOOR_LIFT + 0.03)
 
-	# X-shaped floor fracture (two crossed fracture ribbons flat on the ground).
+	# X-shaped floor fracture + aerial chest-height crimson-teal X-slash (shadow_r.mp4).
 	for angle in [PI * 0.25, -PI * 0.25]:
 		var dir := Vector3(cos(angle), 0.0, sin(angle))
 		var side := Vector3(-sin(angle), 0.0, cos(angle))
@@ -148,6 +153,23 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 		})
 		FxKit.mesh_node(fx, FxKit.ribbon(pts, sides, 0.85), fmat)
 		fx._materials.append(fmat)
+
+		var air_pts := PackedVector3Array([-dir * 1.7 + Vector3.UP * 0.95, Vector3.UP * 1.05, dir * 1.7 + Vector3.UP * 0.95])
+		var air_side := (side * 0.65 + Vector3.UP * 0.75).normalized()
+		var air_sides := PackedVector3Array([air_side, air_side, air_side])
+		var amat := FxKit.shader_material(FRACTURE_SHADER, {
+			"slit_color": Color(0.02, 0.02, 0.04, 0.85),
+			"lip_color": accent.lerp(Color.WHITE, 0.45),
+			"glow_color": edge,
+			"energy": 2.4,
+			"slit": 0.1,
+			"lip": 0.16,
+			"reveal": 0.0,
+			"fade": 0.9,
+			"flash": 0.8,
+		})
+		FxKit.mesh_node(fx, FxKit.ribbon(air_pts, air_sides, 0.42), amat)
+		fx._materials.append(amat)
 
 	# Radial electrified floor cracks disc beneath the X.
 	var cmat := FxKit.shader_material(CRACKS_SHADER, {

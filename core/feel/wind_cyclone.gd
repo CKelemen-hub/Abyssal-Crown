@@ -73,7 +73,21 @@ static func trail(parent: Node, from: Vector3, to: Vector3, radius: float, color
 			sides.append(radial.cross(tangent).normalized())
 		fx._add_ribbon(fx, points, sides, 0.22, color, core, 0.0)
 	if lightning.a > 0.0:
-		LightningArc.spawn(parent, from + Vector3.UP * height, to + Vector3.UP * height, lightning, travel_time + 0.12, 0.065, 0.32)
+		LightningArc.spawn(parent, from + Vector3.UP * height, to + Vector3.UP * height, lightning, travel_time + 0.14, 0.07, 0.34)
+		LightningArc.spawn(parent, from + Vector3.UP * (height * 0.55), to + Vector3.UP * (height * 1.2), core.lerp(color, 0.4), travel_time + 0.1, 0.05, 0.26)
+		var sparks := FxKit.Burst.new()
+		sparks.amount = 16
+		sparks.lifetime = 0.38
+		sparks.color = FxKit.hdr(lightning, 2.8)
+		sparks.end_color = Color(color.r, color.g, color.b, 0.0)
+		sparks.size = 0.07
+		sparks.radius = radius * 0.5
+		sparks.direction = flat_dir
+		sparks.spread = 45.0
+		sparks.speed_min = 2.5
+		sparks.speed_max = 6.5
+		sparks.damping = 4.0
+		FxKit.burst(parent, from.lerp(to, 0.5) + Vector3.UP * height, sparks)
 	return fx
 
 

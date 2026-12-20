@@ -35,8 +35,9 @@ func attack(parent: Node, step: AttackStep, floor_origin: Vector3, facing: Vecto
 				0.32, Color(violet, 0.28), edge, step.vfx_mirror, 0.9, violet)
 		&"claw_trail":
 			var arc := 0.0 if step.motion == AttackStep.Motion.THRUST else step.arc_degrees
+			var claws := 3 if arc < 30.0 else 4
 			ClawTrail.spawn(parent, floor_origin, facing, step.reach, arc, color(&"wind", champion.primary_color),
-				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), 0.3, 3, step.vfx_mirror, 1.0)
+				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), 0.3, claws, step.vfx_mirror, 1.0)
 		&"thunder_cone":
 			ThunderCone.spawn(parent, floor_origin, facing, step.reach, step.arc_degrees * 0.5, color(&"cyan", champion.primary_color),
 				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), 0.3, 1.0)

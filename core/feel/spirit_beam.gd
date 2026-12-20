@@ -60,11 +60,11 @@ func _build(accent: Color) -> void:
 	_beam_root.position.y = BEAM_HEIGHT
 	add_child(_beam_root)
 
-	# Inner bright core + wider translucent cyan sheath lying along -Z.
-	for layer in [[0.18, 1.75, 8.0], [0.42, 0.85, 5.0]]:
+	# Inner crisp white-cyan core + vibrant turquoise mid sheath + deep electric-blue outer aura.
+	for layer in [[0.17, 1.85, 8.5, _core, _color], [0.36, 0.95, 5.5, _color.lerp(_core, 0.45), accent], [0.54, 0.55, 3.8, accent, accent]]:
 		var mat := FxKit.shader_material(BEAM_SHADER, {
-			"core_color": _core,
-			"edge_color": _color,
+			"core_color": layer[3],
+			"edge_color": layer[4],
 			"energy": layer[1],
 			"scroll": layer[2],
 			"reach": 0.0,

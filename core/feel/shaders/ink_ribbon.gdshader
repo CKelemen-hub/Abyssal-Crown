@@ -55,23 +55,27 @@ void fragment() {
 	float across = (UV.y - inner) / max(thick, 0.001);
 
 	float n = fbm(vec2(x * noise_scale * 2.0 * repeat_x, across * noise_scale * 0.6) + seed * 17.0);
+	// Painterly brush striations stretched along the swing direction.
+	float brush = noise(vec2(x * noise_scale * 1.1 * repeat_x, across * noise_scale * 3.4) + seed * 9.3);
 	// The tail and the inner side burn first.
 	float threshold = dissolve * 1.5 - 0.3 + (1.0 - xs) * 0.2 + (1.0 - across) * 0.15;
 	float d = n - threshold;
 	if (d < 0.0) {
 		discard;
 	}
-	float burn = (1.0 - smoothstep(0.0, 0.07, d)) * step(0.001, dissolve);
+	float burn = (1.0 - smoothstep(0.0, 0.075, d)) * step(0.001, dissolve);
 	float aa = fwidth(across) * 1.5;
 	float edge = smoothstep(1.0 - edge_width - aa, 1.0 - edge_width + aa, across);
+	// Secondary inner brush vein that catches the core tint.
+	float vein = smoothstep(0.56, 0.84, brush) * smoothstep(0.2, 0.72, across) * (1.0 - edge);
 	// A hairline of white-hot at the very rim sells "crisp".
-	float rim = smoothstep(0.96 - aa, 0.985, across);
+	float rim = smoothstep(0.95 - aa, 0.985, across);
 
-	vec3 body = mix(ink_color.rgb, core_color.rgb * core_energy, core_color.a * smoothstep(0.15, 0.75, across) * (1.0 - edge));
+	vec3 body = mix(ink_color.rgb, core_color.rgb * (core_energy + 0.55 * vein), clamp(core_color.a * (smoothstep(0.15, 0.75, across) + vein * 0.65), 0.0, 1.0) * (1.0 - edge));
 	vec3 glow = edge_color.rgb * edge_energy;
 	vec3 col = mix(body, glow, max(edge, burn));
-	col = mix(col, vec3(edge_energy * 0.9), rim * 0.35);
-	float alpha = mix(ink_color.a * smoothstep(0.0, 0.4, across), 1.0, max(edge, burn));
+	col = mix(col, vec3(edge_energy * 0.95), rim * 0.42);
+	float alpha = mix(ink_color.a * smoothstep(0.0, 0.38, across) * mix(0.82, 1.0, brush), 1.0, max(edge, burn));
 	ALBEDO = col;
 	ALPHA = clamp(alpha, 0.0, 1.0);
 }

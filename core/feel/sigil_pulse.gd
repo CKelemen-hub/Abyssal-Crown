@@ -40,6 +40,27 @@ static func spawn(parent: Node, center: Vector3, radius: float, main: Color, hot
 	FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.0 * EXTENT), fx._circle)
 	fx._build_blades(radius, main, hot, fill)
 	fx._embers(radius, main, hot)
+	# Crimson shock ring + dark blood-mist burst on activation (shadow_rmb.mp4).
+	BurstEffect.ring(parent, center, radius * 0.95, main.lerp(hot, 0.2), 0.32)
+	var mist := FxKit.Burst.new()
+	mist.amount = 18
+	mist.lifetime = fx._duration * 0.75
+	mist.explosiveness = 0.65
+	mist.additive = false
+	mist.color = Color(main.r * 0.35, main.g * 0.06, main.b * 0.1, 0.72)
+	mist.end_color = Color(main.r * 0.2, 0.0, 0.04, 0.0)
+	mist.size = 0.65
+	mist.size_end = 1.35
+	mist.shape = 1
+	mist.radius = radius * 0.75
+	mist.direction = Vector3.UP
+	mist.spread = 35.0
+	mist.speed_min = 0.5
+	mist.speed_max = 1.6
+	mist.radial_accel = -2.2
+	mist.gravity = Vector3.ZERO
+	mist.damping = 1.2
+	FxKit.burst(parent, center + Vector3.UP * 0.25, mist)
 	FxKit.flash_light(parent, center + Vector3.UP * 1.0, main, 2.5, radius + 2.0, fx._duration * 0.7)
 	for target in targets:
 		if target is Node3D and is_instance_valid(target):

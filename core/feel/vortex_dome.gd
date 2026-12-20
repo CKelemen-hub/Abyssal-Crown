@@ -42,16 +42,16 @@ static func spawn(parent: Node, center: Vector3, radius: float, duration: float,
 		var mat := FxKit.shader_material(SHADER, {
 			"color": color,
 			"core_color": core,
-			"energy": 0.8 - i * 0.2,
-			"core_energy": 1.6,
+			"energy": 0.68 - i * 0.16,
+			"core_energy": 1.45,
 			"slant": 0.8 + i * 0.6,
 			"rows": 4.0 + i,
 			"streak_length": 2.5,
 			"scroll": 0.9 + i * 0.7,
 			"fade_low": 0.05,
 			"fade_high": 0.5,
-			"fresnel": 0.5,
-			"gaps": 0.55,
+			"fresnel": 0.45,
+			"gaps": 0.58,
 			"seed": randf() * 10.0,
 		})
 		var r := radius * (1.0 - i * 0.3)
@@ -106,6 +106,19 @@ static func spawn(parent: Node, center: Vector3, radius: float, duration: float,
 		})
 		FxKit.mesh_node(fx._orbiters, FxKit.ribbon(pts, sides, 0.34), omat)
 		fx._materials.append(omat)
+		# Glowing spirit-head flare at the leading tip of each orbiting lightning serpent.
+		var head_quad := QuadMesh.new()
+		head_quad.size = Vector2(0.55, 0.55)
+		var hmat := StandardMaterial3D.new()
+		hmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		hmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		hmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		hmat.albedo_texture = FxKit.soft_dot()
+		hmat.albedo_color = FxKit.hdr(core.lerp(color, 0.25), 2.4)
+		hmat.disable_fog = true
+		var hnode := FxKit.mesh_node(fx._orbiters, head_quad, hmat)
+		hnode.position = pts[pts.size() - 1]
 	fx._light = OmniLight3D.new()
 	fx._light.light_color = color
 	fx._light.light_energy = 1.5

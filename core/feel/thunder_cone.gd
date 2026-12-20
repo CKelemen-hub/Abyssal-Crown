@@ -30,13 +30,30 @@ static func spawn(parent: Node, origin: Vector3, facing: Vector3, length: float,
 	# The funnel is built along +Y; tip it forward so +Y points down -Z.
 	fx._cone = FxKit.mesh_node(fx, FxKit.funnel(0.08, mouth, length, 28, 6), fx._material)
 	fx._cone.rotation.x = -PI * 0.5
+	# Expanding ground shockwave ring + dust kick under the palm blast (storm_lmb.mp4).
+	BurstEffect.ring(parent, origin + dir * length * 0.35, mouth * 1.15, color, 0.26)
+	var dust := FxKit.Burst.new()
+	dust.amount = 14
+	dust.lifetime = 0.45
+	dust.additive = false
+	dust.color = Color(0.55, 0.65, 0.75, 0.48)
+	dust.end_color = Color(0.55, 0.65, 0.75, 0.0)
+	dust.size = 0.34
+	dust.size_end = 0.72
+	dust.radius = 0.4
+	dust.direction = (dir + Vector3.UP * 0.2).normalized()
+	dust.spread = half_angle_degrees * 0.85
+	dust.speed_min = 2.8
+	dust.speed_max = 6.2
+	dust.damping = 3.5
+	FxKit.burst(parent, origin + dir * 0.5 + Vector3.UP * 0.15, dust)
 	FxKit.flash_light(parent, apex + dir * length * 0.4, color, 3.0, length + 2.0, fx._duration)
 
 	if lightning.a > 0.0:
 		var side := dir.cross(Vector3.UP)
-		for i in 3:
-			var end := apex + dir * length * randf_range(0.7, 1.0) + side * randf_range(-mouth, mouth) * 0.8 + Vector3.UP * randf_range(-0.4, 0.4) * mouth
-			LightningArc.spawn(parent, apex, end, lightning, 0.12, 0.05, 0.25)
+		for i in 4:
+			var end := apex + dir * length * randf_range(0.7, 1.0) + side * randf_range(-mouth, mouth) * 0.85 + Vector3.UP * randf_range(-0.4, 0.4) * mouth
+			LightningArc.spawn(parent, apex, end, lightning, 0.14, 0.055, 0.26)
 		var s := FxKit.Burst.new()
 		s.amount = 16
 		s.lifetime = 0.35

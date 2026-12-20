@@ -79,7 +79,8 @@ func _flash() -> void:
 	if _flash_tween:
 		_flash_tween.kill()
 	_flash_tween = create_tween()
-	_flash_tween.tween_method(func(energy: float) -> void: _material.set_shader_parameter("emission_energy", energy), 3.0, 0.0, 0.15)
+	# Kept below bloom blowout so dark ink slashes and cyan claw trails stay crisp on impact (VX-B1).
+	_flash_tween.tween_method(func(energy: float) -> void: _material.set_shader_parameter("emission_energy", energy), 1.1, 0.0, 0.11)
 
 
 func _squash(amount: Vector3) -> void:

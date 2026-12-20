@@ -101,40 +101,43 @@ static func spawn(parent: Node, position: Vector3, radius: float, edge: Color, g
 		FxKit.mesh_node(fx, FxKit.funnel(r, r * 0.65, h, 24, 6, 0.8), fmat)
 		fx._flame_mats.append(fmat)
 
-	# Rising black-violet shadow smoke.
+	# Expanding teal-violet summoning ring when the portal opens.
+	BurstEffect.ring(parent, position, radius * 1.35, glow.lerp(edge, 0.45), 0.3)
+
+	# Rising black-violet shadow smoke (clears early so emerging summons stay readable: VX-B3).
 	var smoke := FxKit.Burst.new()
-	smoke.amount = 18
-	smoke.lifetime = fx._duration * 0.85
-	smoke.explosiveness = 0.25
+	smoke.amount = 16
+	smoke.lifetime = fx._duration * 0.55
+	smoke.explosiveness = 0.45
 	smoke.additive = false
-	smoke.color = Color(0.08, 0.03, 0.14, 0.82)
+	smoke.color = Color(0.08, 0.03, 0.14, 0.78)
 	smoke.end_color = Color(0.08, 0.03, 0.14, 0.0)
-	smoke.size = 0.75
-	smoke.size_end = 1.35
+	smoke.size = 0.68
+	smoke.size_end = 1.25
 	smoke.shape = 1
-	smoke.radius = radius * 0.65
+	smoke.radius = radius * 0.62
 	smoke.direction = Vector3.UP
-	smoke.spread = 22.0
-	smoke.speed_min = 0.9
-	smoke.speed_max = 2.3
+	smoke.spread = 24.0
+	smoke.speed_min = 1.1
+	smoke.speed_max = 2.6
 	smoke.gravity = Vector3.ZERO
-	smoke.damping = 0.5
+	smoke.damping = 0.6
 	FxKit.burst(parent, position + Vector3.UP * 0.2, smoke)
 
 	# Rising glowing teal/violet spirit embers.
 	var wisps := FxKit.Burst.new()
-	wisps.amount = 16
-	wisps.lifetime = fx._duration * 0.75
-	wisps.explosiveness = 0.35
+	wisps.amount = 18
+	wisps.lifetime = fx._duration * 0.68
+	wisps.explosiveness = 0.4
 	wisps.color = FxKit.hdr(edge, 3.0)
 	wisps.end_color = Color(glow.r, glow.g, glow.b, 0.0)
 	wisps.size = 0.09
 	wisps.shape = 1
 	wisps.radius = radius * 0.75
 	wisps.direction = Vector3.UP
-	wisps.spread = 25.0
-	wisps.speed_min = 1.2
-	wisps.speed_max = 3.0
+	wisps.spread = 26.0
+	wisps.speed_min = 1.4
+	wisps.speed_max = 3.2
 	wisps.gravity = Vector3(0.0, 0.4, 0.0)
 	FxKit.burst(parent, position + Vector3.UP * 0.15, wisps)
 
@@ -146,6 +149,11 @@ func _process(delta: float) -> void:
 	_age += delta
 	var grow := ease(clampf(_age / GROW_TIME, 0.0, 1.0), 0.35)
 	var fade := 1.0 - clampf((_age - (_duration - FADE_TIME)) / FADE_TIME, 0.0, 1.0)
+	# Dissolve vertical flame column earlier than the floor rune circle so rising
+	# Shadow Soldiers/Wolves are clearly visible before they attack (VX-B3).
+	var col_clear_start := _duration * 0.32
+	var col_clear_dur := maxf(_duration * 0.28, 0.22)
+	var col_fade := 1.0 - clampf((_age - col_clear_start) / col_clear_dur, 0.0, 1.0)
 	if _cracks_mat:
 		_cracks_mat.set_shader_parameter("reveal", ease(clampf(_age / 0.12, 0.0, 1.0), 0.3))
 		_cracks_mat.set_shader_parameter("fade", fade)
@@ -154,6 +162,6 @@ func _process(delta: float) -> void:
 		_circle_mat.set_shader_parameter("fade", fade)
 		_circle_mat.set_shader_parameter("spin", _age * 0.65)
 	for fmat in _flame_mats:
-		fmat.set_shader_parameter("dissolve", clampf(1.0 - fade * grow, 0.0, 1.0))
+		fmat.set_shader_parameter("dissolve", clampf(1.0 - col_fade * grow, 0.0, 1.0))
 	if _age >= _duration:
 		queue_free()

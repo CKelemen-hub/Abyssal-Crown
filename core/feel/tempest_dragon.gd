@@ -66,6 +66,7 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 		var g := ground + Vector3(cos(a), 0.0, sin(a)) * randf_range(_radius * 0.22, _radius * 0.65)
 		LightningArc.spawn(parent, g + Vector3(randf_range(-1.2, 1.2), 10.5, randf_range(-1.2, 1.2)), g, _lightning, 0.22, 0.12, 0.55)
 	BurstEffect.ring(parent, ground, _radius * 0.95, color, 0.35)
+	BurstEffect.ring(parent, ground + Vector3.UP * 0.06, _radius * 1.25, accent.lerp(core, 0.5), 0.48)
 	BurstEffect.ball(parent, ground + Vector3.UP * 1.2, 1.1, core, 0.22)
 
 	# 2. Electrified floor cracks + swirling wind floor disc.
