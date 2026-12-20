@@ -23,6 +23,8 @@ static var _wormhole_checked := false
 var _duration := 3.0
 var _age := 0.0
 var _length := 3.4
+var _elevation := 1.18
+var _shape_variant := 1
 var _violet := Color(0.68, 0.22, 1.0)
 var _hot := Color(0.95, 0.72, 1.0)
 var _materials: Array[ShaderMaterial] = []
@@ -50,66 +52,79 @@ static func _get_wormhole_scene() -> PackedScene:
 	return _wormhole_scene
 
 
-## Spawns a jagged spatial rift hovering at chest height, oriented across `facing`.
+## Spawns a jagged spatial rift hovering at `elevation` m, oriented across `facing`.
+## `shape_variant`: 0 = sleek needle tear, 1 = forked crack, 2 = shattered X-tear, -1 = random.
 static func spawn(parent: Node, origin: Vector3, facing: Vector3, length: float = 3.8,
 		duration: float = 3.0, violet: Color = Color(0.68, 0.22, 1.0),
-		hot: Color = Color(0.95, 0.72, 1.0), void_col: Color = Color(0.025, 0.012, 0.075, 0.98)) -> DimensionalRift:
+		hot: Color = Color(0.95, 0.72, 1.0), void_col: Color = Color(0.025, 0.012, 0.075, 0.98),
+		elevation: float = 1.18, shape_variant: int = -1) -> DimensionalRift:
 	var fx := DimensionalRift.new()
 	fx._duration = maxf(duration, OPEN_TIME + CLOSE_TIME + 0.1)
-	fx._length = clampf(length * 1.55, 4.4, 7.0)
+	fx._length = clampf(length, 1.8, 6.8)
+	fx._elevation = clampf(elevation, 0.35, 3.2)
+	fx._shape_variant = shape_variant if shape_variant >= 0 else randi() % 3
 	fx._violet = violet
 	fx._hot = hot
 	parent.add_child(fx)
 	fx.global_position = origin
 	fx.rotation.y = FxKit.yaw(facing)
+	fx.rotation.z = randf_range(-0.28, 0.28)
+	fx.rotation.x = randf_range(-0.14, 0.14)
 	fx._build(void_col)
 	return fx
 
 
 func _build(void_col: Color) -> void:
 	var parent := get_parent()
-	var center := Vector3(0.0, 1.18, 0.0)
+	var center := Vector3(0.0, _elevation, 0.0)
 	# Pitch toward the top-down camera so the wide starry nebula interior reads unmistakably.
 	var ribbon_side := Vector3(0.0, 0.56, 0.83).normalized()
 
-	# 1. Main jagged horizontal-diagonal spatial tear (~5.0-7.0 m needle-to-needle, ~1.0-1.3 m open slit).
-	var main_w := clampf(_length * 0.42, 2.0, 2.65)
-	_add_fissure(center + Vector3(-_length * 0.56, -0.22, 0.0), center + Vector3(_length * 0.56, 0.26, 0.0),
+	# 1. Main jagged spatial tear (size and silhouette vary by _length and _shape_variant).
+	var main_w := clampf(_length * 0.40, 0.95, 2.55)
+	var diag_y := _length * 0.07 * (1.0 if randf() > 0.5 else -1.0)
+	_add_fissure(center + Vector3(-_length * 0.52, -diag_y, 0.0), center + Vector3(_length * 0.52, diag_y, 0.0),
 		ribbon_side, main_w, 0.48, 0.16, 2.6, void_col)
 
-	# 2. Two branching side fissures (matching the forked dimensional crack silhouette).
-	_add_fissure(center + Vector3(-_length * 0.14, 0.04, 0.0), center + Vector3(_length * 0.44, 0.78, -0.18),
-		ribbon_side, 1.15, 0.42, 0.16, 2.2, void_col)
-	_add_fissure(center + Vector3(-_length * 0.08, -0.05, 0.0), center + Vector3(-_length * 0.50, -0.68, 0.20),
-		ribbon_side, 1.05, 0.42, 0.16, 2.2, void_col)
+	# 2. Varied crack shapes: 0 = sleek single tear, 1 = forked branches, 2 = shattered X-crack.
+	var branch_w := clampf(main_w * 0.52, 0.55, 1.25)
+	if _shape_variant == 1:
+		_add_fissure(center + Vector3(-_length * 0.12, 0.04, 0.0), center + Vector3(_length * 0.42, _length * 0.19, -0.16),
+			ribbon_side, branch_w, 0.42, 0.16, 2.2, void_col)
+		_add_fissure(center + Vector3(-_length * 0.08, -0.05, 0.0), center + Vector3(-_length * 0.46, -_length * 0.17, 0.18),
+			ribbon_side, branch_w * 0.9, 0.42, 0.16, 2.2, void_col)
+	elif _shape_variant == 2:
+		_add_fissure(center + Vector3(-_length * 0.30, _length * 0.24, -0.06), center + Vector3(_length * 0.30, -_length * 0.24, 0.06),
+			ribbon_side, main_w * 0.72, 0.45, 0.16, 2.4, void_col)
 
 	# 3. Crisp pinpoint white-violet singularity star + thin anime lens-flare streak (kept tight so nebula stays clear).
 	_core_flare = Node3D.new()
 	_core_flare.position = center
 	add_child(_core_flare)
-	_add_flare_quad(_core_flare, Vector2(0.24, 0.24), Color(1.0, 0.94, 1.0), 1.15)
-	_add_flare_quad(_core_flare, Vector2(_length * 0.72, 0.05), _hot, 1.2)
-	_add_flare_quad(_core_flare, Vector2(0.05, 0.52), _violet.lerp(Color.WHITE, 0.4), 1.05)
+	_add_flare_quad(_core_flare, Vector2(0.22, 0.22), Color(1.0, 0.94, 1.0), 1.1)
+	_add_flare_quad(_core_flare, Vector2(_length * 0.65, 0.045), _hot, 1.15)
+	_add_flare_quad(_core_flare, Vector2(0.045, clampf(_length * 0.14, 0.3, 0.55)), _violet.lerp(Color.WHITE, 0.4), 1.0)
 
 	# 3b. Subtle 5th-dimension wormhole depth accent behind the tear (non-obstructive).
 	_add_wormhole_mesh(center + Vector3(0.0, -0.06, -0.18))
 
-	# 4. Glowing violet floor cracks grounding the rift in the arena.
-	var cmat := FxKit.shader_material(CRACKS_SHADER, {
-		"color": _violet,
-		"hot_color": _hot,
-		"energy": 2.2,
-		"shape": 1.0,
-		"cells": Vector2(5.0, 5.0),
-		"width": 0.065,
-		"flicker": 1.0,
-		"reveal": 0.0,
-		"fade": 1.0,
-		"seed": randf() * 10.0,
-	})
-	var cnode := FxKit.mesh_node(self, FxKit.floor_quad(_length * 1.18), cmat)
-	cnode.position.y = FxKit.FLOOR_LIFT
-	_materials.append(cmat)
+	# 4. Glowing violet floor cracks only when the rift hovers low enough to touch the arena.
+	if _elevation <= 1.35:
+		var cmat := FxKit.shader_material(CRACKS_SHADER, {
+			"color": _violet,
+			"hot_color": _hot,
+			"energy": 2.0,
+			"shape": 1.0,
+			"cells": Vector2(5.0, 5.0),
+			"width": 0.065,
+			"flicker": 1.0,
+			"reveal": 0.0,
+			"fade": 1.0,
+			"seed": randf() * 10.0,
+		})
+		var cnode := FxKit.mesh_node(self, FxKit.floor_quad(_length * 0.95), cmat)
+		cnode.position.y = FxKit.FLOOR_LIFT
+		_materials.append(cmat)
 
 	# 5. Initial radial eruption: brief spatial crack snap + sparks + obsidian shards.
 	var world_center := to_global(center)

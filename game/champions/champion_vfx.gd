@@ -46,7 +46,7 @@ func attack(parent: Node, step: AttackStep, floor_origin: Vector3, facing: Vecto
 
 
 ## Void Katana Sword Slash (active during Veyrath's Ultimate stance):
-## wide crimson-violet crescent + starry-nebula DimensionalRift + DimensionSlash space cut.
+## crisp wide crimson-violet sword crescent (spatial cracks reserved for Ultimate hits).
 func katana_slash(parent: Node, step: AttackStep, floor_origin: Vector3, facing: Vector3) -> void:
 	var dir := FxKit.flat(facing)
 	var slash_reach := step.reach * 1.45
@@ -55,27 +55,10 @@ func katana_slash(parent: Node, step: AttackStep, floor_origin: Vector3, facing:
 	var violet := color(&"glow", champion.secondary_color)
 	var crimson := color(&"blood", champion.accent_color)
 	var edge := crimson.lerp(violet, 0.35)
-	var hot := crimson.lerp(Color.WHITE, 0.45)
 
 	InkSlash.spawn(parent, floor_origin, dir, slash_reach, slash_arc,
 		ink, edge, 0.36, Color(violet, 0.45), crimson,
 		step.vfx_mirror, 0.98, violet)
-
-	var rift_pos := floor_origin + dir * (slash_reach * 0.72)
-	DimensionalRift.spawn(parent, rift_pos, dir, maxf(slash_reach * 0.9, 2.6), 1.6,
-		violet, hot, Color(0.04, 0.01, 0.10, 0.98))
-
-	var side := dir.cross(Vector3.UP).normalized()
-	if side.length() < 0.1:
-		side = Vector3.RIGHT
-	var half_chord := slash_reach * 0.78
-	var from_pt := rift_pos - side * half_chord
-	var to_pt := rift_pos + side * half_chord
-	if step.vfx_mirror:
-		var tmp := from_pt
-		from_pt = to_pt
-		to_pt = tmp
-	DimensionSlash.cut(parent, from_pt, to_pt, edge, violet, 0.48, crimson)
 
 
 ## Colours for the Shadow Mark sigil: [edge, fill, inner].
@@ -133,25 +116,25 @@ func effect(parent: Node, id: StringName, data: Dictionary) -> void:
 			var void_col := Color(0.04, 0.01, 0.10, 0.98)
 			match data.get("stage", &""):
 				&"draw":
-					var center: Vector3 = data["center"]
-					DimensionSlash.draw(parent, center, edge, glow, color(&"ink", champion.base_color))
-					var draw_dir := -body.global_transform.basis.z if body != null else Vector3.FORWARD
-					DimensionalRift.spawn(parent, center + FxKit.flat(draw_dir) * 1.1, draw_dir, 3.2, 2.4, glow, hot, void_col)
+					DimensionSlash.draw(parent, data["center"], edge, glow, color(&"ink", champion.base_color))
 				&"hop":
-					var from_pos: Vector3 = data["from"]
-					var to_pos: Vector3 = data["to"]
-					DimensionSlash.cut(parent, from_pos, to_pos, edge, glow, data.get("hold_time", 0.45), blood)
-					var hop_mid := from_pos.lerp(to_pos, 0.5)
-					var hop_dir := to_pos - from_pos
-					DimensionalRift.spawn(parent, hop_mid, hop_dir, clampf(hop_dir.length() * 0.75, 2.4, 4.2), 2.2, glow, hot, void_col)
+					DimensionSlash.cut(parent, data["from"], data["to"], edge, glow, data.get("hold_time", 0.45), blood)
 				&"slice":
-					InkSlash.spawn(parent, data["center"], data["direction"], 2.0, 70.0,
+					var hit_center: Vector3 = data["center"]
+					InkSlash.spawn(parent, hit_center, data["direction"], 2.0, 70.0,
 						color(&"ink", champion.base_color), edge, 0.24, Color(glow, 0.35), edge, false, 1.0, glow)
+					# Spawn a floating starry-nebula spatial crack randomly around each hit enemy,
+					# with varied Y elevation, size (small to large), and shape variant.
+					var angle := randf() * TAU
+					var dist := randf_range(0.75, 1.85)
+					var rift_origin := Vector3(hit_center.x + cos(angle) * dist, hit_center.y, hit_center.z + sin(angle) * dist)
+					var rift_dir := Vector3(cos(angle + randf_range(-0.9, 0.9)), 0.0, sin(angle + randf_range(-0.9, 0.9)))
+					var rift_len := randf_range(2.2, 5.2)
+					var rift_elev := randf_range(0.55, 2.35)
+					DimensionalRift.spawn(parent, rift_origin, rift_dir, rift_len, randf_range(2.2, 3.2),
+						glow, hot, void_col, rift_elev, -1)
 				&"burst":
-					var center: Vector3 = data["center"]
-					DimensionSlash.shatter(parent, center, edge, glow, blood)
-					var burst_dir := Vector3(cos(randf() * TAU), 0.0, sin(randf() * TAU))
-					DimensionalRift.spawn(parent, center, burst_dir, 3.6, 2.8, glow, hot, void_col)
+					DimensionSlash.shatter(parent, data["center"], edge, glow, blood)
 		&"tempest_dragon":
 			var wind := color(&"wind", champion.primary_color)
 			var silver := color(&"silver", Color.WHITE)
