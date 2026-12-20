@@ -130,8 +130,8 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 		"body_color": color,
 		"edge_color": core,
 		"accent_color": accent,
-		"energy": 0.62,
-		"scales": 42.0,
+		"energy": 1.15,
+		"scales": 44.0,
 		"fade": 1.0,
 	})
 	if ResourceLoader.exists(DRAGON_MODEL_PATH):
@@ -227,10 +227,10 @@ func _process(delta: float) -> void:
 	for mat in _materials:
 		mat.set_shader_parameter("fade", fade * grow)
 
-	# Dragon coils upward dramatically then dissolves into wind.
+	# Dragon coils upward head-first then dissolves into wind.
 	if _dragon_root and _dragon_root.visible:
 		var dt := clampf(_age / _dragon_life, 0.0, 1.0)
-		_dragon_root.rotation.y -= delta * 2.6
+		_dragon_root.rotation.y += delta * 2.6
 		_dragon_root.position.y = lerpf(-0.6, 1.25, ease(dt, 0.5))
 		var dfade := clampf(_age / 0.18, 0.0, 1.0) * (1.0 - clampf((_age - (_dragon_life - 0.55)) / 0.55, 0.0, 1.0))
 		_dragon_mat.set_shader_parameter("fade", dfade)

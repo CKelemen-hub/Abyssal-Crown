@@ -166,7 +166,7 @@ func _build_dragon_muzzle(accent: Color) -> void:
 		"body_color": _color,
 		"edge_color": _core,
 		"accent_color": accent,
-		"energy": 0.65,
+		"energy": 1.15,
 		"scales": 28.0,
 		"fade": 1.0,
 	})
