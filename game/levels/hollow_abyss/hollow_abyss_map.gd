@@ -30,6 +30,14 @@ const TEX_FLOOR := preload("res://assets/environment/hollow_abyss/textures/abyss
 const TEX_WALL := preload("res://assets/environment/hollow_abyss/textures/abyss_wall_masonry_albedo.png")
 const TEX_RUNES := preload("res://assets/environment/hollow_abyss/textures/abyss_rune_mask.png")
 
+const TEX_DARK_ROCK_ALBEDO := preload("res://assets/environment/pbr/hollow_abyss/dark_rock_albedo.jpg")
+const TEX_DARK_ROCK_NORMAL := preload("res://assets/environment/pbr/hollow_abyss/dark_rock_normal.png")
+const TEX_DARK_ROCK_ROUGHNESS := preload("res://assets/environment/pbr/hollow_abyss/dark_rock_roughness.png")
+const TEX_ROCK_WALL_NORMAL := preload("res://assets/environment/pbr/hollow_abyss/rock_wall_normal.png")
+const TEX_ROCK_WALL_ROUGHNESS := preload("res://assets/environment/pbr/hollow_abyss/rock_wall_roughness.png")
+const TEX_MOSS_ALBEDO := preload("res://assets/environment/pbr/blossom_pond/forest_moss/forest_moss_diffuse_4k.jpg")
+const TEX_MOSS_NORMAL := preload("res://assets/environment/pbr/blossom_pond/forest_moss/forest_moss_normal_4k.jpg")
+
 ## Palette from the art and texture board.
 const ABYSS_BLACK := Color("0f141a")
 const DARK_TEAL := Color("154245")
@@ -210,15 +218,39 @@ func _ready() -> void:
 
 
 func _init_materials() -> void:
-	_mat_floor = _surface_mat(TEX_FLOOR, 4.6, Color(0.64, 0.7, 0.73), 0.1)
-	_mat_wall = _surface_mat(TEX_WALL, 3.4, Color(0.82, 0.92, 0.98), 0.4)
-	_mat_cliff = _surface_mat(TEX_WALL, 6.0, Color(0.34, 0.42, 0.46), 0.22)
-	_mat_trim = _surface_mat(TEX_WALL, 2.2, Color(0.62, 0.72, 0.76), 0.28)
-	_mat_rune_door = _surface_mat(TEX_WALL, 2.0, Color(0.42, 0.5, 0.55), 0.2)
+	_mat_floor = _surface_mat(
+		TEX_FLOOR, 4.6, Color(0.64, 0.7, 0.73), 0.12,
+		TEX_DARK_ROCK_NORMAL, TEX_DARK_ROCK_ROUGHNESS, 1.15, 1.6,
+		0.38, 0.35
+	)
+	_mat_wall = _surface_mat(
+		TEX_WALL, 3.4, Color(0.82, 0.92, 0.98), 0.4,
+		TEX_ROCK_WALL_NORMAL, TEX_ROCK_WALL_ROUGHNESS, 1.3, 1.25,
+		0.32, 0.38
+	)
+	_mat_cliff = _surface_mat(
+		TEX_DARK_ROCK_ALBEDO, 5.5, Color(0.42, 0.52, 0.56), 0.22,
+		TEX_DARK_ROCK_NORMAL, TEX_DARK_ROCK_ROUGHNESS, 1.45, 1.0,
+		0.0, 0.35
+	)
+	_mat_trim = _surface_mat(
+		TEX_WALL, 2.2, Color(0.62, 0.72, 0.76), 0.28,
+		TEX_ROCK_WALL_NORMAL, TEX_ROCK_WALL_ROUGHNESS, 1.15, 1.3,
+		0.26, 0.42
+	)
+	_mat_rune_door = _surface_mat(
+		TEX_WALL, 2.0, Color(0.42, 0.5, 0.55), 0.2,
+		TEX_ROCK_WALL_NORMAL, TEX_ROCK_WALL_ROUGHNESS, 1.1, 1.2,
+		0.0, 0.35
+	)
 	_mat_rune_door.set_shader_parameter("rune_mask", TEX_RUNES)
 	_mat_rune_door.set_shader_parameter("rune_uv_scale", Vector2(0.125, 1.0))
 	_mat_rune_door.set_shader_parameter("rune_uv_offset", Vector2(0.125, 0.0))
-	_mat_rune_ring = _surface_mat(TEX_FLOOR, 4.6, Color(0.5, 0.56, 0.58), 0.1)
+	_mat_rune_ring = _surface_mat(
+		TEX_FLOOR, 4.6, Color(0.5, 0.56, 0.58), 0.1,
+		TEX_DARK_ROCK_NORMAL, TEX_DARK_ROCK_ROUGHNESS, 1.0, 1.6,
+		0.0, 0.35
+	)
 	_mat_rune_ring.set_shader_parameter("rune_mask", TEX_RUNES)
 	_mat_rune_ring.set_shader_parameter("rune_energy", 1.1)
 	_mat_rune_ring.set_shader_parameter("rune_pulse", 0.6)
@@ -227,8 +259,19 @@ func _init_materials() -> void:
 	_mat_void.albedo_color = ABYSS_BLACK.darkened(0.4)
 
 
-func _surface_mat(tex: Texture2D, tile: float, tint: Color, rim: float) -> ShaderMaterial:
-	return FxKit.shader_material(SURFACE_SHADER, {
+func _surface_mat(
+	tex: Texture2D,
+	tile: float,
+	tint: Color,
+	rim: float,
+	normal_tex: Texture2D = null,
+	roughness_tex: Texture2D = null,
+	normal_scale: float = 1.0,
+	pbr_uv_scale: float = 1.0,
+	moss_strength: float = 0.0,
+	moss_uv_scale: float = 0.35
+) -> ShaderMaterial:
+	var params := {
 		"albedo_tex": tex,
 		"tint": tint,
 		"world_tile": tile,
@@ -236,7 +279,20 @@ func _surface_mat(tex: Texture2D, tile: float, tint: Color, rim: float) -> Shade
 		"rim_color_b": TOXIC_VIOLET,
 		"rim_strength": rim,
 		"shadow_floor": 0.32,
-	})
+		"normal_scale": normal_scale,
+		"pbr_uv_scale": pbr_uv_scale,
+		"moss_strength": moss_strength,
+		"moss_uv_scale": moss_uv_scale,
+		"moss_tint": Color(0.14, 0.44, 0.42),
+	}
+	if normal_tex != null:
+		params["normal_tex"] = normal_tex
+	if roughness_tex != null:
+		params["roughness_tex"] = roughness_tex
+	if moss_strength > 0.0:
+		params["moss_albedo_tex"] = TEX_MOSS_ALBEDO
+		params["moss_normal_tex"] = TEX_MOSS_NORMAL
+	return FxKit.shader_material(SURFACE_SHADER, params)
 
 
 func _build_lights() -> void:
@@ -586,7 +642,7 @@ func _gothic_arch(pos: Vector3, deg: float, width: float, height: float) -> void
 	var node := MeshInstance3D.new()
 	node.name = "GothicArch_%d" % int(deg)
 	node.mesh = b.commit()
-	node.material_override = HollowAbyssProps.body_material()
+	node.material_override = _mat_wall
 	node.position = pos
 	node.rotation.y = deg_to_rad(-deg)
 	add_child(node)

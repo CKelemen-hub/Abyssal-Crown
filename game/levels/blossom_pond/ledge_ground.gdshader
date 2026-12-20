@@ -7,10 +7,14 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform sampler2D grass_albedo : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_roughness : filter_linear_mipmap, repeat_enable;
+uniform sampler2D moss_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D moss_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D moss_roughness : filter_linear_mipmap, repeat_enable;
 uniform sampler2D stone_albedo : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D stone_roughness : filter_linear_mipmap, repeat_enable;
 uniform float use_pbr = 0.0;
+uniform float use_moss_pbr = 0.0;
 
 uniform vec4 moss_dark : source_color = vec4(0.04, 0.09, 0.08, 1.0);
 uniform vec4 moss_light : source_color = vec4(0.09, 0.19, 0.13, 1.0);
@@ -80,16 +84,34 @@ void fragment() {
 	col = mix(col, earth_color.rgb, smoothstep(0.62, 0.8, n2) * 0.6);
 	float rough = 0.75;
 	vec3 nmap = vec3(0.5, 0.5, 1.0);
+	float wobble = (n - 0.5) * 1.6;
 	if (use_pbr > 0.5) {
-		vec2 guv = p * 0.28;
+		vec2 guv = p * 0.24;
 		vec3 gtex = texture(grass_albedo, guv).rgb;
-		col = mix(col, gtex * vec3(0.28, 0.42, 0.36), 0.65);
-		rough = mix(0.45, 0.85, texture(grass_roughness, guv).r);
-		nmap = texture(grass_normal, guv).rgb;
+		vec3 grass_col = mix(col, gtex * vec3(0.24, 0.30, 0.28), 0.68);
+		float grass_rough = mix(0.52, 0.88, texture(grass_roughness, guv).r);
+		vec3 grass_nm = texture(grass_normal, guv).rgb;
+		if (use_moss_pbr > 0.5) {
+			vec2 muv = p * 0.30;
+			vec3 mtex = texture(moss_albedo, muv).rgb;
+			// Moody dark-fantasy nocturnal moss tint (never neon bright).
+			vec3 moss_col = mix(col, mtex * vec3(0.16, 0.27, 0.22), 0.72);
+			float moss_rough = mix(0.38, 0.74, texture(moss_roughness, muv).r);
+			vec3 moss_nm = texture(moss_normal, muv).rgb;
+			// Damp forest moss hugs the pond rim and weaves into organic ground patches.
+			float rim_moss = 1.0 - smoothstep(paving_inner, paving_outer + 2.4, r + wobble * 0.6);
+			float moss_mask = clamp(max(rim_moss * 0.88, smoothstep(0.42, 0.72, n)), 0.0, 1.0);
+			col = mix(grass_col, moss_col, moss_mask);
+			rough = mix(grass_rough, moss_rough, moss_mask);
+			nmap = mix(grass_nm, moss_nm, moss_mask);
+		} else {
+			col = grass_col;
+			rough = grass_rough;
+			nmap = grass_nm;
+		}
 	}
 
 	// Paving ring next to the rim, overgrown in patches.
-	float wobble = (n - 0.5) * 1.6;
 	float pave = (1.0 - smoothstep(paving_outer - 0.3, paving_outer + 0.3, r + wobble));
 	// Paved path out to the cliff edge.
 	vec2 rel = p - path_start;

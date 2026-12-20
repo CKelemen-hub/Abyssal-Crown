@@ -11,6 +11,10 @@ const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
 const HEAD_MODEL_PATH := "res://assets/models/vfx/storm_dragon_head.glb"
+const DRAGON_SCALE_ALBEDO_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_albedo.png"
+const DRAGON_SCALE_NORMAL_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_normal-ogl.png"
+const DRAGON_SCALE_ROUGHNESS_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_roughness.png"
+const DRAGON_SCALE_METALLIC_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_metallic.png"
 const DRAGON_ALBEDO_PATH := "res://assets/vfx/textures/storm_dragon_albedo.png"
 const DRAGON_NORMAL_PATH := "res://assets/vfx/textures/storm_dragon_normal.png"
 const DRAGON_EMISSION_PATH := "res://assets/vfx/textures/storm_dragon_emission.png"
@@ -173,7 +177,19 @@ func _build_dragon_muzzle(accent: Color) -> void:
 		"scales": 28.0,
 		"fade": 1.0,
 	})
-	if ResourceLoader.exists(DRAGON_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_NORMAL_PATH) and ResourceLoader.exists(DRAGON_EMISSION_PATH):
+	if ResourceLoader.exists(DRAGON_SCALE_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_SCALE_NORMAL_PATH):
+		_dragon_mat.set_shader_parameter("albedo_tex", load(DRAGON_SCALE_ALBEDO_PATH))
+		_dragon_mat.set_shader_parameter("normal_tex", load(DRAGON_SCALE_NORMAL_PATH))
+		if ResourceLoader.exists(DRAGON_SCALE_ROUGHNESS_PATH):
+			_dragon_mat.set_shader_parameter("roughness_tex", load(DRAGON_SCALE_ROUGHNESS_PATH))
+		if ResourceLoader.exists(DRAGON_SCALE_METALLIC_PATH):
+			_dragon_mat.set_shader_parameter("metallic_tex", load(DRAGON_SCALE_METALLIC_PATH))
+		if ResourceLoader.exists(DRAGON_EMISSION_PATH):
+			_dragon_mat.set_shader_parameter("emission_tex", load(DRAGON_EMISSION_PATH))
+		_dragon_mat.set_shader_parameter("use_textures", 1.0)
+		_dragon_mat.set_shader_parameter("use_pbr_scales", 1.0)
+		_dragon_mat.set_shader_parameter("scale_uv", Vector2(2.0, 2.0))
+	elif ResourceLoader.exists(DRAGON_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_NORMAL_PATH) and ResourceLoader.exists(DRAGON_EMISSION_PATH):
 		_dragon_mat.set_shader_parameter("albedo_tex", load(DRAGON_ALBEDO_PATH))
 		_dragon_mat.set_shader_parameter("normal_tex", load(DRAGON_NORMAL_PATH))
 		_dragon_mat.set_shader_parameter("emission_tex", load(DRAGON_EMISSION_PATH))

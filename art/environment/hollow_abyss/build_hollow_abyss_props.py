@@ -10,6 +10,8 @@ Contract (docs/technical-standards.md & hollow_abyss_props.gd):
 import os
 import math
 import random
+import tempfile
+import numpy as np
 import bpy
 import bmesh
 from mathutils import Vector, Matrix, Euler
@@ -17,35 +19,147 @@ from mathutils import Vector, Matrix, Euler
 ROOT = r"C:\Users\Raiki\Projects\ShadowStorm"
 OUT_DIR = os.path.join(ROOT, "assets", "models", "hollow_abyss")
 PREVIEW_DIR = os.path.join(ROOT, "art", "environment", "hollow_abyss", "previews")
+TEX_CACHE_DIR = os.path.join(tempfile.gettempdir(), "shadowstorm_hollow_abyss_pbr_cache")
 os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(PREVIEW_DIR, exist_ok=True)
+os.makedirs(TEX_CACHE_DIR, exist_ok=True)
+
+TEX_SIZE = 1024
+
+# Source PBR texture library (relative to project ROOT)
+TEX_SRC = {
+    "dark_rock_albedo":   "assets/environment/pbr/hollow_abyss/dark_rock_albedo.jpg",
+    "dark_rock_normal":   "assets/environment/pbr/hollow_abyss/dark_rock_normal.png",
+    "dark_rock_rough":    "assets/environment/pbr/hollow_abyss/dark_rock_roughness.png",
+    "rock_wall_albedo":   "assets/environment/pbr/hollow_abyss/rock_wall_albedo.jpg",
+    "rock_wall_normal":   "assets/environment/pbr/hollow_abyss/rock_wall_normal.png",
+    "rock_wall_rough":    "assets/environment/pbr/hollow_abyss/rock_wall_roughness.png",
+    "moss_albedo":        "assets/environment/pbr/blossom_pond/forest_moss/forest_moss_diffuse_4k.jpg",
+    "moss_normal":        "assets/environment/pbr/blossom_pond/forest_moss/forest_moss_normal_4k.jpg",
+    "moss_rough":         "assets/environment/pbr/blossom_pond/forest_moss/forest_moss_roughness_4k.jpg",
+    "leather_albedo":     "assets/characters/pbr/natural_leather/natural_leather_diffuse_4k.jpg",
+    "leather_normal":     "assets/characters/pbr/natural_leather/natural_leather_normal_4k.jpg",
+    "leather_rough":      "assets/characters/pbr/natural_leather/natural_leather_roughness_4k.jpg",
+    "linen_albedo":       "assets/characters/pbr/linen_slub/linen_slub_diffuse_4k.jpg",
+    "linen_normal":       "assets/characters/pbr/linen_slub/linen_slub_normal_4k.jpg",
+    "linen_rough":        "assets/characters/pbr/linen_slub/linen_slub_roughness_4k.jpg",
+    "dragon_normal":      "assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_normal-ogl.png",
+    "dragon_rough":       "assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_roughness.png",
+}
+
+# Prepared 1024px cached texture paths (populated once by prepare_tex_cache)
+TEX_READY = {}
 
 # --- Palette (from Stitch R-9 mood board & props sheets) ---
 PAL = {
-    "wood_dark":   ((0.14, 0.11, 0.16, 1.0), 0.78, 0.0),
-    "wood_warm":   ((0.20, 0.17, 0.14, 1.0), 0.76, 0.0),
-    "wood_plank":  ((0.16, 0.14, 0.15, 1.0), 0.80, 0.0),
-    "iron":        ((0.08, 0.09, 0.11, 1.0), 0.42, 0.65),
-    "iron_edge":   ((0.15, 0.17, 0.20, 1.0), 0.38, 0.72),
-    "stone":       ((0.17, 0.21, 0.21, 1.0), 0.85, 0.0),
-    "stone_dark":  ((0.10, 0.13, 0.15, 1.0), 0.88, 0.0),
-    "stone_moss":  ((0.17, 0.24, 0.18, 1.0), 0.86, 0.0),
-    "bark":        ((0.07, 0.09, 0.10, 1.0), 0.90, 0.0),
-    "thorn":       ((0.08, 0.06, 0.11, 1.0), 0.82, 0.0),
-    "vine":        ((0.06, 0.11, 0.08, 1.0), 0.84, 0.0),
-    "moss":        ((0.12, 0.25, 0.15, 1.0), 0.90, 0.0),
-    "book_teal":   ((0.08, 0.22, 0.23, 1.0), 0.72, 0.0),
-    "book_plum":   ((0.18, 0.11, 0.22, 1.0), 0.74, 0.0),
-    "book_slate":  ((0.16, 0.20, 0.24, 1.0), 0.75, 0.0),
-    "wax":         ((0.42, 0.50, 0.50, 1.0), 0.60, 0.0),
-    "glow_cyan":   ((0.17, 0.99, 0.98, 1.0), 0.20, 0.0, (0.17, 0.99, 0.98, 1.0), 4.5),
-    "glow_page":   ((0.55, 0.99, 0.98, 1.0), 0.25, 0.0, (0.28, 0.98, 0.96, 1.0), 3.4),
-    "glow_violet": ((0.72, 0.33, 0.97, 1.0), 0.20, 0.0, (0.72, 0.33, 0.97, 1.0), 4.2),
+    "wood_dark":    ((0.14, 0.11, 0.16, 1.0), 0.78, 0.0),
+    "wood_warm":    ((0.20, 0.17, 0.14, 1.0), 0.76, 0.0),
+    "wood_plank":   ((0.16, 0.14, 0.15, 1.0), 0.80, 0.0),
+    "iron":         ((0.09, 0.10, 0.13, 1.0), 0.42, 0.72),
+    "iron_edge":    ((0.16, 0.18, 0.22, 1.0), 0.38, 0.72),
+    "stone":        ((0.17, 0.21, 0.21, 1.0), 0.85, 0.0),
+    "stone_dark":   ((0.10, 0.13, 0.15, 1.0), 0.88, 0.0),
+    "stone_moss":   ((0.17, 0.24, 0.18, 1.0), 0.86, 0.0),
+    "stone_dragon": ((0.16, 0.20, 0.21, 1.0), 0.78, 0.0),
+    "bark":         ((0.07, 0.09, 0.10, 1.0), 0.90, 0.0),
+    "thorn":        ((0.08, 0.06, 0.11, 1.0), 0.82, 0.0),
+    "vine":         ((0.06, 0.11, 0.08, 1.0), 0.84, 0.0),
+    "moss":         ((0.12, 0.25, 0.15, 1.0), 0.90, 0.0),
+    "book_teal":    ((0.08, 0.22, 0.23, 1.0), 0.72, 0.0),
+    "book_plum":    ((0.18, 0.11, 0.22, 1.0), 0.74, 0.0),
+    "book_slate":   ((0.16, 0.20, 0.24, 1.0), 0.75, 0.0),
+    "wax":          ((0.42, 0.50, 0.50, 1.0), 0.58, 0.0),
+    "glow_cyan":    ((0.17, 0.99, 0.98, 1.0), 0.20, 0.0, (0.17, 0.99, 0.98, 1.0), 4.5),
+    "glow_page":    ((0.55, 0.99, 0.98, 1.0), 0.25, 0.0, (0.28, 0.98, 0.96, 1.0), 3.4),
+    "glow_violet":  ((0.72, 0.33, 0.97, 1.0), 0.20, 0.0, (0.72, 0.33, 0.97, 1.0), 4.2),
+}
+
+# PBR texture wiring per material: (albedo_key, normal_key, rough_key, normal_strength)
+MAT_PBR = {
+    "stone":        ("dark_rock_albedo", "dark_rock_normal", "dark_rock_rough", 0.85),
+    "stone_dark":   ("dark_rock_albedo", "dark_rock_normal", "dark_rock_rough", 0.80),
+    "stone_moss":   ("rock_wall_albedo", "rock_wall_normal", "rock_wall_rough", 0.95),
+    "stone_dragon": ("dark_rock_albedo", "dragon_normal",    "dragon_rough",    1.10),
+    "moss":         ("moss_albedo",      "moss_normal",      "moss_rough",      0.90),
+    "wood_dark":    ("leather_albedo",   "leather_normal",   "leather_rough",   0.75),
+    "wood_warm":    ("leather_albedo",   "leather_normal",   "leather_rough",   0.75),
+    "wood_plank":   ("leather_albedo",   "leather_normal",   "leather_rough",   0.80),
+    "bark":         ("leather_albedo",   "dark_rock_normal", "leather_rough",   1.05),
+    "vine":         ("leather_albedo",   "leather_normal",   "leather_rough",   0.80),
+    "thorn":        ("leather_albedo",   "dark_rock_normal", "leather_rough",   0.85),
+    "iron":         ("dark_rock_albedo", "dark_rock_normal", "dragon_rough",    0.40),
+    "iron_edge":    ("dark_rock_albedo", "dark_rock_normal", "dragon_rough",    0.35),
+    "book_teal":    ("leather_albedo",   "leather_normal",   "leather_rough",   0.65),
+    "book_plum":    ("leather_albedo",   "leather_normal",   "leather_rough",   0.65),
+    "book_slate":   ("linen_albedo",     "linen_normal",     "linen_rough",     0.65),
+    "wax":          ("linen_albedo",     "linen_normal",     "linen_rough",     0.20),
 }
 
 
 def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def prepare_tex_cache():
+    """Create crisp 1024px cached copies of all PBR textures once per run.
+    Albedo textures are luminance-lifted to ~0.72 sRGB (linear ~0.48) with gentle
+    desaturation (except moss) so ShaderNodeMix MULTIPLY preserves the exact
+    Stitch R-9 Hollow Abyss color palette without crushing dark tones.
+    """
+    clear_scene()
+    scene = bpy.context.scene
+    for key, rel_path in TEX_SRC.items():
+        src_path = os.path.join(ROOT, rel_path)
+        if not os.path.isfile(src_path):
+            raise FileNotFoundError(f"Missing PBR texture: {src_path}")
+        is_normal = key.endswith("_normal")
+        is_albedo = key.endswith("_albedo")
+        dst_path = os.path.join(TEX_CACHE_DIR, f"{key}_{TEX_SIZE}.jpg")
+
+        img = bpy.data.images.load(src_path, check_existing=False)
+        if not is_albedo:
+            img.colorspace_settings.name = 'Non-Color'
+        if img.size[0] != TEX_SIZE or img.size[1] != TEX_SIZE:
+            img.scale(TEX_SIZE, TEX_SIZE)
+
+        if is_albedo:
+            # Lift albedo grain so MULTIPLY tint reproduces Stitch R-9 palette accurately
+            px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
+            rgb = px[:, :3]
+            lum = 0.2126 * rgb[:, 0] + 0.7152 * rgb[:, 1] + 0.0722 * rgb[:, 2]
+            mean_lum = max(float(lum.mean()), 0.05)
+            # Keep moss greens rich; neutralize warm rock/leather so cool Hollow Abyss tints read cleanly
+            if key == "moss_albedo":
+                desat = 0.15
+            elif key in ("rock_wall_albedo", "dark_rock_albedo"):
+                desat = 0.75
+            else:
+                desat = 0.55
+            rgb = rgb * (1.0 - desat) + lum[:, None] * desat
+            target_srgb = 0.72
+            gain = target_srgb / mean_lum
+            rgb = np.clip(rgb * gain, 0.0, 1.0)
+            px[:, :3] = rgb
+            img.pixels.foreach_set(px.ravel())
+
+        img.filepath_raw = dst_path
+        img.file_format = 'JPEG'
+        img.save()
+        bpy.data.images.remove(img)
+        TEX_READY[key] = dst_path
+    print(f"[PBR] Prepared {len(TEX_READY)} cached {TEX_SIZE}px textures in {TEX_CACHE_DIR}")
+
+
+def load_tex(tex_key, non_color=False):
+    path = TEX_READY[tex_key]
+    img_name = os.path.basename(path)
+    if img_name in bpy.data.images:
+        img = bpy.data.images[img_name]
+    else:
+        img = bpy.data.images.load(path, check_existing=True)
+        img.name = img_name
+    img.colorspace_settings.name = 'Non-Color' if non_color else 'sRGB'
+    return img
 
 
 def get_mat(key):
@@ -62,11 +176,79 @@ def get_mat(key):
     if len(spec) >= 5:
         bsdf.inputs["Emission Color"].default_value = spec[3]
         bsdf.inputs["Emission Strength"].default_value = spec[4]
+
+    if key in MAT_PBR and TEX_READY:
+        albedo_k, normal_k, rough_k, n_strength = MAT_PBR[key]
+
+        # Albedo: Image Texture -> ShaderNodeMix (MULTIPLY) with calibrated Stitch R-9 tint
+        tex_col = nt.nodes.new("ShaderNodeTexImage")
+        tex_col.image = load_tex(albedo_k, non_color=False)
+        tex_col.location = (-600, 320)
+
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = 'RGBA'
+        mix.blend_type = 'MULTIPLY'
+        mix.inputs["Factor"].default_value = 1.0
+        # Compensate for lifted albedo mean (~0.48 linear) so final color matches PAL[key]
+        inv_l = 1.0 / 0.48
+        tint = (
+            min(1.0, spec[0][0] * inv_l),
+            min(1.0, spec[0][1] * inv_l),
+            min(1.0, spec[0][2] * inv_l),
+            1.0,
+        )
+        mix.inputs["B"].default_value = tint
+        mix.location = (-280, 320)
+        nt.links.new(tex_col.outputs["Color"], mix.inputs["A"])
+        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+
+        # Roughness: Image Texture (Non-Color) -> Math MULTIPLY (spec[1]) -> Roughness
+        tex_r = nt.nodes.new("ShaderNodeTexImage")
+        tex_r.image = load_tex(rough_k, non_color=True)
+        tex_r.location = (-600, 20)
+
+        math_r = nt.nodes.new("ShaderNodeMath")
+        math_r.operation = 'MULTIPLY'
+        math_r.use_clamp = True
+        math_r.inputs[1].default_value = spec[1]
+        math_r.location = (-280, 20)
+        nt.links.new(tex_r.outputs["Color"], math_r.inputs[0])
+        nt.links.new(math_r.outputs["Value"], bsdf.inputs["Roughness"])
+
+        # Normal: Image Texture (Non-Color) -> Normal Map -> Principled BSDF Normal
+        tex_n = nt.nodes.new("ShaderNodeTexImage")
+        tex_n.image = load_tex(normal_k, non_color=True)
+        tex_n.location = (-600, -280)
+
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nmap.inputs["Strength"].default_value = n_strength
+        nmap.location = (-280, -280)
+        nt.links.new(tex_n.outputs["Color"], nmap.inputs["Color"])
+        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+
     return mat
 
 
-def make_obj(name, bm, mat_key, smooth=False):
+def project_box_uvs(bm, scale=1.0):
+    """Distortion-free world-scale box-projected UVs for every face."""
+    uv_layer = bm.loops.layers.uv.verify()
+    for face in bm.faces:
+        n = face.normal
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        for loop in face.loops:
+            co = loop.vert.co
+            if az >= ax and az >= ay:
+                u, v = co.x * scale, co.y * scale
+            elif ax >= ay and ax >= az:
+                u, v = co.y * scale, co.z * scale
+            else:
+                u, v = co.x * scale, co.z * scale
+            loop[uv_layer].uv = (u, v)
+
+
+def make_obj(name, bm, mat_key, smooth=False, uv_scale=1.0):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    project_box_uvs(bm, scale=uv_scale)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
@@ -207,7 +389,9 @@ def build_bookshelf():
     # Archive bookshelf: carved frame, 4 shelves of books, cyan candle & glowing scrolls. 2.40 m
     bm_wood = bmesh.new()
     bm_stone = bmesh.new()
-    bm_books = bmesh.new()
+    bm_books_teal = bmesh.new()
+    bm_books_plum = bmesh.new()
+    bm_books_slate = bmesh.new()
     bm_glow = bmesh.new()
 
     # Back panel & side walls
@@ -222,6 +406,7 @@ def build_bookshelf():
     # 4 shelves
     shelf_zs = [0.16, 0.68, 1.22, 1.76]
     rng = random.Random(42)
+    book_bms = (bm_books_teal, bm_books_plum, bm_books_slate)
     for row, sz in enumerate(shelf_zs):
         if row > 0:
             add_box(bm_wood, (1.46, 0.46, 0.05), pos=(0, 0.0, sz - 0.025))
@@ -235,7 +420,8 @@ def build_bookshelf():
             w = rng.uniform(0.055, 0.095)
             h = rng.uniform(0.30, 0.42)
             tilt = rng.uniform(-0.08, 0.08)
-            add_box(bm_books, (w, 0.30, h), pos=(x + w * 0.5, -0.02, sz + h * 0.5), rot=(0, tilt, 0), bevel=0.008)
+            bm_b = rng.choice(book_bms)
+            add_box(bm_b, (w, 0.30, h), pos=(x + w * 0.5, -0.02, sz + h * 0.5), rot=(0, tilt, 0), bevel=0.008)
             x += w + 0.014
 
     # Glowing cyan scroll bundle on shelf 2 (right side)
@@ -245,9 +431,11 @@ def build_bookshelf():
     add_cyl(bm_stone, 0.04, 0.04, 0.14, segs=8, pos=(0.10, -0.05, 1.29))
     add_sphere(bm_glow, 0.055, pos=(0.10, -0.05, 1.42), scale=(0.8, 0.8, 1.7))
 
-    make_obj("Shelf_Wood", bm_wood, "wood_warm")
-    make_obj("Shelf_Stone", bm_stone, "stone_dark")
-    make_obj("Shelf_Books", bm_books, "book_teal")
+    make_obj("Shelf_Wood", bm_wood, "wood_warm", uv_scale=1.1)
+    make_obj("Shelf_Stone", bm_stone, "stone_dark", uv_scale=0.9)
+    make_obj("Shelf_Books_Teal", bm_books_teal, "book_teal", uv_scale=1.8)
+    make_obj("Shelf_Books_Plum", bm_books_plum, "book_plum", uv_scale=1.8)
+    make_obj("Shelf_Books_Slate", bm_books_slate, "book_slate", uv_scale=1.8)
     make_obj("Shelf_Glow", bm_glow, "glow_cyan", smooth=True)
 
 
@@ -727,8 +915,8 @@ def build_dragon_statue():
     ]
     add_tube(bm_stone, tail, 0.12, 0.035, sides=6)
 
-    make_obj("Dragon_Stone", bm_stone, "stone", smooth=True)
-    make_obj("Dragon_Dark", bm_dark, "stone_dark")
+    make_obj("Dragon_Stone", bm_stone, "stone_dragon", smooth=True, uv_scale=1.8)
+    make_obj("Dragon_Dark", bm_dark, "stone_dark", uv_scale=1.0)
     make_obj("Dragon_Glow", bm_glow, "glow_cyan")
 
 
@@ -804,22 +992,27 @@ def export_all():
             filepath=out_path,
             export_format='GLB',
             export_apply=True,
+            export_texcoords=True,
+            export_normals=True,
+            export_materials='EXPORT',
         )
-        stats.append((prop_id, tris, max_z))
-        print(f"[PROP] {prop_id}.glb | tris={tris} | height={max_z:.2f}m")
+        size_kb = os.path.getsize(out_path) / 1024.0
+        stats.append((prop_id, tris, max_z, size_kb))
+        print(f"[PROP] {prop_id}.glb | tris={tris} | height={max_z:.2f}m | size={size_kb:.1f} KB")
     return stats
 
 
 def render_gallery():
     clear_scene()
-    # Arrange all 16 props in a 4x4 grid facing -Y
+    # Arrange all 16 props in a 4x4 grid facing -Y (staggered rows so back row is unobstructed)
     cols = 4
-    spacing_x = 4.2
-    spacing_y = 4.8
+    spacing_x = 4.6
+    spacing_y = 5.4
     for idx, (prop_id, _) in enumerate(PROPS):
         col = idx % cols
         row = idx // cols
-        x = (col - 1.5) * spacing_x
+        stagger = 1.6 if row == 3 else (0.0 if row % 2 == 0 else -0.4)
+        x = (col - 1.5) * spacing_x + stagger
         y = (row - 1.5) * spacing_y
         before = set(bpy.context.scene.objects)
         bpy.ops.import_scene.gltf(filepath=os.path.join(OUT_DIR, f"{prop_id}.glb"))
@@ -832,12 +1025,12 @@ def render_gallery():
         slot.location = (x, y, 0.0)
 
     # Dark dungeon floor
-    bpy.ops.mesh.primitive_plane_add(size=40.0, location=(0.0, 0.0, 0.0))
+    bpy.ops.mesh.primitive_plane_add(size=44.0, location=(0.0, 0.0, 0.0))
     plane = bpy.context.active_object
     pmat = bpy.data.materials.new("GalleryFloor")
     pmat.use_nodes = True
     bsdf = pmat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (0.05, 0.07, 0.09, 1.0)
+    bsdf.inputs["Base Color"].default_value = (0.04, 0.06, 0.08, 1.0)
     bsdf.inputs["Roughness"].default_value = 0.88
     plane.data.materials.append(pmat)
 
@@ -851,17 +1044,17 @@ def render_gallery():
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     bg.inputs[0].default_value = (0.04, 0.06, 0.08, 1.0)
-    bg.inputs[1].default_value = 1.2
+    bg.inputs[1].default_value = 1.1
 
     key_data = bpy.data.lights.new("Key", type='SUN')
-    key_data.energy = 3.0
+    key_data.energy = 3.2
     key_data.color = (0.85, 0.94, 1.0)
     key = bpy.data.objects.new("Key", key_data)
     scene.collection.objects.link(key)
     key.rotation_euler = (math.radians(42), math.radians(15), math.radians(-28))
 
     fill_data = bpy.data.lights.new("Fill", type='AREA')
-    fill_data.energy = 600.0
+    fill_data.energy = 700.0
     fill_data.size = 14.0
     fill_data.color = (0.30, 0.85, 0.90)
     fill = bpy.data.objects.new("Fill", fill_data)
@@ -869,12 +1062,21 @@ def render_gallery():
     fill.location = (-8.0, -14.0, 9.0)
     fill.rotation_euler = (Vector((0, 0, 1.5)) - fill.location).to_track_quat('-Z', 'Y').to_euler()
 
+    rim_data = bpy.data.lights.new("Rim", type='AREA')
+    rim_data.energy = 600.0
+    rim_data.size = 12.0
+    rim_data.color = (0.65, 0.78, 1.0)
+    rim = bpy.data.objects.new("Rim", rim_data)
+    scene.collection.objects.link(rim)
+    rim.location = (10.0, 14.0, 10.0)
+    rim.rotation_euler = (Vector((0, 0, 1.5)) - rim.location).to_track_quat('-Z', 'Y').to_euler()
+
     cam_data = bpy.data.cameras.new("Cam")
-    cam_data.lens = 35.0
+    cam_data.lens = 36.0
     cam = bpy.data.objects.new("Cam", cam_data)
     scene.collection.objects.link(cam)
-    cam.location = Vector((0.0, -21.0, 14.5))
-    cam.rotation_euler = (Vector((0.0, -0.5, 1.2)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    cam.location = Vector((0.0, -23.5, 16.5))
+    cam.rotation_euler = (Vector((0.0, 0.0, 1.2)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
     scene.camera = cam
 
     out_png = os.path.join(PREVIEW_DIR, "e2_props_gallery.png")
@@ -884,6 +1086,7 @@ def render_gallery():
 
 
 def main():
+    prepare_tex_cache()
     export_all()
     render_gallery()
 

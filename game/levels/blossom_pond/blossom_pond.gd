@@ -59,6 +59,12 @@ const BED_SHADER := preload("res://game/levels/blossom_pond/pond_bed.gdshader")
 const WATER_SHADER := preload("res://game/levels/blossom_pond/pond_water.gdshader")
 const GROUND_SHADER := preload("res://game/levels/blossom_pond/ledge_ground.gdshader")
 const RUNE_SHADER := preload("res://game/levels/blossom_pond/rune_circle.gdshader")
+const MOSS_ALBEDO_PATH := "res://assets/environment/pbr/blossom_pond/forest_moss/forest_moss_diffuse_4k.jpg"
+const MOSS_NORMAL_PATH := "res://assets/environment/pbr/blossom_pond/forest_moss/forest_moss_normal_4k.jpg"
+const MOSS_ROUGHNESS_PATH := "res://assets/environment/pbr/blossom_pond/forest_moss/forest_moss_roughness_4k.jpg"
+const DRY_GRASS_ALBEDO_PATH := "res://assets/environment/pbr/blossom_pond/dry_grass/dry_grass_diffuse_4k.jpg"
+const DRY_GRASS_NORMAL_PATH := "res://assets/environment/pbr/blossom_pond/dry_grass/dry_grass_normal_4k.jpg"
+const DRY_GRASS_ROUGHNESS_PATH := "res://assets/environment/pbr/blossom_pond/dry_grass/dry_grass_roughness_4k.jpg"
 const RIM_BLOCKS := 45
 const RIPPLE_SLOTS := 16
 
@@ -230,13 +236,29 @@ func _build_ledge() -> void:
 	ground_material.set_shader_parameter("path_start", Vector2(LevelMeshKit.polar(EXIT_ANGLE, 12.4).x, LevelMeshKit.polar(EXIT_ANGLE, 12.4).z))
 	ground_material.set_shader_parameter("path_dir", Vector2(EXIT_DIRECTION.x, EXIT_DIRECTION.z))
 	ground_material.set_shader_parameter("path_length", _ledge_outer(EXIT_ANGLE) - 12.4)
-	if ResourceLoader.exists("res://assets/environment/pbr/blossom_pond/grass_albedo.jpg"):
+	var has_ground_pbr := false
+	if ResourceLoader.exists(DRY_GRASS_ALBEDO_PATH) and ResourceLoader.exists(DRY_GRASS_NORMAL_PATH) and ResourceLoader.exists(DRY_GRASS_ROUGHNESS_PATH):
+		ground_material.set_shader_parameter("grass_albedo", load(DRY_GRASS_ALBEDO_PATH))
+		ground_material.set_shader_parameter("grass_normal", load(DRY_GRASS_NORMAL_PATH))
+		ground_material.set_shader_parameter("grass_roughness", load(DRY_GRASS_ROUGHNESS_PATH))
+		has_ground_pbr = true
+	elif ResourceLoader.exists("res://assets/environment/pbr/blossom_pond/grass_albedo.jpg"):
 		ground_material.set_shader_parameter("grass_albedo", load("res://assets/environment/pbr/blossom_pond/grass_albedo.jpg"))
 		ground_material.set_shader_parameter("grass_normal", load("res://assets/environment/pbr/blossom_pond/grass_normal.png"))
 		ground_material.set_shader_parameter("grass_roughness", load("res://assets/environment/pbr/blossom_pond/grass_roughness.png"))
+		has_ground_pbr = true
+	if ResourceLoader.exists(MOSS_ALBEDO_PATH) and ResourceLoader.exists(MOSS_NORMAL_PATH) and ResourceLoader.exists(MOSS_ROUGHNESS_PATH):
+		ground_material.set_shader_parameter("moss_albedo", load(MOSS_ALBEDO_PATH))
+		ground_material.set_shader_parameter("moss_normal", load(MOSS_NORMAL_PATH))
+		ground_material.set_shader_parameter("moss_roughness", load(MOSS_ROUGHNESS_PATH))
+		ground_material.set_shader_parameter("use_moss_pbr", 1.0)
+		has_ground_pbr = true
+	if ResourceLoader.exists("res://assets/environment/pbr/blossom_pond/stone_albedo.jpg"):
 		ground_material.set_shader_parameter("stone_albedo", load("res://assets/environment/pbr/blossom_pond/stone_albedo.jpg"))
 		ground_material.set_shader_parameter("stone_normal", load("res://assets/environment/pbr/blossom_pond/stone_normal.png"))
 		ground_material.set_shader_parameter("stone_roughness", load("res://assets/environment/pbr/blossom_pond/stone_roughness.png"))
+		has_ground_pbr = true
+	if has_ground_pbr:
 		ground_material.set_shader_parameter("use_pbr", 1.0)
 	_add_mesh(ground.commit(), ground_material, "LedgeGround")
 	_add_mesh(cliff.commit(), BlossomProps.cliff_material(), "Cliffs")

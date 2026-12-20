@@ -1,14 +1,19 @@
 // AAA Painted & Normal-Mapped Spirit Dragon Shader:
-// Samples 2K painted scale albedo, tangent-space normal map (for crisp 3D scale
-// highlights & stepped anime cel shading), and glowing scale-lip emission mask,
-// layered with scrolling head-to-tail energy flow and bright Fresnel rim glow.
+// Samples 4K armored dragon-scale PBR maps (albedo, tangent-space normal,
+// roughness, metallic) or 2K painted scale maps, tinted into a luminous
+// cyan/electric-blue spirit dragon palette with crisp 3D scale normal/specular
+// relief, stepped anime cel shading, scrolling energy flow, and Fresnel rim glow.
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_back, depth_draw_opaque, shadows_disabled, fog_disabled;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D emission_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D roughness_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D metallic_tex : filter_linear_mipmap, repeat_enable;
 uniform float use_textures = 0.0;
+uniform float use_pbr_scales = 0.0;
+uniform vec2 scale_uv = vec2(2.5, 2.5);
 
 uniform vec4 body_color : source_color = vec4(0.0, 0.78, 0.85, 1.0);
 uniform vec4 edge_color : source_color = vec4(0.75, 0.98, 1.0, 1.0);
@@ -18,9 +23,10 @@ uniform float scales = 42.0;
 uniform float fade = 1.0;
 
 void fragment() {
+	vec2 suv = use_pbr_scales > 0.5 ? UV * scale_uv : UV;
 	vec3 n_view = normalize(NORMAL);
 	if (use_textures > 0.5) {
-		vec3 nm = texture(normal_tex, UV).xyz * 2.0 - 1.0;
+		vec3 nm = texture(normal_tex, suv).xyz * 2.0 - 1.0;
 		n_view = normalize(TANGENT * nm.x + BINORMAL * nm.y + NORMAL * max(nm.z, 0.15));
 	}
 	float facing = clamp(abs(dot(n_view, VIEW)), 0.0, 1.0);
@@ -36,7 +42,28 @@ void fragment() {
 	float head_boost = mix(1.18, 0.82, smoothstep(0.0, 0.95, UV.x));
 
 	vec3 col;
-	if (use_textures > 0.5) {
+	if (use_textures > 0.5 && use_pbr_scales > 0.5) {
+		vec3 raw_albedo = texture(albedo_tex, suv).rgb;
+		float lum = dot(raw_albedo, vec3(0.299, 0.587, 0.114));
+		float plate = smoothstep(0.08, 0.62, lum);
+		float rough = clamp(texture(roughness_tex, suv).r, 0.08, 0.98);
+		float metal = clamp(texture(metallic_tex, suv).r, 0.0, 1.0);
+
+		// Remap 4K armored scale luminance into luminous cyan/electric-blue spirit palette.
+		vec3 deep_scale = mix(accent_color.rgb * 0.28, body_color.rgb * 0.24, 0.45);
+		vec3 lit_scale = mix(body_color.rgb * 0.78, edge_color.rgb * 0.92, plate * 0.35 + metal * 0.22);
+		col = mix(deep_scale, lit_scale, plate) * cel;
+
+		// Roughness/metallic-driven crisp specular glints across each 4K scale plate.
+		float spec_pow = mix(52.0, 12.0, rough);
+		float spec_pbr = pow(clamp(dot(n_view, half_v), 0.0, 1.0), spec_pow)
+				* mix(0.55, 1.45, 1.0 - rough * 0.65) * (0.75 + 0.65 * metal);
+		vec3 tex_em = texture(emission_tex, UV).rgb;
+		float seam_glow = (1.0 - plate) * 0.32 * flow;
+		col += tex_em * 0.85 * flow;
+		col += mix(body_color.rgb, edge_color.rgb, 0.45) * seam_glow;
+		col += mix(body_color.rgb, edge_color.rgb, 0.72) * (spec_pbr * 0.68 + rim * 1.65);
+	} else if (use_textures > 0.5) {
 		vec3 tex_col = texture(albedo_tex, UV).rgb;
 		vec3 tex_em = texture(emission_tex, UV).rgb;
 		col = tex_col * cel;
