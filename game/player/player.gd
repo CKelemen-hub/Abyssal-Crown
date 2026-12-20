@@ -353,6 +353,7 @@ func _land_hit(step: AttackStep) -> void:
 					var look := _vfx.mark_colors()
 					target_status.mark(step.mark_duration, look[0], look[1], look[2])
 	if in_stance:
+		Sfx.play(self, "res://assets/audio/sfx/slash_heavy.wav", -5.0)
 		var crimson := _vfx.color(&"blood", champion.accent_color)
 		var violet := _vfx.color(&"glow", champion.secondary_color)
 		InkSlash.spawn(get_parent(), global_position, facing, reach, arc,
@@ -362,6 +363,10 @@ func _land_hit(step: AttackStep) -> void:
 		if ultimate_tier >= 3 and _katana_slash_count % 3 == 0:
 			_crack_dimensional_rift(global_position + facing * (reach * 0.85))
 	else:
+		if champion.id == &"storm":
+			Sfx.play(self, "res://assets/audio/sfx/punch_whoosh.wav", -6.0)
+		else:
+			Sfx.play(self, "res://assets/audio/sfx/slash_light.wav", -6.0)
 		_vfx.attack(get_parent(), step, global_position, facing)
 		if champion.id == &"storm" and ultimate_tier >= 3:
 			_storm_attack_count += 1
@@ -370,6 +375,7 @@ func _land_hit(step: AttackStep) -> void:
 				DimensionalRift.spawn(get_parent(), global_position + facing * (reach * 0.85), facing,
 					3.4, RIFT_DURATION, STORM_RIFT_BLUE, STORM_RIFT_HOT, STORM_RIFT_VOID)
 	if hits > 0:
+		Sfx.play(self, "res://assets/audio/sfx/hit_impact.wav", -5.0)
 		mana.gain(champion.mana_on_hit * hits)
 		if charges and step.charge_gain > 0:
 			charges.gain(float(step.charge_gain))
@@ -379,6 +385,7 @@ func _land_hit(step: AttackStep) -> void:
 
 
 func _crack_dimensional_rift(rift_pos: Vector3) -> void:
+	Sfx.play(self, "res://assets/audio/sfx/lightning.wav", -5.0)
 	DimensionalRift.spawn(get_parent(), rift_pos, facing, 3.4, RIFT_DURATION)
 	var origin := rift_pos + Vector3.UP * 0.9
 	for target in MeleeArc.query(get_world_3d(), origin, facing, RIFT_BURST_RADIUS, 360.0, PhysicsLayers.ENEMY):
@@ -511,17 +518,26 @@ func _release_cast() -> void:
 	if not caster.release(_cast_slot, center, facing, get_parent()):
 		var reason := caster.blocked_reason(_cast_slot, center, facing, get_parent())
 		cast_failed.emit(_cast_slot, reason if not reason.is_empty() else "Not ready")
-	elif _cast_slot == ultimate_slot and champion.id == &"shadow" and ultimate_tier >= 2:
-		_katana_stance_left = KATANA_STANCE_DURATION
-		_katana_slash_count = 0
-		body.set_katana_stance(true)
-	elif _cast_slot == ultimate_slot and champion.id == &"storm" and ultimate_tier >= 3:
-		_spawn_storm_ultimate_rifts(global_position)
+	else:
+		if _cast_slot == ultimate_slot:
+			Sfx.play(self, "res://assets/audio/sfx/ultimate_trigger.wav", -4.0, 0.04)
+		elif champion.id == &"storm":
+			var storm_sfx := "res://assets/audio/sfx/thunder.wav" if _cast_slot == 1 else "res://assets/audio/sfx/lightning.wav"
+			Sfx.play(self, storm_sfx, -5.0)
+		else:
+			Sfx.play(self, "res://assets/audio/sfx/dark_cast.wav", -5.0)
+		if _cast_slot == ultimate_slot and champion.id == &"shadow" and ultimate_tier >= 2:
+			_katana_stance_left = KATANA_STANCE_DURATION
+			_katana_slash_count = 0
+			body.set_katana_stance(true)
+		elif _cast_slot == ultimate_slot and champion.id == &"storm" and ultimate_tier >= 3:
+			_spawn_storm_ultimate_rifts(global_position)
 
 
 ## Purely graphical for now: cracks open 3 to 5 electric-blue Dimensional Rifts around
 ## Susanoo's Twin Dragon Ascension ultimate (future systems hook: void suction).
 func _spawn_storm_ultimate_rifts(center: Vector3) -> void:
+	Sfx.play(self, "res://assets/audio/sfx/lightning.wav", -5.0)
 	var count := randi_range(3, 5)
 	for i in count:
 		var a := TAU * float(i) / float(count) + randf_range(-0.28, 0.28)
@@ -628,6 +644,7 @@ func _start_dash(move_dir: Vector3) -> void:
 	body.rest()
 	body.play_dash()
 	body.hide_charge()
+	Sfx.play(self, "res://assets/audio/sfx/dash.wav", -6.0)
 	_vfx.dash_start(get_parent(), self, global_position, global_position + _dash_dir * dash.distance, dash, _dash_effect_delay(dash))
 	# The dash's own effect (shadow remnant, updraft...) where it started.
 	if dash.start_effect:

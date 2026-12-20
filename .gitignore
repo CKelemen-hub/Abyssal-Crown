@@ -1,5 +1,6 @@
 # Godot's cache folder: rebuilt automatically, never commit it.
 .godot/
+art/audio_packs/
 
 # Exported game builds.
 /build/

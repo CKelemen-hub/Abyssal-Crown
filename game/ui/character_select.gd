@@ -18,6 +18,7 @@ var _dot_style: StyleBoxFlat
 var _selected_name: Label
 var _confirm: Button
 var _button_styles := {}
+var _ready_done := false
 
 
 func _ready() -> void:
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_confirm.focus_neighbor_top = _confirm.get_path_to(cards[0])
 
 	select_card(maxi(GameState.CHAMPIONS.find(GameState.champion), 0))
+	_ready_done = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -84,6 +86,8 @@ func select_card(index: int) -> void:
 	_selected_name.text = champion.display_name
 	_confirm.text = champion.select_confirm_text
 	_style_confirm(champion)
+	if _ready_done:
+		Sfx.play(self, "res://assets/audio/sfx/ui_click.wav", -6.0, 0.04)
 
 
 func selected_champion() -> ChampionData:
@@ -91,6 +95,8 @@ func selected_champion() -> ChampionData:
 
 
 func confirm() -> void:
+	if _ready_done:
+		Sfx.play(self, "res://assets/audio/sfx/ui_click.wav", -4.0, 0.04)
 	var champion := selected_champion()
 	champion_confirmed.emit(champion.id)
 	GameState.select(champion.id)
