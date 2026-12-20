@@ -10,8 +10,15 @@ extends Node3D
 const FRACTURE_SHADER := preload("res://core/feel/shaders/fracture.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const RIFT_FLIPBOOK_PATH := "res://assets/vfx/flipbooks/shadow_rift_4x4.png"
+const NEBULA_TEX_PATH := "res://assets/vfx/textures/starry_nebula/starry_nebula_albedo.png"
+const WORMHOLE_GLB_PATH := "res://assets/models/vfx/5th_dimension_wormhole_animated.glb"
 const OPEN_TIME := 0.14
 const CLOSE_TIME := 0.28
+
+static var _nebula_tex: Texture2D
+static var _nebula_checked := false
+static var _wormhole_scene: PackedScene
+static var _wormhole_checked := false
 
 var _duration := 3.0
 var _age := 0.0
@@ -19,10 +26,28 @@ var _length := 3.4
 var _violet := Color(0.68, 0.22, 1.0)
 var _hot := Color(0.95, 0.72, 1.0)
 var _materials: Array[ShaderMaterial] = []
+var _wormhole_pivot: Node3D
+var _wormhole_materials: Array[StandardMaterial3D] = []
 var _core_flare: Node3D
 var _light: OmniLight3D
 var _arc_timer := 0.0
 var _collapse_done := false
+
+
+static func _get_nebula_tex() -> Texture2D:
+	if not _nebula_checked:
+		_nebula_checked = true
+		if ResourceLoader.exists(NEBULA_TEX_PATH):
+			_nebula_tex = load(NEBULA_TEX_PATH) as Texture2D
+	return _nebula_tex
+
+
+static func _get_wormhole_scene() -> PackedScene:
+	if not _wormhole_checked:
+		_wormhole_checked = true
+		if ResourceLoader.exists(WORMHOLE_GLB_PATH):
+			_wormhole_scene = load(WORMHOLE_GLB_PATH) as PackedScene
+	return _wormhole_scene
 
 
 ## Spawns a jagged spatial rift hovering at chest height, oriented across `facing`.
@@ -64,6 +89,9 @@ func _build(void_col: Color) -> void:
 	_add_flare_quad(_core_flare, Vector2(0.38, 0.38), Color(1.0, 0.92, 1.0), 1.65)
 	_add_flare_quad(_core_flare, Vector2(_length * 0.68, 0.06), _hot, 1.4)
 	_add_flare_quad(_core_flare, Vector2(0.06, 0.65), _violet.lerp(Color.WHITE, 0.4), 1.25)
+
+	# 3b. Swirling 5th-dimension wormhole core mesh normalized to the rift's scale.
+	_add_wormhole_mesh(center)
 
 	# 4. Glowing violet floor cracks grounding the rift in the arena.
 	var cmat := FxKit.shader_material(CRACKS_SHADER, {
@@ -149,8 +177,104 @@ func _add_fissure(a: Vector3, b: Vector3, side: Vector3, width: float, slit: flo
 		"fade": 1.0,
 		"flash": 0.85,
 	})
+	var neb := _get_nebula_tex()
+	if neb != null:
+		mat.set_shader_parameter("nebula_tex", neb)
+		mat.set_shader_parameter("use_nebula", 1.0)
 	FxKit.mesh_node(self, FxKit.ribbon(pts, sides, width), mat)
 	_materials.append(mat)
+
+
+func _add_wormhole_mesh(center: Vector3) -> void:
+	var scene := _get_wormhole_scene()
+	if scene == null:
+		return
+	var inst := scene.instantiate() as Node3D
+	if inst == null:
+		return
+	_wormhole_pivot = Node3D.new()
+	_wormhole_pivot.position = center
+	_wormhole_pivot.scale = Vector3.ONE * 0.001
+	add_child(_wormhole_pivot)
+
+	var norm_holder := Node3D.new()
+	_wormhole_pivot.add_child(norm_holder)
+	norm_holder.add_child(inst)
+
+	var aabb := _compute_local_aabb(inst)
+	var max_extent := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
+	if max_extent > 0.0001:
+		var target_size := clampf(_length * 0.55, 0.9, 2.0)
+		var norm_scale := target_size / max_extent
+		norm_holder.scale = Vector3.ONE * norm_scale
+		norm_holder.position = -aabb.get_center() * norm_scale
+
+	_style_wormhole_tree(inst)
+
+
+func _compute_local_aabb(root: Node3D) -> AABB:
+	var combined := AABB()
+	var has_aabb := false
+	var stack: Array = [[root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var pair: Array = stack.pop_back()
+		var node: Node = pair[0]
+		var xform: Transform3D = pair[1]
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh != null:
+				var mesh_aabb := xform * mi.mesh.get_aabb()
+				if not has_aabb:
+					combined = mesh_aabb
+					has_aabb = true
+				else:
+					combined = combined.merge(mesh_aabb)
+		for child in node.get_children():
+			var child_xform := xform
+			if child is Node3D:
+				child_xform = xform * (child as Node3D).transform
+			stack.append([child, child_xform])
+	return combined
+
+
+func _style_wormhole_tree(root: Node) -> void:
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var surf_count := mi.mesh.get_surface_count() if mi.mesh != null else 0
+			for s in surf_count:
+				var src_mat := mi.get_active_material(s)
+				var mat := StandardMaterial3D.new()
+				if src_mat is StandardMaterial3D:
+					var std := src_mat as StandardMaterial3D
+					mat.albedo_texture = std.albedo_texture
+					mat.uv1_scale = std.uv1_scale
+					mat.uv1_offset = std.uv1_offset
+				mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+				mat.disable_fog = true
+				mat.emission_enabled = true
+				mat.emission = _violet
+				mat.emission_energy_multiplier = 1.4
+				mat.albedo_color = Color(_violet.r * 1.35, _violet.g * 1.35, _violet.b * 1.35, 0.72)
+				mi.set_surface_override_material(s, mat)
+				_wormhole_materials.append(mat)
+		elif node is AnimationPlayer:
+			var ap := node as AnimationPlayer
+			var anims := ap.get_animation_list()
+			if anims.size() > 0:
+				var anim := ap.get_animation(anims[0])
+				if anim != null:
+					anim.loop_mode = Animation.LOOP_LINEAR
+				ap.play(anims[0])
+		for child in node.get_children():
+			stack.append(child)
 
 
 func _add_flare_quad(holder: Node3D, quad_size: Vector2, col: Color, energy: float) -> void:
@@ -187,6 +311,15 @@ func _process(delta: float) -> void:
 
 	if _core_flare:
 		_core_flare.scale = Vector3.ONE * (rev * fade * pulse)
+	if _wormhole_pivot:
+		_wormhole_pivot.rotate_z(delta * 0.65)
+		_wormhole_pivot.rotate_y(delta * 0.25)
+		_wormhole_pivot.scale = Vector3.ONE * maxf(rev * fade, 0.001)
+		var w_vis := rev * fade * (0.9 + 0.1 * pulse)
+		var w_tint := _violet.lerp(_hot, clampf(opening_flash * 0.35, 0.0, 0.5))
+		for wmat in _wormhole_materials:
+			wmat.albedo_color = Color(w_tint.r * 1.35, w_tint.g * 1.35, w_tint.b * 1.35, 0.72 * w_vis)
+			wmat.emission = w_tint
 	if _light:
 		_light.light_energy = (2.8 * pulse + opening_flash * 2.0) * fade * rev
 

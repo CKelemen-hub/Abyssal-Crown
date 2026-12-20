@@ -6,6 +6,7 @@ extends Node3D
 ## StormSphere.spawn(parent, position, radius, colour, core, lightning)
 
 const SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
+const FORCE_FIELD_MODEL_PATH := "res://assets/models/vfx/force_field_animated.glb"
 ## An orb that is never slammed fades out after this long.
 const MAX_LIFE := 3.0
 
@@ -19,6 +20,7 @@ var _lightning := Color(0.0, 0.0, 0.0, 0.0)
 var _age := 0.0
 var _materials: Array[ShaderMaterial] = []
 var _shells: Array[Node3D] = []
+var _field_shell: Node3D
 var _core_material: StandardMaterial3D
 var _arc_timer := 0.0
 var _slamming := false
@@ -82,6 +84,39 @@ func _build() -> void:
 		FxKit.mesh_node(shell, sphere, mat)
 		_materials.append(mat)
 		_shells.append(shell)
+	if ResourceLoader.exists(FORCE_FIELD_MODEL_PATH):
+		var ff_scene: PackedScene = load(FORCE_FIELD_MODEL_PATH)
+		if ff_scene != null:
+			var ff_inst := ff_scene.instantiate()
+			if ff_inst is Node3D:
+				var ff_node := ff_inst as Node3D
+				var aabb := _merged_aabb(ff_node)
+				var max_dim := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
+				if max_dim > 0.001:
+					var norm := (_radius * 1.02 * 2.0) / max_dim
+					ff_node.position = -aabb.get_center() * norm
+					ff_node.scale = Vector3.ONE * norm
+				var ff_mat := FxKit.shader_material(SHADER, {
+					"color": _color,
+					"core_color": _core,
+					"energy": 0.95,
+					"core_energy": 1.65,
+					"slant": 0.4,
+					"rows": 5.0,
+					"streak_length": 2.2,
+					"scroll": 2.2,
+					"fade_low": 0.02,
+					"fade_high": 0.02,
+					"fresnel": 1.25,
+					"gaps": 0.55,
+					"fade": 1.0,
+					"seed": randf() * 10.0,
+				})
+				_override_material_recursive(ff_node, ff_mat)
+				_field_shell = Node3D.new()
+				_field_shell.add_child(ff_node)
+				add_child(_field_shell)
+				_materials.append(ff_mat)
 	_light = OmniLight3D.new()
 	_light.light_color = _color
 	_light.light_energy = 1.5
@@ -133,6 +168,8 @@ func _process(delta: float) -> void:
 		global_position = _anchor.global_transform * _anchor_offset
 	_shells[0].rotate_object_local(Vector3.UP, delta * 9.0)
 	_shells[1].rotate_object_local(Vector3(0.3, 1.0, 0.2).normalized(), -delta * 13.0)
+	if _field_shell:
+		_field_shell.rotate_object_local(Vector3(0.25, 1.0, -0.35).normalized(), delta * 5.5)
 	var charge := ease(clampf(_age / _charge_time, 0.0, 1.0), 0.5)
 	var wobble := 1.0 + sin(_age * 40.0) * 0.04
 	if not _slamming:
@@ -152,3 +189,38 @@ func _process(delta: float) -> void:
 			LightningArc.spawn(get_parent(), global_position + a * r, global_position + b * r, _lightning, 0.08, 0.035, r * 0.35)
 	if _age >= MAX_LIFE:
 		queue_free()
+
+
+static func _merged_aabb(root: Node3D) -> AABB:
+	var result := AABB()
+	var has_bounds := false
+	var stack: Array = [[root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var node: Node = item[0]
+		var xform: Transform3D = item[1]
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh != null:
+				var box: AABB = xform * mi.mesh.get_aabb()
+				if not has_bounds:
+					result = box
+					has_bounds = true
+				else:
+					result = result.merge(box)
+		for child in node.get_children():
+			var child_xform := xform
+			if child is Node3D:
+				child_xform = xform * (child as Node3D).transform
+			stack.append([child, child_xform])
+	return result
+
+
+static func _override_material_recursive(node: Node, mat: Material) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	for child in node.get_children():
+		_override_material_recursive(child, mat)

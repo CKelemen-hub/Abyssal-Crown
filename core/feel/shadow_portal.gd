@@ -8,6 +8,7 @@ extends Node3D
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const CIRCLE_SHADER := preload("res://core/feel/shaders/rune_circle.gdshader")
 const FLAME_SHADER := preload("res://core/feel/shaders/flame_column.gdshader")
+const BLACK_HOLE_MODEL_PATH := "res://assets/models/vfx/black_hole.glb"
 const GROW_TIME := 0.25
 const FADE_TIME := 0.45
 
@@ -16,6 +17,8 @@ var _age := 0.0
 var _circle_mat: ShaderMaterial
 var _flame_mats: Array[ShaderMaterial] = []
 var _cracks_mat: ShaderMaterial
+var _singularity_root: Node3D
+var _singularity_mats: Array[StandardMaterial3D] = []
 var _light: OmniLight3D
 
 
@@ -83,6 +86,29 @@ static func spawn(parent: Node, position: Vector3, radius: float, edge: Color, g
 		"seed": randf() * 10.0,
 	})
 	FxKit.mesh_node(fx, FxKit.floor_quad(radius * 2.4), fx._circle_mat)
+
+	# Flat rotating void singularity core at the portal base.
+	if ResourceLoader.exists(BLACK_HOLE_MODEL_PATH):
+		var bh_scene: PackedScene = load(BLACK_HOLE_MODEL_PATH)
+		if bh_scene != null:
+			var bh_inst := bh_scene.instantiate()
+			if bh_inst is Node3D:
+				var bh_node := bh_inst as Node3D
+				var aabb := _merged_aabb(bh_node)
+				var max_xz := maxf(aabb.size.x, aabb.size.z)
+				if max_xz > 0.001:
+					var norm := (radius * 1.15 * 2.0) / max_xz
+					var flat_y := norm * 0.08
+					var center := aabb.get_center()
+					bh_node.position = Vector3(-center.x * norm, -center.y * flat_y, -center.z * norm)
+					bh_node.scale = Vector3(norm, flat_y, norm)
+				var tint := edge.lerp(glow, 0.5)
+				_style_singularity(bh_node, tint, fx._singularity_mats)
+				fx._singularity_root = Node3D.new()
+				fx._singularity_root.position = Vector3(0.0, 0.04, 0.0)
+				fx._singularity_root.scale = Vector3.ONE * 0.01
+				fx._singularity_root.add_child(bh_node)
+				fx.add_child(fx._singularity_root)
 
 	# Outer dark-violet mist column + inner teal-edged shadow flame pillar.
 	for i in 2:
@@ -163,5 +189,70 @@ func _process(delta: float) -> void:
 		_circle_mat.set_shader_parameter("spin", _age * 0.65)
 	for fmat in _flame_mats:
 		fmat.set_shader_parameter("dissolve", clampf(1.0 - col_fade * grow, 0.0, 1.0))
+	if _singularity_root:
+		_singularity_root.rotation.y += delta * 1.85
+		var s := maxf(grow * lerpf(0.25, 1.0, fade), 0.001)
+		_singularity_root.scale = Vector3.ONE * s
+		for smat in _singularity_mats:
+			smat.albedo_color.a = 0.72 * grow * fade
 	if _age >= _duration:
 		queue_free()
+
+
+static func _merged_aabb(root: Node3D) -> AABB:
+	var result := AABB()
+	var has_bounds := false
+	var stack: Array = [[root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var node: Node = item[0]
+		var xform: Transform3D = item[1]
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh != null:
+				var box: AABB = xform * mi.mesh.get_aabb()
+				if not has_bounds:
+					result = box
+					has_bounds = true
+				else:
+					result = result.merge(box)
+		for child in node.get_children():
+			var child_xform := xform
+			if child is Node3D:
+				child_xform = xform * (child as Node3D).transform
+			stack.append([child, child_xform])
+	return result
+
+
+static func _style_singularity(node: Node, tint: Color, out_mats: Array[StandardMaterial3D]) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			for s in mi.mesh.get_surface_count():
+				var mat := _make_singularity_mat(mi.get_active_material(s), tint)
+				mi.set_surface_override_material(s, mat)
+				out_mats.append(mat)
+		else:
+			var mat := _make_singularity_mat(mi.material_override, tint)
+			mi.material_override = mat
+			out_mats.append(mat)
+	for child in node.get_children():
+		_style_singularity(child, tint, out_mats)
+
+
+static func _make_singularity_mat(src: Material, tint: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	if src is BaseMaterial3D:
+		var bsrc := src as BaseMaterial3D
+		if bsrc.albedo_texture != null:
+			mat.albedo_texture = bsrc.albedo_texture
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.disable_fog = true
+	mat.albedo_color = Color(tint.r * 1.35, tint.g * 1.35, tint.b * 1.35, 0.72)
+	return mat

@@ -8,6 +8,7 @@ const SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const SWIRL_SHADER := preload("res://core/feel/shaders/floor_swirl.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const VORTEX_FLIPBOOK_PATH := "res://assets/vfx/flipbooks/storm_vortex_4x4.png"
+const ACCRETION_MODEL_PATH := "res://assets/models/vfx/black_hole_feeding.glb"
 const GROW_TIME := 0.18
 const FADE_TIME := 0.3
 
@@ -19,6 +20,8 @@ var _core := Color.WHITE
 var _lightning := Color(0.0, 0.0, 0.0, 0.0)
 var _materials: Array[ShaderMaterial] = []
 var _shells: Array[Node3D] = []
+var _accretion_root: Node3D
+var _accretion_mats: Array[StandardMaterial3D] = []
 var _orbiters: Node3D
 var _light: OmniLight3D
 var _arc_timer := 0.0
@@ -80,6 +83,25 @@ static func spawn(parent: Node, center: Vector3, radius: float, duration: float,
 	fx._materials.append(cracks)
 	if ResourceLoader.exists(VORTEX_FLIPBOOK_PATH):
 		FlipbookBurst.spawn_floor(parent, center, load(VORTEX_FLIPBOOK_PATH), radius * 2.1, fx._duration, color.lerp(Color.WHITE, 0.3), 1.05, true)
+	# Rotating accretion-disk core inside the vortex.
+	if ResourceLoader.exists(ACCRETION_MODEL_PATH):
+		var bh_scene: PackedScene = load(ACCRETION_MODEL_PATH)
+		if bh_scene != null:
+			var bh_inst := bh_scene.instantiate()
+			if bh_inst is Node3D:
+				var bh_node := bh_inst as Node3D
+				var aabb := _merged_aabb(bh_node)
+				var max_dim := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
+				if max_dim > 0.001:
+					var norm := (radius * 0.9 * 2.0) / max_dim
+					bh_node.position = -aabb.get_center() * norm
+					bh_node.scale = Vector3.ONE * norm
+				var tint := color.lerp(core, 0.3)
+				_style_accretion(bh_node, tint, fx._accretion_mats)
+				fx._accretion_root = Node3D.new()
+				fx._accretion_root.position = Vector3(0.0, 0.15, 0.0)
+				fx._accretion_root.add_child(bh_node)
+				fx.add_child(fx._accretion_root)
 	# Two orbiting lightning-serpent wind ribbons circling inside the dome.
 	fx._orbiters = Node3D.new()
 	fx.add_child(fx._orbiters)
@@ -156,11 +178,15 @@ func _process(delta: float) -> void:
 	_shells[1].rotation.y -= delta * 6.0
 	if _orbiters:
 		_orbiters.rotation.y -= delta * 7.5
+	if _accretion_root:
+		_accretion_root.rotation.y -= delta * 4.2
 	var grow := ease(clampf(_age / GROW_TIME, 0.0, 1.0), 0.3)
 	var fade := 1.0 - clampf((_age - (_duration - FADE_TIME)) / FADE_TIME, 0.0, 1.0)
 	scale = Vector3(lerpf(0.3, 1.0, grow), lerpf(0.2, 1.0, grow), lerpf(0.3, 1.0, grow))
 	for mat in _materials:
 		mat.set_shader_parameter("fade", fade * grow)
+	for amat in _accretion_mats:
+		amat.albedo_color.a = 0.62 * fade * grow
 	_light.light_energy = lerpf(_light.light_energy, 1.2 * fade, 0.2)
 	if _lightning.a > 0.0 and fade > 0.3:
 		_arc_timer -= delta
@@ -186,3 +212,62 @@ func _fork() -> void:
 	var to := c + Vector3(cos(b) * r, randf_range(0.1, 0.5), sin(b) * r)
 	LightningArc.spawn(get_parent(), from, to, _lightning, 0.1, 0.05, 0.3)
 	_light.light_energy = 3.0
+
+
+static func _merged_aabb(root: Node3D) -> AABB:
+	var result := AABB()
+	var has_bounds := false
+	var stack: Array = [[root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var node: Node = item[0]
+		var xform: Transform3D = item[1]
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh != null:
+				var box: AABB = xform * mi.mesh.get_aabb()
+				if not has_bounds:
+					result = box
+					has_bounds = true
+				else:
+					result = result.merge(box)
+		for child in node.get_children():
+			var child_xform := xform
+			if child is Node3D:
+				child_xform = xform * (child as Node3D).transform
+			stack.append([child, child_xform])
+	return result
+
+
+static func _style_accretion(node: Node, tint: Color, out_mats: Array[StandardMaterial3D]) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			for s in mi.mesh.get_surface_count():
+				var mat := _make_accretion_mat(mi.get_active_material(s), tint)
+				mi.set_surface_override_material(s, mat)
+				out_mats.append(mat)
+		else:
+			var mat := _make_accretion_mat(mi.material_override, tint)
+			mi.material_override = mat
+			out_mats.append(mat)
+	for child in node.get_children():
+		_style_accretion(child, tint, out_mats)
+
+
+static func _make_accretion_mat(src: Material, tint: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	if src is BaseMaterial3D:
+		var bsrc := src as BaseMaterial3D
+		if bsrc.albedo_texture != null:
+			mat.albedo_texture = bsrc.albedo_texture
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.disable_fog = true
+	mat.albedo_color = Color(tint.r * 1.15, tint.g * 1.15, tint.b * 1.15, 0.62)
+	return mat

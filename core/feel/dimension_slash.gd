@@ -8,6 +8,10 @@ extends Node3D
 const FRACTURE_SHADER := preload("res://core/feel/shaders/fracture.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const RIBBON_SHADER := preload("res://core/feel/shaders/ink_ribbon.gdshader")
+const NEBULA_TEX_PATH := "res://assets/vfx/textures/starry_nebula/starry_nebula_albedo.png"
+
+static var _nebula_tex: Texture2D
+static var _nebula_checked := false
 
 var _materials: Array[ShaderMaterial] = []
 var _age := 0.0
@@ -19,6 +23,16 @@ var _flashed := false
 var _end_point := Vector3.ZERO
 var _glow := Color.WHITE
 var _lightning := Color.WHITE
+
+
+static func _bind_nebula(mat: ShaderMaterial) -> void:
+	if not _nebula_checked:
+		_nebula_checked = true
+		if ResourceLoader.exists(NEBULA_TEX_PATH):
+			_nebula_tex = load(NEBULA_TEX_PATH) as Texture2D
+	if _nebula_tex != null:
+		mat.set_shader_parameter("nebula_tex", _nebula_tex)
+		mat.set_shader_parameter("use_nebula", 1.0)
 
 
 ## Expanding dark-teal/violet draw ring at the caster's feet on katana draw.
@@ -96,6 +110,7 @@ static func cut(parent: Node, from: Vector3, to: Vector3, edge: Color, glow: Col
 		"fade": 1.0,
 		"flash": 0.0,
 	})
+	_bind_nebula(mat)
 	FxKit.mesh_node(fx, FxKit.ribbon(points, sides, 0.72), mat)
 	fx._materials.append(mat)
 
@@ -111,6 +126,7 @@ static func cut(parent: Node, from: Vector3, to: Vector3, edge: Color, glow: Col
 		"fade": 0.75,
 		"flash": 0.0,
 	})
+	_bind_nebula(accent_mat)
 	var offset_pts := PackedVector3Array()
 	for p in points:
 		offset_pts.append(p + flat_side * 0.14 + Vector3.UP * 0.08)
@@ -151,6 +167,7 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 			"fade": 1.0,
 			"flash": 0.7,
 		})
+		_bind_nebula(fmat)
 		FxKit.mesh_node(fx, FxKit.ribbon(pts, sides, 0.85), fmat)
 		fx._materials.append(fmat)
 
@@ -168,6 +185,7 @@ static func shatter(parent: Node, center: Vector3, edge: Color, glow: Color,
 			"fade": 0.9,
 			"flash": 0.8,
 		})
+		_bind_nebula(amat)
 		FxKit.mesh_node(fx, FxKit.ribbon(air_pts, air_sides, 0.42), amat)
 		fx._materials.append(amat)
 

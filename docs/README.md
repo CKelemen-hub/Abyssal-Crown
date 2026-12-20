@@ -7,7 +7,7 @@ what waits for the user). Then read the docs your task needs, and `board.md`
 before you write anything. Claude and Gemini both work in this folder: update
 `CLAUDE.md` (Current state) and this index before you stop.
 
-> **Latest handover (2026-12-20 14:49, Gemini):** Installed `addons/blendkit/`, extracted/imported 7 new 4K PBR packs, and upgraded Storm Dragon VFX (`armored_dragon_scales`), Blossom Pond (`forest_moss`/`dry_grass`), Hollow Abyss map shaders (triplanar 4K stone normals/roughness/moss), and all 16 Hollow Abyss prop GLBs with box-projected PBR textures; also generated all 5 `CS-01` Start → End keyframe pairs (`art/cutscenes/keyframes/`). Visually inspected in Blender + Godot Hollow Abyss 4K tour; smoke test passes **30/30 steps**. Committed locally on `main` (not pushed); `SW-2` remains untouched waiting on `SW-G2`.
+> **Latest handover (2026-12-20 15:24, Gemini):** Wired Blendkit cosmic/VFX assets into `core/feel/` and `core/combat/` (`starry_nebula_albedo.png` + `5th_dimension_wormhole_animated.glb` in `DimensionalRift`/`DimensionSlash`/`fracture.gdshader`, `black_hole.glb` in `ShadowPortal`, `black_hole_feeding.glb` in `VortexDome`, `force_field_animated.glb` in `StormSphere`, `lightning_arrow.glb` + `fiery_reentry_trail_animated.glb` in `Projectile`). Earlier today: installed `addons/blendkit/`, upgraded Storm Dragon VFX, Blossom Pond, Hollow Abyss map shaders, and all 16 Hollow Abyss prop GLBs to 4K PBR, and generated all 5 `CS-01` Start → End keyframe pairs. Smoke test passes **30/30 steps**. Committed locally on `main` (not pushed); `SW-2` remains untouched waiting on `SW-G2`.
 
 | Doc | Settles | Who edits |
 |---|---|---|
