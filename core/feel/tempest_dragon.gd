@@ -1,12 +1,13 @@
 class_name TempestDragon
 extends Node3D
 ## Effect 10 (Twin Dragon Ascension): swirling blossom-petal wind takeoff, then
-## a blinding sky-to-ground lightning strike, a coiled translucent energy storm
+## a blinding sky-to-ground lightning strike, a coiled solid-armored storm
 ## dragon rising out of a huge electrified vortex, and lingering storm winds.
 ## Purely visual: leap movement and vortex pull/damage stay in Leap and Vortex.
 
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
 const DRAGON_MODEL_PATH := "res://assets/models/vfx/storm_dragon_coiled.glb"
+const LIGHTNING_ARROW_MODEL_PATH := "res://assets/models/vfx/lightning_arrow.glb"
 const DRAGON_SCALE_ALBEDO_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_albedo.png"
 const DRAGON_SCALE_NORMAL_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_normal-ogl.png"
 const DRAGON_SCALE_ROUGHNESS_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_roughness.png"
@@ -33,6 +34,7 @@ var _spin_speeds: Array[float] = []
 var _materials: Array[ShaderMaterial] = []
 var _light: OmniLight3D
 var _arc_timer := 0.0
+var _arrow_burst_step := 0
 
 
 ## Takeoff wind vortex + swirling blossom petals when the caster leaps upward.
@@ -46,6 +48,7 @@ static func takeoff(parent: Node, center: Vector3, radius: float, color: Color, 
 		var a := TAU * i / 3.0 + randf()
 		var p := center + Vector3(cos(a) * radius * 0.7, 0.2, sin(a) * radius * 0.7)
 		LightningArc.spawn(parent, p, p + Vector3(0.0, 3.2, 0.0), lightning, 0.16, 0.07, 0.28)
+		_spawn_lightning_arrow(parent, p, p + Vector3(cos(a) * 0.9, 4.2, sin(a) * 0.9), lightning, 0.75, 0.28)
 
 
 ## Landing impact: sky-to-ground lightning flash, coiled rising storm dragon,
@@ -74,6 +77,15 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 		var a := TAU * i / 6.0 + randf_range(-0.2, 0.2)
 		var g := ground + Vector3(cos(a), 0.0, sin(a)) * randf_range(_radius * 0.22, _radius * 0.65)
 		LightningArc.spawn(parent, g + Vector3(randf_range(-1.2, 1.2), 10.5, randf_range(-1.2, 1.2)), g, _lightning, 0.22, 0.12, 0.55)
+		var radial_dir := Vector3(cos(a), randf_range(0.18, 0.42), sin(a)).normalized()
+		var burst_from := ground + Vector3(0.0, 0.85, 0.0) + radial_dir * 0.4
+		var burst_to := burst_from + radial_dir * (_radius * randf_range(0.85, 1.25))
+		_spawn_lightning_arrow(parent, burst_from, burst_to, _lightning, clampf(_radius * 0.19, 0.85, 1.55), randf_range(0.26, 0.42))
+	for i in 3:
+		var a := TAU * i / 3.0 + randf_range(-0.25, 0.25)
+		var impact_pt := ground + Vector3(cos(a), 0.0, sin(a)) * (_radius * 0.28)
+		var sky_pt := impact_pt + Vector3(randf_range(-0.8, 0.8), 9.5, randf_range(-0.8, 0.8))
+		_spawn_lightning_arrow(parent, sky_pt, impact_pt + Vector3.UP * 0.3, core.lerp(_lightning, 0.45), 1.35, 0.24)
 	BurstEffect.ring(parent, ground, _radius * 0.95, color, 0.35)
 	BurstEffect.ring(parent, ground + Vector3.UP * 0.06, _radius * 1.25, accent.lerp(core, 0.5), 0.48)
 	BurstEffect.ball(parent, ground + Vector3.UP * 1.2, 1.1, core, 0.22)
@@ -284,7 +296,74 @@ func _vortex_fork() -> void:
 	var from := c + Vector3(cos(a) * r * 0.45, randf_range(1.6, 3.6), sin(a) * r * 0.45)
 	var to := c + Vector3(cos(b) * r, randf_range(0.15, 0.8), sin(b) * r)
 	LightningArc.spawn(get_parent(), from, to, _lightning, 0.12, 0.065, 0.35)
+	_arrow_burst_step += 1
+	if _arrow_burst_step % 2 == 0:
+		var out_dir := Vector3(cos(a), randf_range(-0.15, 0.45), sin(a)).normalized()
+		var bolt_from := c + Vector3(cos(a) * _radius * 0.22, randf_range(0.8, 2.8), sin(a) * _radius * 0.22)
+		var bolt_to := bolt_from + out_dir * (_radius * randf_range(0.65, 1.05))
+		_spawn_lightning_arrow(get_parent(), bolt_from, bolt_to, _lightning, clampf(_radius * 0.15, 0.7, 1.25), randf_range(0.2, 0.32))
 	_light.light_energy = 4.2
+
+
+static func _spawn_lightning_arrow(parent: Node, from_pos: Vector3, to_pos: Vector3,
+		bolt_color: Color, bolt_scale: float, duration: float) -> void:
+	if parent == null or not ResourceLoader.exists(LIGHTNING_ARROW_MODEL_PATH):
+		return
+	var scene: PackedScene = load(LIGHTNING_ARROW_MODEL_PATH)
+	if scene == null:
+		return
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return
+	var arrow := inst as Node3D
+	_style_lightning_arrow(arrow, bolt_color, 3.0)
+	arrow.rotation = Vector3(0.0, PI, randf() * TAU)
+	var holder := Node3D.new()
+	holder.add_child(arrow)
+	parent.add_child(holder)
+	holder.global_position = from_pos
+	holder.scale = Vector3(bolt_scale, bolt_scale, bolt_scale * 1.15)
+	var dir := to_pos - from_pos
+	if dir.length_squared() > 0.0001:
+		var dn := dir.normalized()
+		var up := Vector3.FORWARD if absf(dn.dot(Vector3.UP)) > 0.98 else Vector3.UP
+		holder.look_at(to_pos, up)
+	var life := maxf(duration, 0.08)
+	var tween := holder.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(holder, "global_position", to_pos, life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(holder, "scale", Vector3(bolt_scale * 0.25, bolt_scale * 0.25, bolt_scale * 1.35), life).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(holder.queue_free)
+
+
+static func _style_lightning_arrow(node: Node, bolt_color: Color, energy: float = 3.0) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		if mi.mesh != null:
+			for s in mi.mesh.get_surface_count():
+				var src := mi.get_active_material(s)
+				if src == null:
+					src = mi.mesh.surface_get_material(s)
+				var mat := StandardMaterial3D.new()
+				mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+				mat.albedo_color = bolt_color
+				mat.emission_enabled = true
+				mat.emission = bolt_color
+				mat.emission_energy_multiplier = energy
+				if src is StandardMaterial3D:
+					var std := src as StandardMaterial3D
+					if std.albedo_texture != null:
+						mat.albedo_texture = std.albedo_texture
+						mat.emission_texture = std.albedo_texture
+				mi.set_surface_override_material(s, mat)
+	for child in node.get_children():
+		_style_lightning_arrow(child, bolt_color, energy)
 
 
 static func _apply_material_recursive(node: Node, mat: Material) -> void:

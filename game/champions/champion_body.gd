@@ -38,6 +38,8 @@ var _katana_back_socket: Node3D
 var _katana_hand_socket: Node3D
 var _katana_aura: WeaponAura
 var _katana_stance := false
+var _dagger_nodes: Array[Node3D] = []
+var _katana_materials: Array[StandardMaterial3D] = []
 var _pose: StringName = &""
 var _storm_sphere: StormSphere
 
@@ -146,7 +148,9 @@ func play_attack(step: AttackStep, speed: float = 1.0) -> void:
 	if _anim != null and not _dead:
 		var clip := ""
 		if champion != null and champion.body_style == &"shadow":
-			if _anim.has_animation("attack_daggers"):
+			if _katana_stance and _anim.has_animation("attack_katana"):
+				clip = "attack_katana"
+			elif _anim.has_animation("attack_daggers"):
 				clip = "attack_daggers"
 		elif champion != null and champion.body_style == &"storm":
 			if step.motion == AttackStep.Motion.SPIN and _anim.has_animation("attack_kick"):
@@ -309,13 +313,41 @@ func _vfx_severance_draw() -> void:
 	_move_katana(Transform3D(Basis.from_euler(Vector3(deg_to_rad(90.0), 0.0, 0.0)), Vector3(0.35, 1.1, -0.9)), 0.08)
 
 
-## Tier 2+ Void Katana Stance: keeps the infused katana drawn in hand after Void Severance.
-func set_katana_stance(active: bool) -> void:
-	_katana_stance = active
-	if active:
+## Draws or sheathes Veyrath's Void Katana (safe no-op for non-shadow champions).
+func set_katana_drawn(drawn: bool) -> void:
+	if champion == null or champion.body_style != &"shadow":
+		return
+	_katana_stance = drawn
+	_set_daggers_visible(not drawn)
+	_set_katana_emissive(drawn)
+	if drawn:
 		_vfx_severance_draw()
 	else:
 		_vfx_severance_sheathe()
+
+
+## Tier 2+ Void Katana Stance: keeps the infused katana drawn in hand after Void Severance.
+func set_katana_stance(active: bool) -> void:
+	set_katana_drawn(active)
+
+
+func _set_daggers_visible(show: bool) -> void:
+	for w in _weapons:
+		if is_instance_valid(w):
+			w.visible = show
+	for d in _dagger_nodes:
+		if is_instance_valid(d):
+			d.visible = show
+
+
+func _set_katana_emissive(active: bool) -> void:
+	for mat in _katana_materials:
+		if mat == null:
+			continue
+		mat.emission_enabled = active
+		if active:
+			mat.emission = Color(0.88, 0.16, 0.46)
+			mat.emission_energy_multiplier = 1.85
 
 
 func _vfx_severance_sheathe() -> void:
@@ -412,6 +444,7 @@ func _build_from_model() -> void:
 		spirit.anchor = self
 		add_child(spirit)
 	elif champion.body_style == &"shadow":
+		_collect_dagger_nodes(_model_root)
 		_attach_shadow_katana()
 
 
@@ -453,6 +486,33 @@ func _attach_shadow_katana() -> void:
 
 	_katana_aura = WeaponAura.attach(_katana, Vector3(0.0, 0.18, 0.0), Vector3(0.0, 1.02, 0.05),
 		Color(1.0, 0.14, 0.26), Color(0.08, 0.02, 0.04, 0.8), false)
+	_collect_katana_materials(_katana)
+
+
+func _collect_dagger_nodes(node: Node) -> void:
+	if node == null:
+		return
+	if node is Node3D and node != _model_root and String(node.name).to_lower().contains("dagger"):
+		_dagger_nodes.append(node as Node3D)
+		return
+	for child in node.get_children():
+		_collect_dagger_nodes(child)
+
+
+func _collect_katana_materials(node: Node) -> void:
+	if node == null:
+		return
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh != null:
+			for s in mi.mesh.get_surface_count():
+				var src := mi.get_active_material(s)
+				if src is StandardMaterial3D:
+					var dup := src.duplicate() as StandardMaterial3D
+					mi.set_surface_override_material(s, dup)
+					_katana_materials.append(dup)
+	for child in node.get_children():
+		_collect_katana_materials(child)
 
 
 static func _find_skeleton(node: Node) -> Skeleton3D:

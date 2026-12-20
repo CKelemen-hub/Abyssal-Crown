@@ -11,6 +11,7 @@ const WIND_SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const CRACKS_SHADER := preload("res://core/feel/shaders/floor_cracks.gdshader")
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
 const HEAD_MODEL_PATH := "res://assets/models/vfx/storm_dragon_head.glb"
+const LIGHTNING_ARROW_MODEL_PATH := "res://assets/models/vfx/lightning_arrow.glb"
 const DRAGON_SCALE_ALBEDO_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_albedo.png"
 const DRAGON_SCALE_NORMAL_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_normal-ogl.png"
 const DRAGON_SCALE_ROUGHNESS_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_roughness.png"
@@ -145,8 +146,14 @@ func _build(accent: Color) -> void:
 	_light.position = Vector3(0.0, BEAM_HEIGHT + 0.6, -_length * 0.45)
 	add_child(_light)
 
-	# Muzzle flash + rising cyan embers along the corridor.
+	# Muzzle flash + initial volley of 3D lightning_arrow.glb bolts + rising cyan embers.
 	BurstEffect.ball(get_parent(), global_transform * Vector3(0.0, BEAM_HEIGHT, -0.3), _width * 1.1, _core, 0.22)
+	for i in 3:
+		var ang := TAU * i / 3.0 + randf_range(-0.3, 0.3)
+		var radial := Vector3(cos(ang) * _width * 0.28, sin(ang) * _width * 0.22, 0.0)
+		var bolt_from := global_transform * (Vector3(0.0, BEAM_HEIGHT, -0.5) + radial)
+		var bolt_to := global_transform * (Vector3(0.0, BEAM_HEIGHT, -_length) + radial * 1.25)
+		_spawn_lightning_arrow(get_parent(), bolt_from, bolt_to, _lightning, clampf(_width * 0.72, 0.7, 1.55), randf_range(0.18, 0.28))
 	var embers := FxKit.Burst.new()
 	embers.amount = 26
 	embers.lifetime = _duration + minf(_ground_duration, 1.4)
@@ -292,6 +299,70 @@ func _beam_bolt() -> void:
 	var a := global_transform * Vector3(randf_range(-0.3, 0.3) * _width, BEAM_HEIGHT + randf_range(-0.25, 0.25), -0.3)
 	var b := global_transform * Vector3(randf_range(-0.35, 0.35) * _width, BEAM_HEIGHT + randf_range(-0.25, 0.25), -_length)
 	LightningArc.spawn(get_parent(), a, b, _lightning, 0.1, 0.07, _width * 0.45)
+	var bolt_from := global_transform * Vector3(randf_range(-0.32, 0.32) * _width, BEAM_HEIGHT + randf_range(-0.22, 0.22), -0.6)
+	var bolt_to := global_transform * Vector3(randf_range(-0.4, 0.4) * _width, BEAM_HEIGHT + randf_range(-0.28, 0.28), -_length)
+	_spawn_lightning_arrow(get_parent(), bolt_from, bolt_to, _lightning, clampf(_width * 0.65, 0.65, 1.4), randf_range(0.16, 0.24))
+
+
+static func _spawn_lightning_arrow(parent: Node, from_pos: Vector3, to_pos: Vector3,
+		bolt_color: Color, bolt_scale: float, duration: float) -> void:
+	if parent == null or not ResourceLoader.exists(LIGHTNING_ARROW_MODEL_PATH):
+		return
+	var scene: PackedScene = load(LIGHTNING_ARROW_MODEL_PATH)
+	if scene == null:
+		return
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return
+	var arrow := inst as Node3D
+	_style_lightning_arrow(arrow, bolt_color, 3.0)
+	arrow.rotation = Vector3(0.0, PI, randf() * TAU)
+	var holder := Node3D.new()
+	holder.add_child(arrow)
+	parent.add_child(holder)
+	holder.global_position = from_pos
+	holder.scale = Vector3(bolt_scale, bolt_scale, bolt_scale * 1.45)
+	var dir := to_pos - from_pos
+	if dir.length_squared() > 0.0001:
+		var dn := dir.normalized()
+		var up := Vector3.FORWARD if absf(dn.dot(Vector3.UP)) > 0.98 else Vector3.UP
+		holder.look_at(to_pos, up)
+	var life := maxf(duration, 0.08)
+	var tween := holder.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(holder, "global_position", to_pos, life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(holder, "scale", Vector3(bolt_scale * 0.25, bolt_scale * 0.25, bolt_scale * 1.65), life).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(holder.queue_free)
+
+
+static func _style_lightning_arrow(node: Node, bolt_color: Color, energy: float = 3.0) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		if mi.mesh != null:
+			for s in mi.mesh.get_surface_count():
+				var src := mi.get_active_material(s)
+				if src == null:
+					src = mi.mesh.surface_get_material(s)
+				var mat := StandardMaterial3D.new()
+				mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+				mat.albedo_color = bolt_color
+				mat.emission_enabled = true
+				mat.emission = bolt_color
+				mat.emission_energy_multiplier = energy
+				if src is StandardMaterial3D:
+					var std := src as StandardMaterial3D
+					if std.albedo_texture != null:
+						mat.albedo_texture = std.albedo_texture
+						mat.emission_texture = std.albedo_texture
+				mi.set_surface_override_material(s, mat)
+	for child in node.get_children():
+		_style_lightning_arrow(child, bolt_color, energy)
 
 
 func _ground_spark() -> void:

@@ -24,6 +24,7 @@ var _hits := 0
 var _hit_ids := {}
 var _trail_timer := 0.0
 var _trail_mesh: SphereMesh
+var _arrow_pivot: Node3D
 var _wake_visual: Node3D
 var _query_shape := SphereShape3D.new()
 var _done := false
@@ -95,6 +96,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	global_position = to
+	if _arrow_pivot != null:
+		_arrow_pivot.rotation.z += delta * 12.0
 	if _wake_visual != null:
 		_wake_visual.rotate_y(delta * 5.0)
 	_travelled += step
@@ -121,18 +124,20 @@ func _build_arrow_visual() -> bool:
 	if max_axis <= 0.0001:
 		arrow.queue_free()
 		return false
-	var target_len := _radius * 2.8
+	var target_len := _radius * 3.4
 	var s := target_len / max_axis
-	arrow.scale = Vector3.ONE * s
-	arrow.position = -aabb.get_center() * s
-	var mat := Glow.material(ctx.color, 2.0, 0.88)
-	_apply_vfx_material(arrow, mat)
+	var lateral := s * 0.82
+	arrow.scale = Vector3(lateral, lateral, s)
+	var center := aabb.get_center()
+	arrow.position = Vector3(-center.x * lateral, -center.y * lateral, -center.z * s)
+	_apply_vfx_material(arrow, ctx.color, 2.8, 0.88)
 
 	# Model head points along +Z and tail trails along -Z; flip 180 deg so head leads -Z.
 	var pivot := Node3D.new()
 	pivot.rotation.y = PI
 	pivot.add_child(arrow)
 	add_child(pivot)
+	_arrow_pivot = pivot
 	return true
 
 
@@ -170,8 +175,7 @@ func _build_fast_wake() -> void:
 	wake.scale = Vector3(lateral, s, lateral)
 	var center := aabb.get_center()
 	wake.position = Vector3(-center.x * lateral, -center.y * s, -center.z * lateral)
-	var mat := Glow.material(ctx.color, 1.4, 0.55)
-	_apply_vfx_material(wake, mat)
+	_apply_vfx_material(wake, ctx.color, 2.0, 0.55)
 
 	# Wake mesh nose is along +Y and plume trails along -Y; pitch -90 deg so plume trails +Z.
 	var pivot := Node3D.new()
@@ -221,13 +225,40 @@ static func _compute_mesh_aabb(root: Node3D) -> AABB:
 	return combined
 
 
-static func _apply_vfx_material(root: Node, mat: Material) -> void:
+static func _apply_vfx_material(root: Node, color: Color, energy: float, alpha: float) -> void:
 	if root is MeshInstance3D:
 		var mi := root as MeshInstance3D
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.material_override = mat
+		if mi.mesh != null:
+			var fallback: Material = null
+			for s in range(mi.mesh.get_surface_count()):
+				var src := mi.get_active_material(s)
+				if src == null:
+					src = mi.mesh.surface_get_material(s)
+				if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture != null:
+					var src_mat := src as BaseMaterial3D
+					var mat := StandardMaterial3D.new()
+					mat.albedo_texture = src_mat.albedo_texture
+					var tint := color.lerp(Color.WHITE, 0.35)
+					tint.a = alpha
+					mat.albedo_color = tint
+					mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+					mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+					mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+					mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+					mat.disable_fog = true
+					mat.emission_enabled = true
+					mat.emission_texture = src_mat.albedo_texture
+					mat.emission = color
+					mat.emission_energy_multiplier = energy
+					mi.set_surface_override_material(s, mat)
+				else:
+					if fallback == null:
+						fallback = Glow.material(color, energy, alpha)
+					mi.set_surface_override_material(s, fallback)
 	for child in root.get_children():
-		_apply_vfx_material(child, mat)
+		_apply_vfx_material(child, color, energy, alpha)
 
 
 func _burst(size: float) -> void:

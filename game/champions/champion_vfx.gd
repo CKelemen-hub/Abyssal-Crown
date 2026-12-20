@@ -45,6 +45,39 @@ func attack(parent: Node, step: AttackStep, floor_origin: Vector3, facing: Vecto
 			SlashEffect.spawn(parent, floor_origin + Vector3.UP * 0.9, facing, step.reach, step.arc_degrees, champion.primary_color)
 
 
+## Void Katana Sword Slash (active during Veyrath's Ultimate stance):
+## wide crimson-violet crescent + starry-nebula DimensionalRift + DimensionSlash space cut.
+func katana_slash(parent: Node, step: AttackStep, floor_origin: Vector3, facing: Vector3) -> void:
+	var dir := FxKit.flat(facing)
+	var slash_reach := step.reach * 1.45
+	var slash_arc := maxf(step.arc_degrees, 155.0)
+	var ink := color(&"ink", champion.base_color)
+	var violet := color(&"glow", champion.secondary_color)
+	var crimson := color(&"blood", champion.accent_color)
+	var edge := crimson.lerp(violet, 0.35)
+	var hot := crimson.lerp(Color.WHITE, 0.45)
+
+	InkSlash.spawn(parent, floor_origin, dir, slash_reach, slash_arc,
+		ink, edge, 0.36, Color(violet, 0.45), crimson,
+		step.vfx_mirror, 0.98, violet)
+
+	var rift_pos := floor_origin + dir * (slash_reach * 0.72)
+	DimensionalRift.spawn(parent, rift_pos, dir, maxf(slash_reach * 0.9, 2.6), 1.6,
+		violet, hot, Color(0.04, 0.01, 0.10, 0.98))
+
+	var side := dir.cross(Vector3.UP).normalized()
+	if side.length() < 0.1:
+		side = Vector3.RIGHT
+	var half_chord := slash_reach * 0.78
+	var from_pt := rift_pos - side * half_chord
+	var to_pt := rift_pos + side * half_chord
+	if step.vfx_mirror:
+		var tmp := from_pt
+		from_pt = to_pt
+		to_pt = tmp
+	DimensionSlash.cut(parent, from_pt, to_pt, edge, violet, 0.48, crimson)
+
+
 ## Colours for the Shadow Mark sigil: [edge, fill, inner].
 func mark_colors() -> Array[Color]:
 	var violet := color(&"glow", champion.secondary_color)
@@ -96,16 +129,29 @@ func effect(parent: Node, id: StringName, data: Dictionary) -> void:
 			var edge := color(&"edge", champion.primary_color)
 			var glow := color(&"glow", champion.secondary_color)
 			var blood := color(&"blood", champion.accent_color)
+			var hot := blood.lerp(Color.WHITE, 0.45)
+			var void_col := Color(0.04, 0.01, 0.10, 0.98)
 			match data.get("stage", &""):
 				&"draw":
-					DimensionSlash.draw(parent, data["center"], edge, glow, color(&"ink", champion.base_color))
+					var center: Vector3 = data["center"]
+					DimensionSlash.draw(parent, center, edge, glow, color(&"ink", champion.base_color))
+					var draw_dir := -body.global_transform.basis.z if body != null else Vector3.FORWARD
+					DimensionalRift.spawn(parent, center + FxKit.flat(draw_dir) * 1.1, draw_dir, 3.2, 2.4, glow, hot, void_col)
 				&"hop":
-					DimensionSlash.cut(parent, data["from"], data["to"], edge, glow, data.get("hold_time", 0.45), blood)
+					var from_pos: Vector3 = data["from"]
+					var to_pos: Vector3 = data["to"]
+					DimensionSlash.cut(parent, from_pos, to_pos, edge, glow, data.get("hold_time", 0.45), blood)
+					var hop_mid := from_pos.lerp(to_pos, 0.5)
+					var hop_dir := to_pos - from_pos
+					DimensionalRift.spawn(parent, hop_mid, hop_dir, clampf(hop_dir.length() * 0.75, 2.4, 4.2), 2.2, glow, hot, void_col)
 				&"slice":
 					InkSlash.spawn(parent, data["center"], data["direction"], 2.0, 70.0,
 						color(&"ink", champion.base_color), edge, 0.24, Color(glow, 0.35), edge, false, 1.0, glow)
 				&"burst":
-					DimensionSlash.shatter(parent, data["center"], edge, glow, blood)
+					var center: Vector3 = data["center"]
+					DimensionSlash.shatter(parent, center, edge, glow, blood)
+					var burst_dir := Vector3(cos(randf() * TAU), 0.0, sin(randf() * TAU))
+					DimensionalRift.spawn(parent, center, burst_dir, 3.6, 2.8, glow, hot, void_col)
 		&"tempest_dragon":
 			var wind := color(&"wind", champion.primary_color)
 			var silver := color(&"silver", Color.WHITE)

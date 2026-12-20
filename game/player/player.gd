@@ -47,10 +47,10 @@ var facing: Vector3 = Vector3.FORWARD
 
 ## Ultimate skill tree tier (1 = base, 2 = Void Katana Stance, 3 = every 3rd slash opens a 3 s Dimensional Rift).
 @export_range(1, 3) var ultimate_tier: int = 1
-var _katana_stance_left := 0.0
+var _katana_stance_left: float = 0.0
 var _katana_slash_count := 0
 var _storm_attack_count := 0
-const KATANA_STANCE_DURATION := 8.0
+const KATANA_STANCE_DURATION := 10.0
 const RIFT_DURATION := 3.0
 const RIFT_BURST_DAMAGE := 14.0
 const RIFT_BURST_RADIUS := 2.6
@@ -179,7 +179,7 @@ func _physics_process(delta: float) -> void:
 	if _katana_stance_left > 0.0:
 		_katana_stance_left = maxf(_katana_stance_left - delta, 0.0)
 		if _katana_stance_left <= 0.0:
-			body.set_katana_stance(false)
+			body.set_katana_drawn(false)
 
 	match state:
 		State.MOVE:
@@ -337,15 +337,12 @@ func _process_attack(delta: float) -> void:
 func _land_hit(step: AttackStep) -> void:
 	var origin := global_position + Vector3.UP * 0.9
 	var in_stance := _katana_stance_left > 0.0
-	var reach := step.reach * (1.35 if in_stance else 1.0)
-	var arc := minf(step.arc_degrees * (1.25 if in_stance else 1.0), 359.0)
-	var dmg := step.damage * (1.35 if in_stance else 1.0)
-	var targets := MeleeArc.query(get_world_3d(), origin, facing, reach, arc, PhysicsLayers.ENEMY)
+	var targets := MeleeArc.query(get_world_3d(), origin, facing, step.reach, step.arc_degrees, PhysicsLayers.ENEMY)
 	var hits := 0
 	for target in targets:
 		var push := target.global_position - global_position
 		push.y = 0.0
-		if Hits.deal(target, DamageInfo.new(dmg, push.normalized() * step.knockback, self)):
+		if Hits.deal(target, DamageInfo.new(step.damage, push.normalized() * step.knockback, self)):
 			hits += 1
 			if step.mark_duration > 0.0:
 				var target_status := StatusEffects.of(target)
@@ -354,14 +351,10 @@ func _land_hit(step: AttackStep) -> void:
 					target_status.mark(step.mark_duration, look[0], look[1], look[2])
 	if in_stance:
 		Sfx.play(self, "res://assets/audio/sfx/slash_heavy.wav", -5.0)
-		var crimson := _vfx.color(&"blood", champion.accent_color)
-		var violet := _vfx.color(&"glow", champion.secondary_color)
-		InkSlash.spawn(get_parent(), global_position, facing, reach, arc,
-			_vfx.color(&"ink", champion.base_color), crimson, 0.34, Color(violet, 0.38), crimson,
-			step.vfx_mirror, 0.95, violet)
+		_vfx.katana_slash(get_parent(), step, global_position, facing)
 		_katana_slash_count += 1
 		if ultimate_tier >= 3 and _katana_slash_count % 3 == 0:
-			_crack_dimensional_rift(global_position + facing * (reach * 0.85))
+			_crack_dimensional_rift(global_position + facing * (step.reach * 0.85))
 	else:
 		if champion.id == &"storm":
 			Sfx.play(self, "res://assets/audio/sfx/punch_whoosh.wav", -6.0)
@@ -372,7 +365,7 @@ func _land_hit(step: AttackStep) -> void:
 			_storm_attack_count += 1
 			if _storm_attack_count % 5 == 0:
 				# Purely graphical blue Dimensional Rift on every 5th attack (future: void suction).
-				DimensionalRift.spawn(get_parent(), global_position + facing * (reach * 0.85), facing,
+				DimensionalRift.spawn(get_parent(), global_position + facing * (step.reach * 0.85), facing,
 					3.4, RIFT_DURATION, STORM_RIFT_BLUE, STORM_RIFT_HOT, STORM_RIFT_VOID)
 	if hits > 0:
 		Sfx.play(self, "res://assets/audio/sfx/hit_impact.wav", -5.0)
@@ -526,10 +519,10 @@ func _release_cast() -> void:
 			Sfx.play(self, storm_sfx, -5.0)
 		else:
 			Sfx.play(self, "res://assets/audio/sfx/dark_cast.wav", -5.0)
-		if _cast_slot == ultimate_slot and champion.id == &"shadow" and ultimate_tier >= 2:
+		if _cast_slot == ultimate_slot and champion.id == &"shadow":
 			_katana_stance_left = KATANA_STANCE_DURATION
 			_katana_slash_count = 0
-			body.set_katana_stance(true)
+			body.set_katana_drawn(true)
 		elif _cast_slot == ultimate_slot and champion.id == &"storm" and ultimate_tier >= 3:
 			_spawn_storm_ultimate_rifts(global_position)
 
@@ -694,6 +687,9 @@ func _on_died(_info: DamageInfo) -> void:
 	Engine.time_scale = 1.0
 	body.set_moving(false)
 	body.end_pose()
+	if _katana_stance_left > 0.0:
+		_katana_stance_left = 0.0
+		body.set_katana_drawn(false)
 	var tw := create_tween()
 	tw.tween_property(body, "scale", Vector3(1.25, 0.08, 1.25), 0.22).set_ease(Tween.EASE_IN)
 	died.emit()

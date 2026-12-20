@@ -7,6 +7,7 @@ extends Node3D
 
 const SHADER := preload("res://core/feel/shaders/wind_streak.gdshader")
 const FORCE_FIELD_MODEL_PATH := "res://assets/models/vfx/force_field_animated.glb"
+const LIGHTNING_ARROW_MODEL_PATH := "res://assets/models/vfx/lightning_arrow.glb"
 ## An orb that is never slammed fades out after this long.
 const MAX_LIFE := 3.0
 
@@ -21,8 +22,10 @@ var _age := 0.0
 var _materials: Array[ShaderMaterial] = []
 var _shells: Array[Node3D] = []
 var _field_shell: Node3D
+var _arrow_orbit: Node3D
 var _core_material: StandardMaterial3D
 var _arc_timer := 0.0
+var _strike_timer := 0.08
 var _slamming := false
 var _light: OmniLight3D
 
@@ -117,6 +120,7 @@ func _build() -> void:
 				_field_shell.add_child(ff_node)
 				add_child(_field_shell)
 				_materials.append(ff_mat)
+	_build_orbiting_arrows()
 	_light = OmniLight3D.new()
 	_light.light_color = _color
 	_light.light_energy = 1.5
@@ -159,6 +163,13 @@ func _impact(point: Vector3, dome_radius: float, dome_duration: float) -> void:
 	s.speed_max = 7.0
 	s.damping = 4.0
 	FxKit.burst(parent, point + Vector3.UP * 0.3, s)
+	var bolt_col := _lightning if _lightning.a > 0.0 else _core
+	for i in 6:
+		var a := TAU * i / 6.0 + randf_range(-0.22, 0.22)
+		var out_dir := Vector3(cos(a), randf_range(0.12, 0.38), sin(a)).normalized()
+		var bolt_from := point + Vector3.UP * 0.45 + out_dir * 0.25
+		var bolt_to := bolt_from + out_dir * maxf(dome_radius * 0.95, 1.8)
+		_spawn_lightning_arrow(parent, bolt_from, bolt_to, bolt_col, clampf(dome_radius * 0.24, 0.65, 1.3), randf_range(0.22, 0.34))
 	queue_free()
 
 
@@ -170,6 +181,8 @@ func _process(delta: float) -> void:
 	_shells[1].rotate_object_local(Vector3(0.3, 1.0, 0.2).normalized(), -delta * 13.0)
 	if _field_shell:
 		_field_shell.rotate_object_local(Vector3(0.25, 1.0, -0.35).normalized(), delta * 5.5)
+	if _arrow_orbit:
+		_arrow_orbit.rotate_object_local(Vector3(0.35, 1.0, 0.2).normalized(), delta * 11.5)
 	var charge := ease(clampf(_age / _charge_time, 0.0, 1.0), 0.5)
 	var wobble := 1.0 + sin(_age * 40.0) * 0.04
 	if not _slamming:
@@ -187,8 +200,103 @@ func _process(delta: float) -> void:
 			var a := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized()
 			var b := (a + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * 1.2).normalized()
 			LightningArc.spawn(get_parent(), global_position + a * r, global_position + b * r, _lightning, 0.08, 0.035, r * 0.35)
+		_strike_timer -= delta
+		if _strike_timer <= 0.0:
+			_strike_timer = randf_range(0.11, 0.19)
+			var sr := _radius * scale.x
+			var dir := Vector3(randf_range(-1, 1), randf_range(-0.4, 0.8), randf_range(-1, 1)).normalized()
+			var bolt_from := global_position + dir * (sr * 0.85)
+			var bolt_to := global_position + dir * maxf(sr * 3.8, 1.45)
+			_spawn_lightning_arrow(get_parent(), bolt_from, bolt_to, _lightning, clampf(sr * 1.15, 0.32, 0.85), randf_range(0.14, 0.22))
 	if _age >= MAX_LIFE:
 		queue_free()
+
+
+func _build_orbiting_arrows() -> void:
+	if not ResourceLoader.exists(LIGHTNING_ARROW_MODEL_PATH):
+		return
+	var scene: PackedScene = load(LIGHTNING_ARROW_MODEL_PATH)
+	if scene == null:
+		return
+	_arrow_orbit = Node3D.new()
+	add_child(_arrow_orbit)
+	var bolt_col := _lightning if _lightning.a > 0.0 else _core
+	var arrow_scale := clampf(_radius * 0.85, 0.28, 0.72)
+	for i in 3:
+		var inst := scene.instantiate()
+		if not (inst is Node3D):
+			inst.queue_free()
+			continue
+		var arrow := inst as Node3D
+		_style_lightning_arrow(arrow, bolt_col, 3.0)
+		var ring := Node3D.new()
+		ring.rotation = Vector3(i * 0.95 - 0.5, TAU * i / 3.0, i * 0.7)
+		_arrow_orbit.add_child(ring)
+		arrow.position = Vector3(_radius * 1.05, 0.0, 0.0)
+		arrow.rotation = Vector3(0.0, 0.0, randf() * TAU)
+		arrow.scale = Vector3(arrow_scale, arrow_scale, arrow_scale * 0.75)
+		ring.add_child(arrow)
+
+
+static func _spawn_lightning_arrow(parent: Node, from_pos: Vector3, to_pos: Vector3,
+		bolt_color: Color, bolt_scale: float, duration: float) -> void:
+	if parent == null or not ResourceLoader.exists(LIGHTNING_ARROW_MODEL_PATH):
+		return
+	var scene: PackedScene = load(LIGHTNING_ARROW_MODEL_PATH)
+	if scene == null:
+		return
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		inst.queue_free()
+		return
+	var arrow := inst as Node3D
+	_style_lightning_arrow(arrow, bolt_color, 3.0)
+	arrow.rotation = Vector3(0.0, PI, randf() * TAU)
+	var holder := Node3D.new()
+	holder.add_child(arrow)
+	parent.add_child(holder)
+	holder.global_position = from_pos
+	holder.scale = Vector3(bolt_scale, bolt_scale, bolt_scale * 1.15)
+	var dir := to_pos - from_pos
+	if dir.length_squared() > 0.0001:
+		var dn := dir.normalized()
+		var up := Vector3.FORWARD if absf(dn.dot(Vector3.UP)) > 0.98 else Vector3.UP
+		holder.look_at(to_pos, up)
+	var life := maxf(duration, 0.08)
+	var tween := holder.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(holder, "global_position", to_pos, life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(holder, "scale", Vector3(bolt_scale * 0.25, bolt_scale * 0.25, bolt_scale * 1.35), life).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(holder.queue_free)
+
+
+static func _style_lightning_arrow(node: Node, bolt_color: Color, energy: float = 3.0) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		if mi.mesh != null:
+			for s in mi.mesh.get_surface_count():
+				var src := mi.get_active_material(s)
+				if src == null:
+					src = mi.mesh.surface_get_material(s)
+				var mat := StandardMaterial3D.new()
+				mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+				mat.albedo_color = bolt_color
+				mat.emission_enabled = true
+				mat.emission = bolt_color
+				mat.emission_energy_multiplier = energy
+				if src is StandardMaterial3D:
+					var std := src as StandardMaterial3D
+					if std.albedo_texture != null:
+						mat.albedo_texture = std.albedo_texture
+						mat.emission_texture = std.albedo_texture
+				mi.set_surface_override_material(s, mat)
+	for child in node.get_children():
+		_style_lightning_arrow(child, bolt_color, energy)
 
 
 static func _merged_aabb(root: Node3D) -> AABB:
