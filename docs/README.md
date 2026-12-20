@@ -11,6 +11,7 @@ from the same picture. Read `CLAUDE.md` first, then the docs your task needs.
 | [decisions/](decisions/README.md) | Numbered decision records, Proposed until the user approves | Game Director; any agent may draft one |
 | [game-design.md](game-design.md) | Pillars, core loop, scope, roadmap | Game Director |
 | [champions.md](champions.md) | Both champions: look, kit, numbers, canonical names (DEC-0006) | Game Director; Systems Engineer tunes numbers |
+| [characters/shadow_wolf-tech.md](characters/shadow_wolf-tech.md) | The Shadow Wolf summon: analysis, plan, budget, rig, clips | Blender Artist |
 | [vfx.md](vfx.md) | All 10 champion ability VFX (`core/feel/`), spawn APIs, gallery command, and motion reference videos (`art/reference/vfx/*.mp4`) | VFX Artist / Game Director |
 | [art-direction.md](art-direction.md) | Style, palettes, shading, silhouettes, effect colours | Game Director, with the user's approval |
 | [technical-standards.md](technical-standards.md) | Code style, folders, data, signals, performance, testing | Game Director |
