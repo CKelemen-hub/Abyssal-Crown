@@ -83,8 +83,8 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 - **Stitch pulls (through `R-10`):** Shadow & Storm model/ability sheets, dagger 4-view + infused, katana 4-view (`R-10`: `art/characters/shadow/reference/stitch_katana_4view.jpg`), Shadow Wolf turnaround (`R-8`), Hollow Abyss & Frozen Alps enemies/bosses, and Hollow Abyss zone map, mood board & 3 prop sheets (`R-9`).
 - **Models:** **BOTH CHAMPIONS, SPIRIT SEREN & HOLLOW ABYSS ENEMIES/BOSS LIVE IN GODOT!**
   - Shadow (`assets/characters/shadow/shadow.glb`, 20,740 tris, 55 bones, 4 clips), Storm (`assets/characters/storm/storm.glb`, 22,620 tris, 41 bones, 4 clips), and Spirit Seren (`assets/characters/storm/spirit.glb`, 11,932 tris, 38 bones, `idle` clip).
-  - Hollow Abyss enemies & boss (`B-2c`): `hollow_juggernaut.glb`, `abyssal_revenant.glb`, `void_wraith.glb`, and `hollow_sovereign.glb` live in `assets/enemies/hollow_abyss/`.
-  - **In progress (Claude):** Shadow Wolf summon model (`SW-2`, `art/characters/shadow_wolf/`, approved in `DEC-0007`) and Eastern Storm Dragon VFX mesh (`VX-2a`, `art/vfx/storm_dragon/`).
+  - Hollow Abyss enemies & boss (`B-2c`): `abyss_juggernaut/juggernaut.glb`, `abyss_revenant/revenant.glb`, `void_wraith/wraith.glb`, and `sovereign/sovereign.glb` live in `assets/characters/`.
+  - **In progress (Claude):** Shadow Wolf summon model (`SW-2`, `art/characters/shadow_wolf/blender/shadow_wolf_v005.blend` — body blocked out, moving into fur/claws/armour/flame cards per user's 2026-12-20 call; gameplay fallback wolf already live in `A2-Q`!) and Eastern Storm Dragon VFX mesh (`VX-2a`, `art/vfx/storm_dragon/blender/storm_dragon_v008.blend`).
 - **Combat & Abilities (`A2-Q`, `B-2c`, `UI-B1`):**
   - Shadow's `Q` (**Shadow Soldiers**) is playable: raises fallen enemies as violet shadow allies (or fallback Shadow Wolf), verified by the 29-step smoke test (`Q-3`).
   - Run upgrades (`UpgradePicker`), boss health bar, `Player.State.DEAD` + restart, and `FollowCamera.follow_y = false` (`B-1`, `C-1`, `B-2c`) are live.
