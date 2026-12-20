@@ -2,6 +2,7 @@
 .godot/
 art/audio_packs/
 art/environment/textures/
+art/asset_packs/
 
 # Exported game builds.
 /build/
