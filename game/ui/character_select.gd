@@ -9,6 +9,7 @@ extends Control
 signal champion_confirmed(champion_id: StringName)
 
 const GAME_SCENE := "res://game/main.tscn"
+const TITLE_SCENE := "res://game/title_screen.tscn"
 
 var cards: Array[ChampionCard] = []
 var selected_index := 0
@@ -93,7 +94,10 @@ func confirm() -> void:
 	var champion := selected_champion()
 	champion_confirmed.emit(champion.id)
 	GameState.select(champion.id)
-	get_tree().change_scene_to_file(GAME_SCENE)
+	if champion.title_video and DisplayServer.get_name() != "headless":
+		get_tree().change_scene_to_file(TITLE_SCENE)
+	else:
+		get_tree().change_scene_to_file(GAME_SCENE)
 
 
 func _on_card_chosen(card: ChampionCard) -> void:

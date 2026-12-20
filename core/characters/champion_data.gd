@@ -62,3 +62,5 @@ extends Resource
 @export var select_confirm_text: String = "Select"
 ## Painted card art for the select screen. A live placeholder model is shown without it.
 @export var select_art: Texture2D
+## Optional animated title screen video (.ogv) shown after choosing this champion.
+@export var title_video: VideoStream
