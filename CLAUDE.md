@@ -97,5 +97,5 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 The main Claude session is the **Game Director**: it talks to the user, plans,
 assigns and integrates. Specialists are subagents defined in `.claude/agents/`:
 `systems-engineer`, `blender-artist`, `vfx-artist`, `level-designer`,
-`ui-ux-designer`, `qa-engineer`. Roles, ownership, briefs, reports and approvals:
+`ui-ux-designer`, `narrative-director`, `qa-engineer`. Roles, ownership, briefs, reports and approvals:
 `docs/workflow.md`.

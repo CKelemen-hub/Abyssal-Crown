@@ -7,7 +7,7 @@ and what needs the user's approval. Decided in
 ## 1. What the team really is
 
 - The **Game Director** is the main Claude session, the one the user talks to.
-- The six **specialists** are Claude subagents with a focused brief, defined in
+- The seven **specialists** are Claude subagents with a focused brief, defined in
   `.claude/agents/`. The Director starts one per task; it works in the
   background and reports back when it finishes.
 - A specialist **starts with no memory** of earlier tasks. Everything it needs
@@ -28,6 +28,7 @@ and what needs the user's approval. Decided in
 | **VFX Artist** | Shaders (toon, outline, dissolve, energy, swirl), particles, trails, lighting presets, post-processing, all magical effects, effects attached to character sockets | Shaders and effect scripts in `core/feel/`, effect textures, before/after screenshots, cost notes | Gameplay numbers, timing and hit logic, models |
 | **Level Designer** | Room layouts, dungeon structure, procedural generation, encounter and spawn placement, environment dressing, navigation, room lights | Room and generator code, layout notes, top-down screenshots | Modelling props (requests them from the Blender Artist), enemy AI, UI |
 | **UI/UX Designer** | Menus, HUD, character select, inventory, pause and settings, icons, theme, fonts, keyboard and gamepad navigation, readability | UI code and theme, icons, screenshots at more than one window size | Gameplay code (asks Systems for signals or data) |
+| **Narrative Director** | 3-in-1 Lead Writer, Story Director & Narrative Designer: turns the user's ideas into scripts, lore, cutscene storyboards/prompts, dialogue, quests, missions, and player choices integrated with gameplay | Story/lore docs, cutscene scripts, dialogue & bark sheets, quest/choice specs in `docs/story/` | Code, scenes, art/models, or inventing major canon without the user's idea |
 | **QA Engineer** | Smoke and regression tests, screenshot tour, bug reports, performance checks, asset budget checks, scanning for borrowed names | Tests in `tools/`, test results, bug reports, performance reports | Fixing game code (reports bugs to the owner instead) |
 
 ## 3. Who may write where
@@ -43,6 +44,7 @@ One owner per path. Other roles read anything but write only their own paths.
 | `game/levels/**`, `core/levels/**`, `assets/environment/**` (layouts, tilesets) | Level Designer | `game/main.gd` is shared: the Level Designer owns the room-building functions, Systems owns player spawning, UI owns HUD setup. Edits go through the board one at a time |
 | `art/**`, `assets/characters/**`, `assets/models/**` | Blender Artist | Includes props and environment meshes; the Level Designer places them |
 | `game/ui/**`, `game/character_select.tscn`, `assets/fonts/**`, `assets/ui/**` | UI/UX Designer | |
+| `docs/story/**` | Narrative Director | Lore bible, region story arcs, cutscene scripts/prompts, dialogue/barks, quests & player choices |
 | `tools/**` | QA Engineer | Other roles describe what to test; QA writes the test |
 
 New paths: whoever needs one asks the Director, who adds it to this table first.
