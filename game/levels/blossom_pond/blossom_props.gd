@@ -19,7 +19,13 @@ const CLOUD := Color(0.4, 0.5, 0.54)
 ## Height of a lantern's glowing chamber above its base (for its light).
 const LANTERN_FLAME_HEIGHT := 1.16
 
+const BLOSSOM_TREE_GLB := "res://assets/environment/blossom_pond/models/blossom_tree.glb"
+const ROCK_GLBS := [
+	"res://assets/environment/blossom_pond/models/moon_rock_01.glb",
+	"res://assets/environment/blossom_pond/models/moon_rock_06.glb",
+]
 static var _materials := {}
+static var _scenes := {}
 
 
 # --- Materials ---------------------------------------------------------------
@@ -160,10 +166,21 @@ static func pillar(height: float = 4.4, seed: int = 0) -> Node3D:
 	return _node("Pillar", [[b, material(0.62)]])
 
 
-## The blossom tree: a twisted trunk with long branches reaching sideways, roots
-## spilling over the rim, and a canopy of soft-glowing pink pads. Its +Z faces
-## the pond. About 7.5 m tall.
+## The blossom tree: loads the real 3D blossom_tree.glb when present (about 8.2 m tall),
+## falling back to the procedural tree otherwise.
 static func blossom_tree() -> Node3D:
+	if ResourceLoader.exists(BLOSSOM_TREE_GLB):
+		var scene: PackedScene = _scenes.get(BLOSSOM_TREE_GLB)
+		if scene == null:
+			scene = load(BLOSSOM_TREE_GLB)
+			_scenes[BLOSSOM_TREE_GLB] = scene
+		if scene != null:
+			var inst := scene.instantiate()
+			if inst is Node3D:
+				var root := Node3D.new()
+				root.name = "BlossomTree"
+				root.add_child(inst)
+				return root
 	var bark := LevelMeshKit.Builder.new()
 	var limbs: Array = [
 		# Trunk.
@@ -230,6 +247,29 @@ static func blossom_tree() -> Node3D:
 	var blossom := material(0.0, Color(1.0, 0.85, 0.92), 0.35, Color(1.0, 0.42, 0.72), 0.32, 0.62)
 	var root := _node("BlossomTree", [[bark, material(0.15, Color(0.9, 0.6, 0.75), 0.25)], [canopy, blossom]])
 	return root
+
+
+## Real 3D Moon Rock prop (moon_rock_01/06.glb) scaled to `size` and rotated by `seed_val`.
+## Returns null if the GLB isn't imported yet so caller falls back to procedural rocks.
+static func rock_model(variant: int, size: Vector3, seed_val: int) -> Node3D:
+	var path: String = ROCK_GLBS[variant % ROCK_GLBS.size()]
+	if not ResourceLoader.exists(path):
+		return null
+	var scene: PackedScene = _scenes.get(path)
+	if scene == null:
+		scene = load(path)
+		_scenes[path] = scene
+	if scene == null:
+		return null
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		return null
+	var node := inst as Node3D
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	node.rotation = Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, rng.randf_range(-0.12, 0.12))
+	node.scale = Vector3(size.x * 0.85, size.y * 0.9, size.z * 0.85)
+	return node
 
 
 ## Dark, gnarled tree or bush seen as a near-black silhouette at the room's edges.

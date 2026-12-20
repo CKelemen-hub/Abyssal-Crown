@@ -361,7 +361,13 @@ func _build_dressing() -> void:
 	]
 	for i in boulders.size():
 		var b: Array = boulders[i]
-		BlossomProps.add_rock(rocks, _ground_at(b[0], b[1]), b[2], 31 + i * 7)
+		var pos := _ground_at(b[0], b[1])
+		var rock := BlossomProps.rock_model(i, b[2], 31 + i * 7)
+		if rock != null:
+			rock.position = pos - Vector3(0.0, 0.12, 0.0)
+			add_child(rock)
+		else:
+			BlossomProps.add_rock(rocks, pos, b[2], 31 + i * 7)
 
 	# Roots snaking from the tree and the pillars across the ground.
 	var tree_base := _ground_at(TREE_SPOT.x, TREE_SPOT.y)
