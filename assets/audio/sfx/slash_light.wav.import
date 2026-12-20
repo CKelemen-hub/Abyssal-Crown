@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://cbep6r8d58l86"
-path="res://.godot/imported/slash_light.wav-3cb5f6c45fa3e463a2db2365981954c7.sample"
+path="res://.godot/imported/slash_light.wav-57a989f4d2752c98a9d75c6e5d5b1941.sample"
 
 [deps]
 
-source_file="res://assets/Audio/sfx/slash_light.wav"
-dest_files=["res://.godot/imported/slash_light.wav-3cb5f6c45fa3e463a2db2365981954c7.sample"]
+source_file="res://assets/audio/sfx/slash_light.wav"
+dest_files=["res://.godot/imported/slash_light.wav-57a989f4d2752c98a9d75c6e5d5b1941.sample"]
 
 [params]
 

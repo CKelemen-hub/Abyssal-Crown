@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://b30mn6crrrxb2"
-path="res://.godot/imported/punch_whoosh.wav-69be41fe231f16ee04ab27f9de085781.sample"
+path="res://.godot/imported/punch_whoosh.wav-f7f0664f9dc5acf23b5ef3251829ef14.sample"
 
 [deps]
 
-source_file="res://assets/Audio/sfx/punch_whoosh.wav"
-dest_files=["res://.godot/imported/punch_whoosh.wav-69be41fe231f16ee04ab27f9de085781.sample"]
+source_file="res://assets/audio/sfx/punch_whoosh.wav"
+dest_files=["res://.godot/imported/punch_whoosh.wav-f7f0664f9dc5acf23b5ef3251829ef14.sample"]
 
 [params]
 

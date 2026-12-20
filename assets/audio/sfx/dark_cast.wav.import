@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://2j7wer6md32j"
-path="res://.godot/imported/dark_cast.wav-72661b527ebdeb8ce26e7fc78a22a79a.sample"
+path="res://.godot/imported/dark_cast.wav-6aeb581e831259d6f7ed8f0a9ff2f299.sample"
 
 [deps]
 
-source_file="res://assets/Audio/sfx/dark_cast.wav"
-dest_files=["res://.godot/imported/dark_cast.wav-72661b527ebdeb8ce26e7fc78a22a79a.sample"]
+source_file="res://assets/audio/sfx/dark_cast.wav"
+dest_files=["res://.godot/imported/dark_cast.wav-6aeb581e831259d6f7ed8f0a9ff2f299.sample"]
 
 [params]
 

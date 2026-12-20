@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dwng1nensr1ir"
-path="res://.godot/imported/slash_heavy.wav-78a479f639f2cea828604a053fc1790d.sample"
+path="res://.godot/imported/slash_heavy.wav-24faaecb2f6e20bdc9d38410e2243ae4.sample"
 
 [deps]
 
-source_file="res://assets/Audio/sfx/slash_heavy.wav"
-dest_files=["res://.godot/imported/slash_heavy.wav-78a479f639f2cea828604a053fc1790d.sample"]
+source_file="res://assets/audio/sfx/slash_heavy.wav"
+dest_files=["res://.godot/imported/slash_heavy.wav-24faaecb2f6e20bdc9d38410e2243ae4.sample"]
 
 [params]
 

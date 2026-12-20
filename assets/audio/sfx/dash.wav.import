@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dk2jouo4yocea"
-path="res://.godot/imported/dash.wav-0863ac9503dae3f30da13a21881472b9.sample"
+path="res://.godot/imported/dash.wav-751f76a9c829859a6ceee9808d98ce52.sample"
 
 [deps]
 
-source_file="res://assets/Audio/sfx/dash.wav"
-dest_files=["res://.godot/imported/dash.wav-0863ac9503dae3f30da13a21881472b9.sample"]
+source_file="res://assets/audio/sfx/dash.wav"
+dest_files=["res://.godot/imported/dash.wav-751f76a9c829859a6ceee9808d98ce52.sample"]
 
 [params]
 

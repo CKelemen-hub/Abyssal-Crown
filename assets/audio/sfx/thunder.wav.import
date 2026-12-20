@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bn0erx0jy7sx5"
-path="res://.godot/imported/thunder.wav-7e13bce43f6471308e048c278096f1cf.sample"
+path="res://.godot/imported/thunder.wav-70b37ac63280d185b61ca5ed516154d7.sample"
 
 [deps]
 
-source_file="res://assets/Audio/sfx/thunder.wav"
-dest_files=["res://.godot/imported/thunder.wav-7e13bce43f6471308e048c278096f1cf.sample"]
+source_file="res://assets/audio/sfx/thunder.wav"
+dest_files=["res://.godot/imported/thunder.wav-70b37ac63280d185b61ca5ed516154d7.sample"]
 
 [params]
 

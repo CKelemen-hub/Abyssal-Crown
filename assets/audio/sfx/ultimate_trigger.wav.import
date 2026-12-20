@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://d0wje641kcbql"
-path="res://.godot/imported/ultimate_trigger.wav-6402a89aeb0058f96adb5e7e33bca819.sample"
+path="res://.godot/imported/ultimate_trigger.wav-0d54642213ccb8019d33668296d16ee6.sample"
 
 [deps]
 
-source_file="res://assets/Audio/sfx/ultimate_trigger.wav"
-dest_files=["res://.godot/imported/ultimate_trigger.wav-6402a89aeb0058f96adb5e7e33bca819.sample"]
+source_file="res://assets/audio/sfx/ultimate_trigger.wav"
+dest_files=["res://.godot/imported/ultimate_trigger.wav-0d54642213ccb8019d33668296d16ee6.sample"]
 
 [params]
 
