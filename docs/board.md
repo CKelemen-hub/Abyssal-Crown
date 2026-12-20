@@ -43,6 +43,8 @@ Runs alongside S-02 (no shared files).
 | L-3 | Proposal: move `game/levels/mesh_kit.gd` (generic mesh helpers) to `core/levels/` | Director | Needs the user's approval (new `core/` folder) | | |
 | Q-1 | Tests: the rim wall keeps the player in; room API constants | QA Engineer | Backlog | `tools/**` | Smoke test covers it and passes |
 | E-1 | Blossom pond props as real models (tree, lantern, pillar, rocks, steps) | Blender Artist | Backlog: after the shadow model's Stage 4 | `art/environment/blossom_pond/**`, `assets/environment/blossom_pond/models/**` | Grey-box props replaced, previews inspected |
+| L-4 | **Hollow Abyss rooms to the Stitch zone map (R-9):** Start Room, Corridor, Gauntlet Room (octagonal, rune doors north and south), Boss Arena (round, arches, cyan flames); the sheet's room names replace the invented ones in on-screen text; floors and walls to the art and texture board; stand-ins where props will go; remove "Hades" and "Path of Exile" from comments | Level Designer | Ready (start on the user's word) | `game/levels/**`, `game/hollow_abyss.tscn`, `game/hollow_abyss_run.gd`, `assets/environment/hollow_abyss/**` | Tour screenshots of all four rooms beside the zone map, inspected; smoke test passes |
+| E-2 | **Hollow Abyss props (R-9), 15 models** from the three props sheets, exported for Godot; the Level Designer places them | Blender Artist | Backlog: after SW-2 reaches its gate | `art/environment/hollow_abyss/**` except `reference/`, `assets/models/hollow_abyss/**` | Previews of each prop beside its sheet and at the game camera, inspected; counts reported |
 
 Room-specific ambient particles (rain, petals, mist) are built by the Level
 Designer inside `game/levels/`; reusable effects stay with the VFX Artist.
