@@ -24,6 +24,7 @@ var _rig: Node3D
 var _model_root: Node3D
 var _anim: AnimationPlayer
 var _moving := false
+var _dead := false
 var _action_lock := 0.0
 var _weapons: Array[Node3D] = []
 var _rest_rotation: Array[Vector3] = []
@@ -101,11 +102,13 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _model_root == null and idle_enabled:
 		_rig.position.y = sin(_time * 2.2) * 0.025
-	if _anim != null:
+	if _anim != null and not _dead:
 		if _action_lock > 0.0:
 			_action_lock = maxf(_action_lock - delta, 0.0)
 		else:
-			var want := "run" if _moving else "idle"
+			var want := "idle"
+			if _moving:
+				want = "run_katana" if (_katana_stance and _anim.has_animation("run_katana")) else "run"
 			if _anim.has_animation(want) and _anim.current_animation != want:
 				_anim.play(want, 0.12)
 	for i in _eye_materials.size():
@@ -126,12 +129,36 @@ func play_dash() -> void:
 		_action_lock = 0.25
 
 
+func play_death() -> void:
+	_dead = true
+	_kill_tween()
+	if _anim != null and _anim.has_animation("death"):
+		var anim_res := _anim.get_animation("death")
+		if anim_res != null:
+			anim_res.loop_mode = Animation.LOOP_NONE
+		_anim.stop()
+		_anim.play("death", 0.08)
+		_action_lock = anim_res.length if anim_res != null else 2.5
+
+
 ## Plays one combo hit. `speed` above 1 makes it faster (attack speed buffs).
 func play_attack(step: AttackStep, speed: float = 1.0) -> void:
-	if _anim != null and _anim.has_animation("attack"):
-		_anim.stop()
-		_anim.play("attack", 0.05, speed)
-		_action_lock = (step.windup + step.recovery) / maxf(speed, 0.2)
+	if _anim != null and not _dead:
+		var clip := ""
+		if champion != null and champion.body_style == &"shadow":
+			if _anim.has_animation("attack_daggers"):
+				clip = "attack_daggers"
+		elif champion != null and champion.body_style == &"storm":
+			if step.motion == AttackStep.Motion.SPIN and _anim.has_animation("attack_kick"):
+				clip = "attack_kick"
+			elif _anim.has_animation("attack_combo"):
+				clip = "attack_combo"
+		if clip.is_empty() and _anim.has_animation("attack"):
+			clip = "attack"
+		if not clip.is_empty():
+			_anim.stop()
+			_anim.play(clip, 0.05, speed)
+			_action_lock = (step.windup + step.recovery) / maxf(speed, 0.2)
 	_kill_tween()
 	_rig.rotation.y = 0.0
 	var strike := (step.windup + 0.04) / speed
@@ -265,6 +292,10 @@ func _vfx_tempest_sphere(charge_time: float, effects_parent: Node) -> void:
 
 ## The katana leaves his back for his right hand, blade forward, and ignites its infused aura.
 func _vfx_severance_draw() -> void:
+	if _anim != null and not _dead and _anim.has_animation("katana_draw"):
+		_anim.stop()
+		_anim.play("katana_draw", 0.05)
+		_action_lock = minf(_anim.get_animation("katana_draw").length, 0.65)
 	if _katana == null:
 		return
 	if _katana_aura:
@@ -364,8 +395,12 @@ func _build_from_model() -> void:
 		_model_root.rotation_degrees.y = champion.model_yaw_degrees
 		_rig.add_child(_model_root)
 		_anim = _find_animation_player(_model_root)
-		if _anim != null and _anim.has_animation("idle"):
-			_anim.play("idle")
+		if _anim != null:
+			for loop_clip in ["idle", "run", "run_katana"]:
+				if _anim.has_animation(loop_clip):
+					_anim.get_animation(loop_clip).loop_mode = Animation.LOOP_LINEAR
+			if _anim.has_animation("idle"):
+				_anim.play("idle")
 	var ghost := CapsuleMesh.new()
 	ghost.radius = 0.36
 	ghost.height = 1.65
