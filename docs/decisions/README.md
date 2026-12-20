@@ -38,3 +38,4 @@ What changes, who is affected, what follows.
 | [0004](0004-shadow-design-adjustments.md) | Shadow champion design adjustments at the Stage 1 gate | Superseded by 0005 |
 | [0005](0005-shadow-follows-stitch.md) | The shadow champion follows the Stitch model picture exactly | Accepted (by the user, 2026-12-19) |
 | [0006](0006-storm-controls-and-naming.md) | Ultimate input (I-1), storm Stage 1 gate (N-2), and canonical champion names (N-1) | Accepted (by the user, 2026-12-19) |
+| [0007](0007-shadow-wolf-stage1.md) | Shadow Wolf Stage 1 plan approved; the wolf only bites for now | Accepted (by the user, 2026-12-20) |
