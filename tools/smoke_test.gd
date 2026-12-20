@@ -15,6 +15,11 @@ const WATCHDOG_SECONDS := 300.0
 ## The player's position for the tests that need every dummy out of an ultimate's reach
 ## (all training dummies are more than 11.5 m away from here).
 const FAR_FROM_DUMMIES := Vector3(0.0, 0.0, 10.5)
+## Dummy health during the Shadow Soldiers test: tough enough that the allies can't
+## break one (which would log an extra kill and start a 2 s rebuild).
+const SOLDIER_DUMMY_HEALTH := 500.0
+## Shadow Soldiers' allies deal this much extra to marked targets (A2-Q: x1.15).
+const SOLDIER_MARK_BONUS := 0.15
 
 
 ## Collects every error the engine reports, from any thread.
@@ -53,6 +58,9 @@ var _homes := {}
 var _refusals: Array = []
 ## The first ultimate_changed the player sent, as [current, max_value].
 var _first_gauge_report: Array = []
+## Damage the dummies took while Shadow Soldiers' allies were out: dictionaries with
+## amount, data (the ally's SummonData, null if not an ally), source, marked, frame.
+var _ally_hits: Array = []
 
 
 func _ready() -> void:
@@ -65,6 +73,7 @@ func _ready() -> void:
 		await _run_step(String(id), _test_champion.bind(id))
 	await _run_step("camera steady on leap", _test_camera_steady_on_leap)
 	await _run_step("enemy framework and player death", _test_enemy_framework_and_death)
+	await _run_step("shadow soldiers leave with their summoner", _test_soldiers_leave_on_death)
 	await _run_step("hollow abyss run waves", _test_hollow_abyss_run)
 	_finish()
 
@@ -245,6 +254,8 @@ func _step_cast() -> bool:
 		await _tap("spell_2")
 		await _physics_frames(50)
 		_check_damage(east, (effect as ProjectileEffect).damage, cast.display_name)
+	elif effect is SummonEffect:
+		await _test_shadow_soldiers(cast, effect as SummonEffect)
 	else:
 		_check(false, "the smoke test has no check for a slot-1 %s yet" % effect.get_script().get_global_name())
 	_check(is_equal_approx(mana_before - _player.mana.current, cast.mana_cost), "%s should cost %.0f mana (%.1f -> %.1f)" % [cast.display_name, cast.mana_cost, mana_before, _player.mana.current])
@@ -497,6 +508,281 @@ func _test_leap_ultimate(leap: LeapEffect) -> void:
 		_fresh(dummy)
 
 
+## Shadow's Shadow Soldiers (A2-Q). First the effect on its own, straight from her
+## caster so the 14 s cooldown isn't waited out four times: shades from recent kills
+## and the kill limits. Then one real cast with no kills: cost, timing, the two wolves,
+## their hits and their whole 10 s life (most of the cooldown step 7 waits for). Every
+## ally is gone and every dummy restored before it returns.
+func _test_shadow_soldiers(cast: AbilityData, summon: SummonEffect) -> void:
+	_check(is_equal_approx(cast.mana_cost, 40.0) and is_equal_approx(cast.cooldown, 14.0) and is_equal_approx(cast.cast_time, 0.3) and is_zero_approx(cast.cast_move_factor) and is_equal_approx(cast.recovery, 0.3), "%s should cost 40 mana, cool down 14 s, charge 0.3 s rooted and recover 0.3 s (%.0f mana, %.1f s, %.2f s at move x%.2f, %.2f s)" % [cast.display_name, cast.mana_cost, cast.cooldown, cast.cast_time, cast.cast_move_factor, cast.recovery])
+	_check(summon.raised != null and summon.raised.display_name == "Shade" and summon.fallback != null and summon.fallback.display_name == "Shadow Wolf" and summon.count == 2 and is_equal_approx(summon.lifetime, 10.0) and not summon.fill_missing, "%s should raise up to 2 Shades (else Shadow Wolves) for 10 s, without topping up" % cast.display_name)
+	var hooks := []
+	for dummy: TrainingDummy in _homes:
+		var hook := _on_dummy_damaged.bind(dummy)
+		dummy.health.damaged.connect(hook)
+		hooks.append([dummy, hook])
+		_fresh(dummy, SOLDIER_DUMMY_HEALTH)
+	await _soldiers_from_kills(summon)
+	await _soldiers_cast(cast, summon)
+	for pair in hooks:
+		(pair[0] as TrainingDummy).health.damaged.disconnect(pair[1])
+	for dummy in _homes:
+		_fresh(dummy)
+	FallenLog.clear()
+
+
+## Shades rise from recent nearby kills; old or far kills give wolves instead.
+func _soldiers_from_kills(summon: SummonEffect) -> void:
+	var spot := Vector3(-1.0, 0.0, 0.0)
+	var east := _dummy_at(Vector3(5, 0, 0))
+	_place(spot, Vector3.RIGHT)
+	await _physics_frames(5)
+
+	# One kill: one shade where it fell, no wolf, and the kill is used up.
+	FallenLog.clear()
+	var fell := east.global_position
+	_kill(east)
+	_check(FallenLog.size() == 1, "a killing blow through Hits.deal should be noted in FallenLog (size %d)" % FallenLog.size())
+	var summoned := Engine.get_physics_frames()
+	var allies := _summon_now(summon)
+	_check(allies.size() == 1 and allies[0].data == summon.raised, "Shadow Soldiers 1 kill within 8 s and 10 m should raise exactly 1 Shade and no wolf (%s)" % _describe(allies))
+	if allies.size() == 1:
+		_check(_flat_distance(allies[0].global_position, fell) < 0.1, "the Shade should rise where the dummy fell %s (at %s)" % [fell, allies[0].global_position])
+	_check(FallenLog.size() == 0, "raising a Shade should use up its kill (size %d)" % FallenLog.size())
+	_player.ultimate_gauge.spend(_player.ultimate_gauge.current)
+	await _watch_soldiers_fight(summoned, "the Shade")
+	_check_ally_hits(8.0, summon.raised, "the Shade")
+	await _dismiss_soldiers()
+
+	# Three kills: the nearest 2 rise (count 2), the third stays in the log.
+	FallenLog.clear()
+	var nearest := [_dummy_at(Vector3(0, 0, -2)), _dummy_at(Vector3(-5, 0, 0))]
+	for dummy in nearest + [_dummy_at(Vector3(-1.2, 0, -6))]:
+		_kill(dummy)
+	_check(FallenLog.size() == 3, "3 kills should be noted in FallenLog (size %d)" % FallenLog.size())
+	allies = _summon_now(summon)
+	var on_kills := allies.size() == 2
+	for ally in allies:
+		var on_one := false
+		for dummy in nearest:
+			on_one = on_one or _flat_distance(ally.global_position, _homes[dummy]) < 0.1
+		on_kills = on_kills and on_one and ally.data == summon.raised
+	_check(on_kills, "Shadow Soldiers after 3 kills should raise 2 Shades, on the 2 nearest kills (%s)" % _describe(allies))
+	_check(FallenLog.size() == 1, "raising 2 Shades should use up only their 2 kills (size %d)" % FallenLog.size())
+	await _dismiss_soldiers()
+
+	# A kill farther than 10 m: wolves, and the kill is not used.
+	FallenLog.clear()
+	_kill(_dummy_at(Vector3(1.2, 0, -6)))
+	_place(FAR_FROM_DUMMIES, Vector3.FORWARD)
+	await _physics_frames(2)
+	allies = _summon_now(summon)
+	_check(_all_wolves(allies, summon) and FallenLog.size() == 1, "a kill more than %.0f m away should give 2 Shadow Wolves and stay in the log (%s, log size %d)" % [summon.raise_radius, _describe(allies), FallenLog.size()])
+	await _dismiss_soldiers()
+
+	# A kill older than 8 s: wolves. Its time is moved back instead of waiting 8 s.
+	FallenLog.clear()
+	_place(spot, Vector3.RIGHT)
+	var rebuilt := await _wait_until(func() -> bool: return east.collision_layer == PhysicsLayers.ENEMY, 180)
+	_check(rebuilt, "the east dummy should rebuild itself 2 s after it broke")
+	_kill(east)
+	for entry in FallenLog.recent(_main, east.global_position, 1.0, 60.0):
+		entry.time_msec -= int((summon.raise_window + 1.0) * 1000.0)
+	allies = _summon_now(summon)
+	_check(_all_wolves(allies, summon) and FallenLog.size() == 1, "a kill older than %.0f s should give 2 Shadow Wolves and stay in the log (%s, log size %d)" % [summon.raise_window, _describe(allies), FallenLog.size()])
+	await _dismiss_soldiers()
+
+	# Every dummy rebuilt (2 s after it broke), then tough again.
+	var all_back := await _wait_until(_all_dummies_standing, 240)
+	_check(all_back, "every broken dummy should rebuild itself")
+	for dummy in _homes:
+		_fresh(dummy, SOLDIER_DUMMY_HEALTH)
+	FallenLog.clear()
+
+
+## The real cast with no recent kills: cost and timing, two wolves beside her that
+## don't block anything, their hits, and their whole life.
+func _soldiers_cast(cast: AbilityData, summon: SummonEffect) -> void:
+	FallenLog.clear()
+	_place(Vector3(-1.0, 0.0, 0.0), Vector3.RIGHT)
+	await _physics_frames(5)
+	var gauge := _player.ultimate_gauge
+	gauge.spend(gauge.current)
+	var start := _player.global_position
+	# Press the cast, then hold a move key while it charges (she should stay put).
+	Input.action_press(&"spell_2")
+	var frames := 0
+	var allies: Array[SummonedAlly] = []
+	while frames < 90 and allies.is_empty():
+		await get_tree().physics_frame
+		frames += 1
+		if frames == 2:
+			Input.action_release(&"spell_2")
+		if frames >= 2 and _player.state == Player.State.CAST and not Input.is_action_pressed(&"move_down"):
+			Input.action_press(&"move_down")
+		allies = _allies(_main)
+	Input.action_release(&"move_down")
+	_ally_hits.clear()
+	var released := Engine.get_physics_frames() - 1
+	var cast_frames := roundi(cast.cast_time * PHYSICS_FPS)
+	_check(frames >= cast_frames and frames <= cast_frames + 4, "%s should go off %.1f s after the press (went off after %.2f s)" % [cast.display_name, cast.cast_time, frames / PHYSICS_FPS])
+	var drift := Vector2(_player.global_position.x - start.x, _player.global_position.z - start.z).length()
+	_check(drift < 0.05, "%s should root her while it charges, even with a move key held (moved %.2f m)" % [cast.display_name, drift])
+	var cooldown := _player.caster.cooldown_left(1)
+	_check(cooldown > cast.cooldown - 0.1 and cooldown <= cast.cooldown, "%s should start its %.0f s cooldown (%.2f s left)" % [cast.display_name, cast.cooldown, cooldown])
+
+	# Two wolves, 0.8 m in front of her and 1.4 m to each side.
+	_check(allies.size() == 2 and allies.all(func(a: SummonedAlly) -> bool: return a.data == summon.fallback and a.look.quadruped), "%s with no recent kills should summon exactly 2 four-legged Shadow Wolves (%s)" % [cast.display_name, _describe(allies)])
+	if allies.size() != 2:
+		await _dismiss_soldiers()
+		return
+	var forward := Vector3(_player.facing.x, 0.0, _player.facing.z).normalized()
+	var right := forward.cross(Vector3.UP).normalized()
+	var placed := []
+	var placed_ok := true
+	for ally in allies:
+		var offset := ally.global_position - _player.global_position
+		placed.append(Vector2(offset.dot(forward), offset.dot(right)))
+		placed_ok = placed_ok and absf(offset.dot(forward) - 0.8) < 0.15 and absf(absf(offset.dot(right)) - 1.4) < 0.15
+	_check(placed_ok and placed[0].y * placed[1].y < 0.0, "the wolves should stand about 0.8 m in front of her and 1.4 m to each side (forward, side: %s)" % [placed])
+
+	# Nothing collides with them: no layer, PLAYER/ENEMY queries miss them, she walks through.
+	var found_one := false
+	var layers_off := true
+	for ally in allies:
+		layers_off = layers_off and ally.collision_layer == 0
+		var found := MeleeArc.query(_main.get_world_3d(), ally.global_position + Vector3.UP * 0.5, Vector3.FORWARD, 1.2, 360.0, PhysicsLayers.PLAYER | PhysicsLayers.ENEMY)
+		found_one = found_one or found.any(func(b: Node3D) -> bool: return b is SummonedAlly)
+	_check(layers_off and not found_one, "summoned allies should have no collision layer, so PLAYER and ENEMY queries never find them")
+	var wolf := allies[0] if placed[0].y > 0.0 else allies[1]
+	var through := (wolf.global_position - _player.global_position) * Vector3(1.6, 0.0, 1.6)
+	var bump := KinematicCollision3D.new()
+	var blocked := _player.test_move(_player.global_transform.translated(Vector3.UP * 0.1), through, bump) and bump.get_collider() is SummonedAlly
+	_check(not blocked, "she should walk straight through a summoned wolf")
+
+	# Recovery, then the wolves rise and fight.
+	var recovering := 0
+	while _player.state == Player.State.CAST and recovering < 60:
+		await get_tree().physics_frame
+		recovering += 1
+	_check(absi(recovering - roundi(cast.recovery * PHYSICS_FPS)) <= 3, "%s should recover for %.1f s (recovered after %.2f s)" % [cast.display_name, cast.recovery, recovering / PHYSICS_FPS])
+	var expired := []
+	var watched := []
+	for ally in allies:
+		ally.expired.connect(func(a: SummonedAlly) -> void: expired.append([Engine.get_physics_frames(), a.is_leaving()]))
+		watched.append(ally)
+	allies.clear()
+	await _watch_soldiers_fight(released, "the Shadow Wolves")
+
+	# Their life: they leave at 10 s (expired, is_leaving) and are freed about 0.75 s later.
+	var freed_frame := -1
+	for i in ceili((summon.lifetime + 2.0) * PHYSICS_FPS):
+		if watched.all(func(a: Variant) -> bool: return not is_instance_valid(a)):
+			freed_frame = Engine.get_physics_frames()
+			break
+		await get_tree().physics_frame
+	_check(expired.size() == 2 and expired.all(func(e: Array) -> bool: return e[1]), "each wolf should send expired once as it starts to leave, with is_leaving() true (%s)" % [expired])
+	if expired.size() == 2:
+		var lived: float = (maxi(expired[0][0], expired[1][0]) - released) / PHYSICS_FPS
+		_check(absf(lived - 10.0) < 0.1, "the wolves should start to leave at 10 s (left at %.2f s)" % lived)
+		var fading: float = (freed_frame - maxi(expired[0][0], expired[1][0])) / PHYSICS_FPS
+		_check(freed_frame > 0 and fading > 0.6 and fading < 1.0, "the wolves should be freed about 0.75 s after they start to leave (%s)" % ("%.2f s" % fading if freed_frame > 0 else "not freed"))
+	_check_ally_hits(6.0, summon.fallback, "the Shadow Wolves")
+	_check(is_zero_approx(gauge.current), "the wolves' hits over their whole life should not fill the ultimate gauge (has %.2f)" % gauge.current)
+	await _dismiss_soldiers()
+
+
+## Waits for the allies' first hit, which must come after they have risen and must not
+## mark; then marks every dummy and waits for a hit on a marked one. Their damage is
+## checked afterwards with _check_ally_hits().
+func _watch_soldiers_fight(summoned_frame: int, what: String) -> void:
+	var gauge_before := _player.ultimate_gauge.current
+	var rise := SummonedAlly.RISE_DELAY + SummonedAlly.RISE_TIME
+	var fought := await _wait_until(func() -> bool: return not _ally_hits.is_empty(), 240)
+	_check(fought, "%s should fight the dummies once risen" % what)
+	if not fought:
+		return
+	var first_after: float = (_ally_hits[0]["frame"] - summoned_frame) / PHYSICS_FPS
+	_check(absf(rise - 0.67) < 0.02 and first_after >= rise - 1.0 / PHYSICS_FPS, "%s should rise for about 0.67 s before fighting (rise %.2f s, first hit after %.2f s)" % [what, rise, first_after])
+	await _physics_frames(1)
+	var any_marked := false
+	for dummy in _homes:
+		any_marked = any_marked or StatusEffects.of(dummy).is_marked()
+	_check(not any_marked, "hits by %s should not apply Shadow Mark" % what)
+	for dummy in _homes:
+		StatusEffects.of(dummy).mark(6.0)
+	var on_marked := await _wait_until(func() -> bool: return _ally_hits.any(func(h: Dictionary) -> bool: return h["marked"]), 240)
+	_check(on_marked, "%s should also hit a marked dummy" % what)
+	_check(is_equal_approx(_player.ultimate_gauge.current, gauge_before), "hits by %s should not fill the ultimate gauge (%.2f -> %.2f)" % [what, gauge_before, _player.ultimate_gauge.current])
+	for dummy in _homes:
+		StatusEffects.of(dummy).clear_mark()
+
+
+## Every hit in _ally_hits came from an ally with `data` and dealt `base`, or `base`
+## x1.15 on a marked dummy; at least one of each was seen.
+func _check_ally_hits(base: float, data: SummonData, what: String) -> void:
+	var wrong: Array[String] = []
+	var plain := 0
+	var marked := 0
+	for hit in _ally_hits:
+		var want: float = base * (1.0 + SOLDIER_MARK_BONUS) if hit["marked"] else base
+		if hit["data"] != data or not is_equal_approx(hit["amount"], want):
+			wrong.append("%.2f from %s%s" % [hit["amount"], hit["source"], " (marked)" if hit["marked"] else ""])
+		elif hit["marked"]:
+			marked += 1
+		else:
+			plain += 1
+	_check(wrong.is_empty() and plain > 0 and marked > 0, "%s should hit through Hits.deal as the ally for %.0f, or %.1f on marked targets (%d plain and %d marked hits; wrong: %s)" % [what, base, base * (1.0 + SOLDIER_MARK_BONUS), plain, marked, wrong])
+
+
+func _on_dummy_damaged(info: DamageInfo, dummy: TrainingDummy) -> void:
+	var ally := info.source as SummonedAlly
+	_ally_hits.append({"amount": info.amount, "data": ally.data if ally else null, "source": str(info.source), "marked": StatusEffects.of(dummy).is_marked(), "frame": Engine.get_physics_frames()})
+
+
+## Shadow Soldiers' effect, straight from her caster (no cast, cost or cooldown), the
+## way a cast would use it. Returns the allies in the room.
+func _summon_now(summon: SummonEffect) -> Array[SummonedAlly]:
+	var ctx := _player.caster.make_context(_player.global_position + Vector3.UP, _player.facing, _main, _champion.abilities[1].color)
+	summon.apply(ctx)
+	_ally_hits.clear()
+	return _allies(_main)
+
+
+## Sends every ally away and waits until they are freed.
+func _dismiss_soldiers() -> void:
+	for ally in _allies(_main):
+		ally.dismiss()
+	var gone := await _wait_until(func() -> bool: return _allies(_main).is_empty(), 90)
+	_check(gone, "dismissed allies should be freed within 1.5 s")
+
+
+## Shadow Soldiers' allies leave as soon as their summoner dies (in a room of their own,
+## since she can't get up again).
+func _test_soldiers_leave_on_death() -> bool:
+	print("-- shadow soldiers leave with their summoner (A2-Q) --")
+	GameState.select(&"shadow")
+	var main: Node3D = load("res://game/main.tscn").instantiate()
+	add_child(main)
+	await _physics_frames(5)
+	var player: Player = main.player
+	var summon := player.champion.abilities[1].effects[0] as SummonEffect
+	_check(summon != null, "shadow's slot 1 should be a SummonEffect")
+	if summon:
+		FallenLog.clear()
+		summon.apply(player.caster.make_context(player.global_position + Vector3.UP, player.facing, main, Color.WHITE))
+		var allies := _allies(main)
+		await _physics_frames(45)
+		_check(allies.size() == 2 and not allies.any(func(a: SummonedAlly) -> bool: return a.is_leaving()), "2 wolves should be out and fighting before she falls (%s)" % _describe(allies))
+		Hits.deal(player, DamageInfo.new(999.0))
+		await _physics_frames(1)
+		_check(player.state == Player.State.DEAD and allies.all(func(a: SummonedAlly) -> bool: return a.is_leaving()), "her allies should start to leave on the physics frame after she falls")
+	main.queue_free()
+	await _physics_frames(3)
+	FallenLog.clear()
+	return true
+
+
 # --- Helpers -----------------------------------------------------------------------
 
 ## Runs one step. A step returns true from its last line; a GDScript error ends the
@@ -560,6 +846,43 @@ func _place(spot: Vector3, direction: Vector3) -> void:
 func _spot(dummy: TrainingDummy) -> String:
 	var home: Vector3 = _homes[dummy]
 	return "(%.1f, %.1f)" % [home.x, home.z]
+
+
+## A killing blow from the player, through Hits.deal (so FallenLog notes it).
+func _kill(dummy: TrainingDummy) -> void:
+	Hits.deal(dummy, DamageInfo.new(999.0, Vector3.ZERO, _player))
+
+
+## Every summoned ally in `room` that hasn't been freed yet (leaving ones too).
+func _allies(room: Node) -> Array[SummonedAlly]:
+	var found: Array[SummonedAlly] = []
+	for child in room.get_children():
+		if child is SummonedAlly and not child.is_queued_for_deletion():
+			found.append(child)
+	return found
+
+
+func _all_wolves(allies: Array[SummonedAlly], summon: SummonEffect) -> bool:
+	return allies.size() == 2 and allies.all(func(a: SummonedAlly) -> bool: return a.data == summon.fallback)
+
+
+func _all_dummies_standing() -> bool:
+	for dummy: TrainingDummy in _homes:
+		if dummy.health.is_dead or dummy.collision_layer != PhysicsLayers.ENEMY:
+			return false
+	return true
+
+
+## "[Shade at (x, z), ...]" for messages.
+func _describe(allies: Array[SummonedAlly]) -> String:
+	var parts: Array[String] = []
+	for ally in allies:
+		parts.append("%s at (%.1f, %.1f)" % [ally.data.display_name, ally.global_position.x, ally.global_position.z])
+	return "[%s]" % ", ".join(parts)
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 ## The dummy that started at `spot` when the room loaded.

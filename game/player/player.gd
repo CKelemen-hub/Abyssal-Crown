@@ -188,10 +188,12 @@ func _physics_process(delta: float) -> void:
 			velocity.y -= GRAVITY * delta
 		move_and_slide()
 
-	# A cast pose (katana drawn, spirit bracing...) lasts until the ability has played out.
-	if state != State.CAST and state != State.HELD:
+	# Only walking plays the run clip. A cast pose (katana drawn, spirit bracing...)
+	# lasts until the ability has played out.
+	if state != State.MOVE:
 		body.set_moving(false)
-	body.end_pose()
+	if state != State.CAST and state != State.HELD:
+		body.end_pose()
 
 	var target_yaw := atan2(-facing.x, -facing.z)
 	body.rotation.y = lerp_angle(body.rotation.y, target_yaw, 1.0 - exp(-25.0 * delta))

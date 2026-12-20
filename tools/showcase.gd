@@ -63,8 +63,16 @@ func _shadow() -> void:
 	_place(player, Vector3(-3.0, 0.0, 0.0), Vector3.RIGHT)
 	await _frames(10)
 	await _tap("spell_2")
-	await _frames(12)
-	await _shot("shadow_7_shadow_bolt")
+	# Shadow Soldiers: wait for the soldiers to appear, then until they have risen and
+	# their portal columns (which hide them while they last) have faded.
+	for i in 240:
+		if main.get_children().any(func(c: Node) -> bool: return c is SummonedAlly):
+			break
+		await _frames(1)
+	var summon := player.champion.abilities[1].effects[0] as SummonEffect
+	var portal := summon.portal_duration if summon else 0.0
+	await get_tree().create_timer(maxf(SummonedAlly.RISE_DELAY + SummonedAlly.RISE_TIME, portal) + 0.1).timeout
+	await _shot("shadow_7_shadow_soldiers")
 	main.queue_free()
 	await _frames(5)
 

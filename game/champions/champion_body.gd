@@ -8,7 +8,8 @@ extends Node3D
 ## Cast poses (AbilityData.cast_pose), held from begin_pose() until end_pose():
 ## &"katana_draw" (Severance), &"spirit_brace" (Dragon's Roar Beam),
 ## &"spirit_merge" (Twin Dragon Ascension), &"storm_sphere" (Spiraling Tempest: a
-## StormSphere in the palm until take_storm_sphere()). Unknown ids do nothing.
+## StormSphere in the palm until take_storm_sphere()), &"dagger_slam" (Shadow
+## Soldiers: leans in and strikes down as the cast lands). Unknown ids do nothing.
 
 var champion: ChampionData
 ## Gentle breathing motion. Off on the select screen until hovered.
@@ -28,6 +29,7 @@ var _weapons: Array[Node3D] = []
 var _rest_rotation: Array[Vector3] = []
 var _rest_position: Array[Vector3] = []
 var _tween: Tween
+var _lean_tween: Tween
 var _katana: Node3D
 var _katana_rest: Transform3D
 var _katana_tween: Tween
@@ -217,6 +219,8 @@ func begin_pose(pose: StringName, charge_time: float = 0.0, effects_parent: Node
 			_vfx_roar_spirit_brace()
 		&"spirit_merge":
 			_vfx_ascension_merge()
+		&"dagger_slam":
+			_pose_dagger_slam(charge_time)
 
 
 ## Lets go of the current cast pose. Cheap when there is none.
@@ -229,6 +233,8 @@ func end_pose() -> void:
 		&"spirit_brace", &"spirit_merge":
 			if spirit:
 				spirit.settle()
+		&"dagger_slam":
+			_lean(0.0, 0.2, Tween.TRANS_QUAD, Tween.EASE_OUT)
 		&"storm_sphere":
 			# Cancelled before the slam: the orb just goes.
 			if is_instance_valid(_storm_sphere):
@@ -271,6 +277,26 @@ func _move_katana(to: Transform3D, duration: float) -> void:
 		_katana_tween.kill()
 	_katana_tween = create_tween()
 	_katana_tween.tween_property(_katana, "transform", to, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Shadow Soldiers: he leans over and drives a dagger down, landing as the charge ends.
+## Stand-in motion (the attack clip plus a lean) until a dedicated clip exists.
+func _pose_dagger_slam(charge_time: float) -> void:
+	var strike := maxf(charge_time, 0.08)
+	if _anim != null and _anim.has_animation("attack"):
+		_anim.stop()
+		var clip := _anim.get_animation("attack").length
+		_anim.play("attack", 0.05, clampf(clip * 0.5 / strike, 0.5, 3.0))
+		_action_lock = strike + 0.3
+	_lean(deg_to_rad(-20.0), strike, Tween.TRANS_BACK, Tween.EASE_IN)
+
+
+## Tilts the whole body forward (negative) or back upright, separately from swings.
+func _lean(angle: float, duration: float, trans: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
+	if _lean_tween:
+		_lean_tween.kill()
+	_lean_tween = create_tween()
+	_lean_tween.tween_property(_rig, "rotation:x", angle, duration).set_trans(trans).set_ease(ease_type)
 
 
 ## The spirit moves right behind him and glows, as if pushing her power into the beam.

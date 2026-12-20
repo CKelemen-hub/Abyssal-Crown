@@ -90,6 +90,42 @@ ability should mostly be a new list of existing effects.
   - `Player.State.DEAD` and `Player.died`; `game/main.gd` handles death message
     and run restart (`restart_run()`).
 
+### Summons: Shadow Soldiers (A2-Q, 2026-12-20)
+
+- **`SummonEffect`** (`core/combat/effects/summon_effect.gd`, an `AbilityEffect`):
+  `count` 2, `lifetime` 10 s, `raise_window` 8 s, `raise_radius` 10 m, `raised`
+  and `fallback` (`SummonData`), `fill_missing` (false: one kill gives one
+  shade, no wolf), `fallback_spacing`, `fallback_forward`, `portal_radius`,
+  `portal_duration`, `vfx_id`. Visual hook calls: `{stage: &"slam", center}`
+  once, then `{stage: &"spawn", center, radius, duration}` per ally as it rises
+  and as it leaves (`&"shadow_portal"` in `ChampionVfx`).
+- **`SummonData`** (`core/combat/summon_data.gd`): stats, one area attack
+  (`make_attack()`), and look (`make_look()`; `shape` `UPRIGHT` or
+  `FOUR_LEGGED`, ink, rim, eye and attack colours).
+- **`SummonedAlly extends Enemy`** (`core/enemies/summoned_ally.gd`):
+  `create(data, look, summoner, hostile_mask, lifetime)`, `dismiss()`,
+  `time_left()`, `is_leaving()`, signal `expired(ally)`. No collision layer
+  (nothing hits it, it never blocks the player); mask world and enemy. Targets
+  the nearest living body on `hostile_mask` every 0.2 s, otherwise follows its
+  summoner; leaves when time runs out or the summoner dies; a child of the room.
+  Its hits go through `Hits.deal` with the ally as source, don't fill the
+  ultimate gauge and don't mark.
+- **`FallenLog`** (`core/combat/fallen_log.gd`, static): `Hits.deal` notes
+  killing blows (`note(body, layer)`; an addition, the signature is unchanged).
+  `recent(room, center, radius, max_age, layer_mask)` nearest first,
+  `forget(entry)`, `size()`, `clear()`. Entries belong to their room and drop
+  after 30 s.
+- **`BodyLook`** (`core/combat/body_look.gd`): a body's model and size, read from
+  its `body_look` property or its capsule. `Enemy` gained `body_look`,
+  `shows_telegraph` and the overridable `_idle_velocity()` and `_is_walking()`.
+- Shade eyes sit on `socket_eye_L` / `socket_eye_R` if a model has them, else in
+  front of the `Head` bone, else at head height. Enemy models should get eye
+  sockets when they are next touched (asset-pipeline.md).
+- Cast pose `&"dagger_slam"` in `ChampionBody`.
+- Placeholders (Stitch gives none): shade 8 damage, wolf 6, both +15% on marked
+  targets; the wolf is a grey-box body. Stitch still needs: the wolf design, the
+  shades' exact look, their strike effect, an icon.
+
 ## Performance targets
 
 - 60 fps at 1600×900 on the user's PC, with headroom for about 30 enemies and

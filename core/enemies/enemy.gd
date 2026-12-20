@@ -24,6 +24,10 @@ var caster: AbilityCaster
 var state: State = State.IDLE
 var facing: Vector3 = Vector3.FORWARD
 var display_name: String = "Enemy"
+## How this enemy is drawn, so effects can copy it (a shade raised from it). Set in _ready.
+var body_look: BodyLook
+## Shows the red floor ring while winding up an attack. Allies turn it off.
+var shows_telegraph: bool = true
 
 var _move_speed := 4.0
 var _aggro_range := 16.0
@@ -106,6 +110,13 @@ func _ready() -> void:
 		model_scene = archetype.model_scene
 		model_yaw = archetype.model_yaw_degrees
 
+	body_look = BodyLook.new()
+	body_look.model_scene = model_scene
+	body_look.model_yaw_degrees = model_yaw
+	body_look.model_scale = body_scale
+	body_look.height = body_height
+	body_look.radius = body_radius
+
 	health = Health.new()
 	health.name = "Health"
 	health.max_health = max_hp
@@ -166,8 +177,9 @@ func _has_living_target() -> bool:
 
 
 func _process_idle() -> void:
-	velocity.x = _knockback.x
-	velocity.z = _knockback.z
+	var drift := _idle_velocity()
+	velocity.x = _knockback.x + drift.x
+	velocity.z = _knockback.z + drift.z
 	if not _has_living_target():
 		return
 	var dist := _flat_distance(target.global_position)
@@ -214,7 +226,8 @@ func _begin_windup(slot: int) -> void:
 	_state_time = 0.0
 	velocity.x = _knockback.x
 	velocity.z = _knockback.z
-	_show_telegraph(_preferred_range)
+	if shows_telegraph:
+		_show_telegraph(_preferred_range)
 	attack_started.emit(self, _active_ability)
 
 
@@ -257,6 +270,17 @@ func _process_recover() -> void:
 		_active_ability = null
 		state = State.CHASE
 		_state_time = 0.0
+
+
+## Movement while idle (no target in range). Enemies stand still; allies override
+## this to follow their summoner.
+func _idle_velocity() -> Vector3:
+	return Vector3.ZERO
+
+
+## True while the run animation should play.
+func _is_walking() -> bool:
+	return state == State.CHASE and Vector2(velocity.x, velocity.z).length() > 0.4
 
 
 func _flat_distance(point: Vector3) -> float:
@@ -347,8 +371,7 @@ func _update_anim() -> void:
 		return
 	if state == State.RECOVER and _anim.is_playing() and _anim.current_animation == "attack":
 		return
-	var moving := state == State.CHASE and Vector2(velocity.x, velocity.z).length() > 0.4
-	var want := "run" if moving else "idle"
+	var want := "run" if _is_walking() else "idle"
 	if _anim.has_animation(want) and _anim.current_animation != want:
 		_anim.play(want, 0.14)
 

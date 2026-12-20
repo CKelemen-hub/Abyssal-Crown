@@ -3,7 +3,9 @@ extends RefCounted
 ## Plays a champion's Stitch effects (docs/vfx.md, classes in core/feel/) in the
 ## colours from its ChampionData.fx_colors. The Player calls it at the matching
 ## moments; which effect plays comes from the data ids: AttackStep.vfx, DashData.vfx,
-## and the vfx_id of AreaEffect and VortexEffect (routed here by AbilityContext.vfx).
+## and the vfx_id of the ability effects (routed here by AbilityContext.vfx).
+## SummonEffect uses &"shadow_portal" with stage &"slam" (dagger slam) or any other
+## stage (a portal pillar where a summon rises or leaves).
 ## Effects that have no Stitch version yet keep their placeholders elsewhere.
 
 var champion: ChampionData

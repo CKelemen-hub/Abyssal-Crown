@@ -72,6 +72,8 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Date |
 |---|---|---|
+| A2-Q | Shadow Soldiers, shadow's Q (replaces Shadow Bolt): shades from recent kills, grey-box wolves otherwise, 10 s; reusable `SummonEffect`, `SummonedAlly`, `FallenLog` (technical-standards.md). Also fixed cast poses being cancelled every frame | 2026-12-20 |
+| Q-3 | Smoke test covers Shadow Soldiers (29 steps); showcase shot `shadow_7_shadow_soldiers` | 2026-12-20 |
 | B-2c | Hollow Abyss enemy and boss models (juggernaut, revenant, wraith, the Hollow Sovereign) exported and auto-loaded; enemy animations, 3D health bars, floor attack warnings; upgrade picker after the gauntlet; boss health bar. Done in a Gemini session, committed by the Director after a passing smoke test (28 steps). Upgrade names and room names are not in Stitch yet (rule 9) | 2026-12-19 |
 | UI-B1 | Storm select card text readable over the glow (darker backing) | 2026-12-19 |
 | A1 | Two champions playable, select screen, toon look | 2026-12-19 |
@@ -112,3 +114,5 @@ puts the effects into the abilities afterwards.
 | ID | Steps · expected · actual | Severity | Owner | Status |
 |---|---|---|---|---|
 | VX-B1 | The training dummies' white hit flash covers the slash and claw effects at impact | Low | VFX Artist | Open |
+| VX-B2 | The placeholder shadow wolves (Shadow Soldiers with no recent kills) are almost invisible on the dark floor: only a thin dotted rim shows | Low | Systems Engineer (or the wolf model once Stitch has one) | Open |
+| VX-B3 | Shadow Soldiers start hitting at about 1 s, while the portal column (1.6 s) still hides them: shorten the column or delay the first attack (`summon_effect.gd` `portal_duration`) | Low | Systems Engineer with the VFX Artist | Open |
