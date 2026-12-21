@@ -25,19 +25,30 @@ Abyss or F for Frozen Alps.
 [R in game](art/characters/storm/previews/v040_arena_61.png) ·
 [Frozen Alps](art/environment/frozen_alps/previews/survey.png)
 
-The full design for the two champions, and the order the rest gets built in, is
+The designs for the main characters and the production roadmap are
 in [docs/champions.md](docs/champions.md).
+
+## Manga cutscenes
+
+When Veyrath enters the Hollow Sovereign arena, combat pauses for a
+four-panel page. Click, press Enter or use the bottom gamepad button to
+advance. Esc or the right gamepad button skips to combat. Susanoo enters
+combat directly until his page is available.
+
+## Main characters
+
+Choose **Veyrath, the Void Ripper**, or **Susanoo**. **Kushinadahime** fights alongside Susanoo as his spirit companion.
 
 ## Play
 
 Open the project in Godot and press **F5** (or the ▶ button, top right). The
-champion select screen opens first.
+main character selection screen opens first.
 
 **Select screen:** hover a card to awaken it, click to lock it in, then press the
 button at the bottom (or double-click the card). Keyboard and gamepad work too:
 left/right to choose, Enter or A once to lock in and again to start. Esc quits.
 
-**In the training room** every champion uses the same buttons:
+**In the training room** both playable main characters use the same buttons:
 
 | Slot | Keyboard / mouse | Gamepad |
 |---|---|---|
@@ -46,12 +57,12 @@ left/right to choose, Enter or A once to lock in and again to start. Esc quits.
 | Dash (invulnerable, passes through enemies) | Space or Shift | A / Cross |
 | Special | Right click or K | Right bumper |
 | Second ability | Q | Y / Triangle |
-| Back to champion select | Esc | |
+| Back to main character selection | Esc | |
 
 Attacks and abilities aim at the mouse cursor. With a gamepad they aim where you
 are moving.
 
-| | Vesper Kael, The Hollow Sovereign | Ryun, Storm Dragon Disciple |
+| | Veyrath, the Void Ripper | Susanoo and his spirit companion Kushinadahime |
 |---|---|---|
 | Style | Fast, fragile assassin | Slow, tough brawler |
 | Passive | **Shadow Mark**: the 4th combo hit marks the target. Marked targets take +15% damage and are pulled in by Crimson Pact. | **Wind Charge**: the 3rd combo hit and each dash store a charge (max 3). Spiral Tempest and Dragon's Roar spend them all to grow bigger and hit harder. |
@@ -70,17 +81,16 @@ itself and faster when your combo hits something, so melee fuels magic.
   and game feel (freeze-frames, damage numbers, slash effects, toon shading,
   lightning).
   Nothing in `core/` may refer to anything in `game/`.
-- `game/`: this game only. The room, champions, enemies and UI.
+- `game/`: this game only. The room, main characters, enemies and UI.
 - `tools/`: developer checks.
 
-## Champions are data
+## Main character data
 
-Each champion is one file: `game/champions/shadow/shadow.tres` and
+The two playable main characters have separate data files: `game/champions/shadow/shadow.tres` and
 `game/champions/storm/storm.tres`. Click one in Godot's FileSystem panel to edit
 it in the Inspector. It holds:
 
-- name, title, role and description (the names are placeholders: change
-  `display_name` and `title` to rename a champion everywhere)
+- name, title, role and description (`display_name` and `title` control the UI labels)
 - health, speed, mana and the passive's numbers
 - the combo: damage, reach, swing width, timing, lunge, knockback, mark and
   charge per hit
@@ -106,7 +116,7 @@ and Consolas.
 ## Automated test
 
 Runs without a window, then prints PASS or FAIL. It checks the select screen and
-every move of both champions:
+every move of both main characters:
 
 ```
 Godot_v4.8-stable_win64_console.exe --headless --path . res://tools/smoke_test.tscn
@@ -114,7 +124,7 @@ Godot_v4.8-stable_win64_console.exe --headless --path . res://tools/smoke_test.t
 
 ## Screenshot tour
 
-Plays a short scripted tour of the select screen and both champions and saves
+Plays a short scripted tour of the select screen and both main characters and saves
 PNGs to the folder you name (needs a window, so no `--headless`):
 
 ```
