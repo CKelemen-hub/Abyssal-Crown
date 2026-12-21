@@ -148,6 +148,15 @@ func _spawn_gauntlet_wave(num: int) -> void:
 func _start_boss_encounter() -> void:
 	boss_started = true
 	map.set_boss_sealed(true)
+	if player.champion.id == &"shadow":
+		var comic := preload("res://game/ui/boss_comic.gd").new()
+		comic.finished.connect(_spawn_sovereign, CONNECT_ONE_SHOT)
+		add_child(comic)
+		return
+	_spawn_sovereign()
+
+
+func _spawn_sovereign() -> void:
 	var boss_data := HollowAbyssRoster.make_hollow_sovereign()
 	_boss_enemy = _spawn_enemy(Enemy.from_boss(boss_data, player), HollowAbyssMap.BOSS_SPAWN, true)
 	hud.bind_boss(_boss_enemy, boss_data.title)
