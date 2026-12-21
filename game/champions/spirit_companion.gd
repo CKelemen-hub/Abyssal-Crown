@@ -36,7 +36,7 @@ var _light: OmniLight3D
 const ROBE := Color(0.25, 0.65, 0.95)
 const SKIN := Color(0.85, 0.95, 1.0)
 const HAIR := Color(0.9, 0.95, 1.0)
-const MODEL_PATH := "res://assets/characters/storm/spirit.glb"
+const MODEL_PATH := "res://assets/characters/storm/spirit040.glb"
 
 
 func _ready() -> void:
@@ -51,8 +51,8 @@ func _ready() -> void:
 			if inst is Node3D:
 				var m := inst as Node3D
 				m.rotation_degrees.y = 180.0
-				m.scale = Vector3.ONE * 0.62
-				m.position.y = -0.68
+				m.scale = Vector3.ONE * 0.85
+				m.position.y = -1.01
 				_visual.add_child(m)
 				var anim := ChampionBody._find_animation_player(m)
 				if anim != null and anim.has_animation("idle"):
@@ -126,7 +126,7 @@ func _process(delta: float) -> void:
 	var brightness := 1.0 + _power * 0.8 + _flare * 1.5
 	if _robe_material != null:
 		_robe_material.albedo_color = Color(ROBE.r * 0.9 * brightness, ROBE.g * 0.9 * brightness, ROBE.b * 0.9 * brightness, 0.55)
-	_light.light_energy = 0.8 + _power * 1.2 + _flare * 2.0
+	_light.light_energy = 0.14 + _power * 0.32 + _flare * 0.67
 
 
 ## 0 to 1: how full Wind Charge is.

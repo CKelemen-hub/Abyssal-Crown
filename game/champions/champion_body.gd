@@ -39,6 +39,7 @@ var _katana_back_socket: Node3D
 var _katana_hand_socket: Node3D
 var _katana_aura: WeaponAura
 var _katana_stance := false
+var _dagger_fx: Array[BoneAttachment3D] = []
 var _dagger_nodes: Array[Node3D] = []
 var _katana_materials: Array[StandardMaterial3D] = []
 var _pose: StringName = &""
@@ -95,8 +96,11 @@ func _ready() -> void:
 		_rest_position.append(w.position)
 
 	_aura = OmniLight3D.new()
-	_aura.light_color = champion.primary_color
-	_aura.light_energy = 0.9
+	var shadow := champion.body_style == &"shadow"
+	_aura.light_color = Color("b480ff") if shadow else champion.primary_color
+	_aura.light_energy = 0.095 if shadow else 0.16
+	if shadow:
+		_aura.light_specular = 0.12
 	_aura.omni_range = 3.0
 	_aura.position = Vector3(0.0, 1.3, -0.5)
 	add_child(_aura)
@@ -158,6 +162,7 @@ func play_attack(step: AttackStep, speed: float = 1.0, combo_index: int = -1) ->
 	if _anim != null and not _dead:
 		var clip := ""
 		if champion != null and champion.body_style == &"shadow":
+			_spark_daggers()
 			if _katana_stance and _anim.has_animation("attack_katana"):
 				clip = "attack_katana"
 			elif combo_index >= 0 and _anim.has_animation("combo_%d" % (combo_index + 1)):
@@ -229,6 +234,7 @@ func get_dagger_world_position(right: bool = true) -> Vector3:
 ## Plays a rapid 3-hit twin-dagger flurry (combo_1 -> combo_2 -> combo_4) synced
 ## to Crimson Dimensional Slashes so each slash visibly launches from his daggers.
 func play_crimson_slash_flurry() -> void:
+	_spark_daggers()
 	if _anim == null or _dead:
 		return
 	var clips := ["combo_1", "combo_3", "combo_4"]
@@ -293,6 +299,10 @@ func set_awake(awake: bool, instant: bool = false) -> void:
 	idle_enabled = awake
 	var glow := 1.0 if awake else 0.0
 	var energy := 2.2 if awake else 0.6
+	if champion.body_style == &"shadow":
+		energy *= 0.11
+	elif champion.body_style == &"storm":
+		energy *= 0.15
 	if not awake:
 		_rig.position.y = 0.0
 	if instant:
@@ -402,7 +412,7 @@ func _vfx_severance_draw() -> void:
 	if _katana_hand_socket != null:
 		if _katana.get_parent() != _katana_hand_socket:
 			_katana.reparent(_katana_hand_socket, false)
-		_katana.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-85.0), 0.0, 0.0)), Vector3.ZERO)
+		_katana.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-80.0), deg_to_rad(90.0), 0.0)), Vector3.ZERO)
 		return
 	# Placeholder body fallback: hilt sits in front of his chest.
 	_move_katana(Transform3D(Basis.from_euler(Vector3(deg_to_rad(90.0), 0.0, 0.0)), Vector3(0.35, 1.1, -0.9)), 0.08)
@@ -430,6 +440,8 @@ func _set_daggers_visible(show: bool) -> void:
 	for w in _weapons:
 		if is_instance_valid(w):
 			w.visible = show
+	for fx in _dagger_fx:
+		fx.visible = show
 	for d in _dagger_nodes:
 		if is_instance_valid(d):
 			d.visible = show
@@ -441,7 +453,7 @@ func _set_katana_emissive(active: bool) -> void:
 			continue
 		mat.emission_enabled = active
 		if active:
-			mat.emission = Color(0.88, 0.16, 0.46)
+			mat.emission = Color(1.0, 0.045, 0.085)
 			mat.emission_energy_multiplier = 1.85
 
 
@@ -547,11 +559,54 @@ func _build_from_model() -> void:
 		add_child(spirit)
 	elif champion.body_style == &"shadow":
 		_collect_dagger_nodes(_model_root)
+		_prepare_shadow_finish()
 		_attach_shadow_katana()
 
 
+func _prepare_shadow_finish() -> void:
+	# Keep the source skin and cloth textures, tint only this instance.
+	for part: MeshInstance3D in _model_root.find_children("*", "MeshInstance3D"):
+		for i in part.mesh.get_surface_count():
+			var mat := part.get_active_material(i) as StandardMaterial3D
+			if mat == null:
+				continue
+			var id := mat.resource_name.to_lower()
+			if id.contains("shadow_skin") or id.contains("shadow_coat"):
+				var local := mat.duplicate() as StandardMaterial3D
+				local.albedo_color = Color("c4a39e") if id.contains("skin") else Color("c991b4")
+				local.roughness = 0.79
+				local.metallic = 0.0
+				part.set_surface_override_material(i, local)
+	var skeleton := _find_skeleton(_model_root)
+	if not skeleton:
+		return
+	for hand: String in ["LeftHand", "RightHand"]:
+		var index := skeleton.find_bone(hand)
+		if index < 0:
+			continue
+		var anchor := BoneAttachment3D.new()
+		anchor.bone_name = hand
+		skeleton.add_child(anchor)
+		_dagger_fx.append(anchor)
+		# Convert the forged edge endpoints from bind pose to hand-local space.
+		var inv := skeleton.get_bone_global_rest(index).affine_inverse()
+		var left := hand == "LeftHand"
+		var guard := Vector3(0.7023, 0.9682, -0.0026) if left else Vector3(-0.7057, 0.9676, 0.0114)
+		var tip := Vector3(0.9716, 0.6608, -0.1185) if left else Vector3(-0.9919, 0.6572, -0.0357)
+		anchor.set_meta("guard", inv * guard)
+		anchor.set_meta("tip", inv * tip)
+
+
+func _spark_daggers() -> void:
+	if _katana_stance or _dead:
+		return
+	for anchor in _dagger_fx:
+		LightningArc.spawn(anchor, anchor.get_meta("guard"), anchor.get_meta("tip"),
+				Color("ae54ff"), 0.17, 0.016, 0.049, 1)
+
+
 func _attach_shadow_katana() -> void:
-	const KATANA_PATH := "res://assets/characters/shadow/katana.glb"
+	const KATANA_PATH := "res://assets/characters/shadow/katana040.glb"
 	if _model_root == null or not ResourceLoader.exists(KATANA_PATH):
 		return
 	var scene: PackedScene = load(KATANA_PATH)
@@ -577,7 +632,7 @@ func _attach_shadow_katana() -> void:
 		_katana_hand_socket = hand
 
 	if _katana_back_socket != null:
-		# Keep the drawn katana hidden while sheathed; the model's own shadow_katana sits inside shadow_scabbard.
+		# The violet back blade is skinned to UpperChest. Swap to the hand socket on draw.
 		_katana_rest = Transform3D.IDENTITY
 		_katana_back_socket.add_child(_katana)
 		_katana.transform = _katana_rest
@@ -589,7 +644,7 @@ func _attach_shadow_katana() -> void:
 		_katana.visible = false
 
 	_katana_scabbard_blade = _find_node_named(_model_root, "shadow_katana")
-	_katana_aura = WeaponAura.attach(_katana, Vector3(0.0, 0.18, 0.0), Vector3(0.0, 1.02, 0.05),
+	_katana_aura = WeaponAura.attach(_katana, Vector3(0.0, 0.18, 0.0), Vector3(0.0, 1.15, -0.09),
 		Color(1.0, 0.14, 0.26), Color(0.08, 0.02, 0.04, 0.8), false)
 	_collect_katana_materials(_katana)
 
@@ -624,7 +679,7 @@ func _collect_katana_materials(node: Node) -> void:
 		if mi.mesh != null:
 			for s in mi.mesh.get_surface_count():
 				var src := mi.get_active_material(s)
-				if src is StandardMaterial3D:
+				if src is StandardMaterial3D and src.emission_enabled:
 					var dup := src.duplicate() as StandardMaterial3D
 					mi.set_surface_override_material(s, dup)
 					_katana_materials.append(dup)

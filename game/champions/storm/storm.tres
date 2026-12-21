@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://core/combat/effects/vortex_effect.gd" id="s_vortex"]
 [ext_resource type="Script" path="res://core/combat/effects/beam_effect.gd" id="s_beam"]
 [ext_resource type="Script" path="res://core/combat/effects/leap_effect.gd" id="s_leap"]
-[ext_resource type="PackedScene" path="res://assets/characters/storm/storm.glb" id="m_storm"]
+[ext_resource type="PackedScene" path="res://assets/characters/storm/storm040.glb" id="m_storm"]
 [ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/title_loop.ogv" id="v_title"]
 [ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/title_intro.ogv" id="v_title_intro"]
 

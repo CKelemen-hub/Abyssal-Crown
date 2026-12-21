@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://core/combat/effects/chain_dash_effect.gd" id="s_chain"]
 [ext_resource type="Script" path="res://core/combat/effects/vortex_effect.gd" id="s_vortex"]
 [ext_resource type="Script" path="res://core/combat/effects/beam_effect.gd" id="s_beam"]
-[ext_resource type="PackedScene" path="res://assets/characters/shadow/shadow.glb" id="m_shadow"]
+[ext_resource type="PackedScene" path="res://assets/characters/shadow/shadow040.glb" id="m_shadow"]
 [ext_resource type="PackedScene" path="res://assets/characters/cindergate/sol_brute.glb" id="m_wolf"]
 [ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/shadow_ultimate.ogv" id="v_ult"]
 
