@@ -31,8 +31,10 @@ uniform vec4 rim_color : source_color = vec4(0.42, 0.64, 0.78, 1.0);
 uniform vec4 rim_color_b : source_color = vec4(0.18, 0.38, 0.52, 1.0);
 uniform vec3 rim_dir = vec3(-0.7, 0.55, 0.45);
 uniform float rim_strength = 0.16;
-uniform float shadow_floor : hint_range(0.0, 1.0) = 0.30;
-uniform vec4 shadow_tint : source_color = vec4(0.08, 0.11, 0.16, 1.0);
+
+uniform bool paving = false;
+uniform bool underground = false;
+uniform bool footpath = false;
 
 uniform sampler2D rune_mask : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform vec4 rune_color : source_color = vec4(0.24, 0.88, 1.0, 1.0);
@@ -99,6 +101,11 @@ vec3 triplanar_world_normal(sampler2D ntex, vec3 pos, vec3 n_w, vec3 w, float in
 	return normalize(nx * w.x + ny * w.y + nz * w.z);
 }
 
+float trail(vec2 p, vec2 a, vec2 b) {
+	vec2 line = b - a;
+	return length(p - a - line * clamp(dot(p - a, line) / dot(line, line), 0.0, 1.0));
+}
+
 void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_world_norm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -114,7 +121,34 @@ void fragment() {
 
 	float drift_n = noise3(v_world_pos * 0.18) * 0.62 + noise3(v_world_pos * 0.54 + vec3(4.1, 1.7, 9.2)) * 0.38;
 	float slope_bias = n_geom.y + (drift_n - 0.50) * 0.44;
-	float snow_mask = smoothstep(snow_slope_min, snow_slope_max, slope_bias) * snow_amount;
+	float fine = noise3(v_world_pos * 2.95) - 0.5;
+	float drift = drift_n + fine * 0.18 + noise3(v_world_pos * 10.0) * 0.06;
+	float coverage = smoothstep(0.79, 1.08, drift + snow_amount * 0.76);
+	float snow_mask = smoothstep(snow_slope_min, snow_slope_max, slope_bias) * coverage;
+	if (paving) {
+		snow_mask = smoothstep(0.74, 0.92, drift) * smoothstep(0.74, 0.95, n_geom.y);
+	}
+
+	// A broken line of half-buried pavers runs from the gate to the
+	// fork and winds up to the cliffside excavation.
+	if (footpath && n_geom.y > 0.9 && v_world_pos.y < 0.1) {
+		vec2 p = v_world_pos.xz;
+		float d = trail(p, vec2(-47,9), vec2(-39,2));
+		d = min(d, trail(p,vec2(-39,2),vec2(-34,1)));
+		d = min(d, trail(p,vec2(-39,2),vec2(-45.5,-5)));
+		d = min(d, trail(p,vec2(-45.5,-5),vec2(-49,-11.5)));
+		d = min(d, trail(p,vec2(-49,-11.5),vec2(-47,-17.5)));
+		d = min(d, trail(p,vec2(-47,-17.5),vec2(-44.5,-24)));
+		d = min(d, trail(p,vec2(-12,-3.5),vec2(0,-4)));
+		d = min(d, trail(p,vec2(0,-4),vec2(11,-7.5)));
+		d = min(d, trail(p,vec2(0,-4),vec2(8,5)));
+		vec2 tiles = p * vec2(1.05,1.32) + fine * 0.085;
+		tiles.x += floor(tiles.y) * 0.5;
+		vec2 edge = abs(fract(tiles) - 0.5);
+		float mask = 1.0 - smoothstep(0.426,0.49,max(edge.x, edge.y));
+		float wear = 1.0 - smoothstep(0.58, 1.72, d + fine + (hash3(vec3(floor(tiles), 5.0))-0.5)*1.5);
+		snow_mask *= 1.0 - wear * (0.26 + 0.64 * mask);
+	}
 
 	// Desaturate raw ice texture into crisp charcoal-slate alpine rock/flagstone
 	vec3 raw_ice = triplanar_rgb(ice_albedo_tex, v_world_pos, w, inv_ice);
@@ -127,14 +161,17 @@ void fragment() {
 	vec3 snow_col = mix(vec3(snow_lum), raw_snow, 0.25) * snow_tint.rgb;
 	float snow_rough = mix(snow_roughness_min, snow_roughness_max, triplanar_r(snow_roughness_tex, v_world_pos, w, inv_snow));
 
-	vec3 base_albedo = mix(ice_col, snow_col, snow_mask);
+	// Fissures and fitted slate share the same alpine rock texture.
+	ice_col = vec3(0.068, 0.092, 0.123) * (0.56 + 3.0 * ice_lum + 0.54 * drift_n) * COLOR.rgb + ice_col * 0.26;
+	snow_col = vec3(0.54, 0.64, 0.73) * (0.43 + snow_lum * 0.74) * (0.85 + 0.28 * drift_n) + snow_col * 0.22;
+	vec3 base_albedo = mix(ice_col, snow_col * 0.66, snow_mask);
 	float rough = mix(ice_rough, snow_rough, snow_mask);
 
 	vec3 world_n = n_geom;
 	if (normal_scale > 0.001) {
 		vec3 ice_n = triplanar_world_normal(ice_normal_tex, v_world_pos, n_geom, w, inv_ice, normal_scale);
 		if (snow_mask > 0.001) {
-			vec3 snow_n = triplanar_world_normal(snow_normal_tex, v_world_pos, n_geom, w, inv_snow, normal_scale * 0.78);
+			vec3 snow_n = triplanar_world_normal(snow_normal_tex, v_world_pos, n_geom, w, inv_snow, normal_scale * 0.39);
 			world_n = normalize(mix(ice_n, snow_n, snow_mask));
 		} else {
 			world_n = ice_n;
@@ -166,21 +203,25 @@ void fragment() {
 		float pulse = 1.0 - rune_pulse * 0.32 * (1.0 + sin(TIME * 2.6));
 		glow += rune_color.rgb * m * rune_energy * pulse;
 	}
-	EMISSION = glow;
-}
-
-void light() {
-	float ndl = dot(NORMAL, LIGHT);
-	float band_main = smoothstep(-0.18, 0.26, ndl);
-	float band_hi = smoothstep(0.50, 0.76, ndl);
-	float cel = mix(shadow_floor, 1.0, band_main * 0.84 + band_hi * 0.16);
-	vec3 shadow_col = shadow_tint.rgb + vec3(0.14, 0.18, 0.24);
-	vec3 lit_tint = mix(shadow_col, vec3(0.96, 0.98, 1.0), band_main);
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * cel * lit_tint;
-
-	vec3 half_vec = normalize(LIGHT + VIEW);
-	float ndh = max(dot(NORMAL, half_vec), 0.0);
-	float spec_power = mix(64.0, 12.0, ROUGHNESS);
-	float spec = pow(ndh, spec_power) * (1.0 - ROUGHNESS) * SPECULAR_AMOUNT;
-	SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * spec * max(band_main, 0.15);
+	// A height fog bank keeps the far side visible below the bridge.
+	float fog = smoothstep(0.2, 12.0, -v_world_pos.y + drift_n * 1.9);
+	// Blend from the open pass into the cutaway ice caves.
+	float cave = smoothstep(5.6,11.4,v_world_pos.z)*smoothstep(2.0,6.0,v_world_pos.x);
+	if (underground) cave = max(cave,0.83);
+	float mineral = clamp(0.45+ice_lum*2.8+fine*.48,0.18,1.45);
+	float damp = smoothstep(.26,.66,drift_n+fine*.34);
+	vec3 bedrock = vec3(.034,.049,.054)*mineral*mix(.56,1.0,damp);
+	float pocket = min(length(v_world_pos.xz-vec2(13.,21.)),length(v_world_pos.xz-vec2(41.5,24.)));
+	bedrock *= mix(.64,1.0,1.0-smoothstep(2.,9.,pocket));
+	ALBEDO = mix(ALBEDO,bedrock,cave);
+	ROUGHNESS = mix(ROUGHNESS,.50+.34*damp,cave);
+	SPECULAR = mix(SPECULAR,.16,cave);
+	glow *= 1.0-cave*.86;
+	if (cave > .01) {
+		NORMAL = normalize(mix(NORMAL,view_geom_n,cave*.38));
+		glow += bedrock*vec3(.032,.072,.102)*cave;
+	}
+	fog *= 1.0-cave;
+	ALBEDO *= 1.0 - fog;
+	EMISSION = mix(glow, vec3(0.19, 0.26, 0.33) * (1.0 + (drift_n - 0.5) * (1.0 - fog)), fog);
 }
