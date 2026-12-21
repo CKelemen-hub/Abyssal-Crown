@@ -1048,6 +1048,11 @@ func _defeat_portal_boss(run: Node3D) -> void:
 	run.map.set_boss_path_open(true)
 	run.player.global_position = HollowAbyssMap.ARENA_CENTER + Vector3(-6.0, 0.0, 0.0)
 	await _physics_frames(3)
+	# Veyrath's boss comic (CS-02) holds the Sovereign back: skip it, as Esc/B would.
+	for child in run.get_children():
+		if child.get_script() != null and String(child.get_script().resource_path).ends_with("boss_comic.gd"):
+			child._finish()
+	await _physics_frames(3)
 	var boss: Enemy = run._boss_enemy
 	if boss != null:
 		Hits.deal(boss, DamageInfo.new(99999.0, Vector3.ZERO, run.player))
