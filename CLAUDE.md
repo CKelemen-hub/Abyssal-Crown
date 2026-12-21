@@ -1,5 +1,33 @@
 # Abyssal Crown: rules for every Claude session and agent
 
+## Claude assignment from the user
+
+Work only on gameplay systems, algorithms, supporting tests and technical
+handoffs. This supersedes older role and design assignments below. Preserve
+art, maps, shaders, VFX, UI, story, character models, animation and shot choices.
+Give Codex gameplay events and data for presentation. Give Gemini any reference
+requests through the board. Leave prior Blender claims paused.
+
+### GP-01 · Implement the victory portal and progression checks
+
+1. Read the board, check the diff and claim GP-01. Inspect the boss defeat
+   and restart paths in `game/hollow_abyss_run.gd`, the existing portal marker,
+   `game/game_state.gd` and `game/frozen_alps_run.gd`. Reuse existing triggers.
+2. Enable entry only after the Hollow Sovereign's defeat. Use the portal's
+   existing transform and a player-only overlap check. Keep existing visuals.
+   Ignore enemies, companions, summons, dead players and repeated callbacks.
+3. Guard the transition before deferring the scene change to
+   `res://game/frozen_alps.tscn`. Carry the selected champion using GameState.
+   Follow the documented run persistence rules. Avoid passing live node
+   references or inventing new rewards. Reset the guard on restart or failure.
+4. Expose a single transition event with source, destination and champion ID
+   for Codex's CS-03 hook. Gameplay must work when cinematic assets are absent.
+5. Add deterministic smoke coverage for both champions, locked entry, an
+   invalid actor, two simultaneous callbacks, restart, arrival at a valid
+   waypoint and the Frozen Alps progression gates. Retain H/F shortcuts.
+   Run the full smoke suite and headless Alps survey. Report observed results,
+   changed paths and any missing marker on the board. Leave commits to Codex.
+
 Top-down 3D action roguelite in the style of Hades, painterly dark-fantasy anime
 look, melee plus magic. Godot 4.8 (GDScript, Forward+), Blender 5.3 for 3D art.
 Built so its systems can be reused as a kit for later games.
@@ -83,11 +111,57 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
-## Current state (2026-12-20, 19:16, handover written by Gemini)
+## Current state
 
-Claude and Gemini both work in this folder, often one after the other when
+**Codex handoff C-10.** Live assets are shadow040, katana040, storm040,
+spirit040 and dragon040. The storm models use separate copies of ST-R 006
+and SP-R 018 on the gameplay rigs. Their original working directories remain
+local and paused. Open the packed v040 Blender files to edit. The historical
+build scripts also need local intermediate sources. The title videos are
+prerendered and independent of these playable meshes.
+
+31/31 smoke steps passed. The R input survey observed a 240-frame vortex
+at 60 fps. Blender found no cutting-section contacts against the six tested
+meshes over 389 sampled frames. See the docs index for scope and commands.
+Godot's headless importer exited zero with shutdown resource leak diagnostics.
+The next gameplay task is GP-01. Gemini starts VIS-01. Codex will use the
+user's returned Flow clips to block the Blender sequence.
+
+### Earlier handovers
+
+Claude, Gemini and Codex work in this folder, often one after the other when
 usage runs out. **Keep this section and `docs/README.md` current before you
 stop**, so the next assistant can pick up from here.
+
+**L-8 and S-09 (Codex)** supersede the L-7 visuals and shadow v038.
+The user's Alps plan and four cave stills informed the 12 Blender modules in
+`art/environment/frozen_alps/`, exports in `assets/models/frozen_alps/` and
+lighting, surfaces and placement in `game/levels/frozen_alps/`. Take the southeast
+branch from the courtyard. The underground cutaway shares floor height with
+the surface. Pillar Arena moved to XZ (41.5, 24) to fit the rope bridge.
+The northwest cave mouth remains scenery. No encounter changes.
+
+Veyrath uses the user's six views and four weapon sheets. See
+`docs/characters/shadow-tech.md` for v039 source, exports and bindings.
+`tools/alps_survey.gd` checked routes, gate and both bridge rails.
+`tools/shadow_survey.gd` checked weapon swaps and sampled all clips.
+Reviewed both galleries, launched Frozen Alps and passed 31/31 smoke steps.
+Import exited zero with a dummy texture RID leak on editor shutdown.
+Full combat and frame-by-frame clipping review remain open.
+
+**L-7 (Codex)** updated `game/levels/frozen_alps/` and added
+`tools/alps_survey.gd` using the user's gameplay screenshot and branching map.
+The room API and encounter locations are unchanged. Register connecting floors
+before their destinations so the merged outline can generate continuous cliffs
+and WORLD boundaries. The upper cave is scenery and both lower chambers remain
+on the gameplay plane. Bespoke sculpted scenery and combat profiling remain.
+Nine Forward+ views inspected, route sweeps and closed gate/rim checks passed,
+31/31 smoke passed. Outpost only averaged 11.8 ms/frame on RX 480 at 1600×900.
+Live launch logged Vefects Zap UID warnings with path fallback.
+
+**DOC-CX1 (Codex)** added [AGENTS.md](AGENTS.md) as the Codex entry point.
+All three assistants share this handover and [task board](docs/board.md).
+Existing game tasks and claims are unchanged.
 
 ### Live in the game (committed on `main`)
 - **Champions** (names per DEC-0008):
@@ -205,8 +279,5 @@ Gemini left these untracked; they belong to its own commits:
 
 ## Team
 
-The main Claude session is the **Game Director**: it talks to the user, plans,
-assigns and integrates. Specialists are subagents defined in `.claude/agents/`:
-`systems-engineer`, `blender-artist`, `vfx-artist`, `level-designer`,
-`ui-ux-designer`, `narrative-director`, `qa-engineer`. Roles, ownership, briefs, reports and approvals:
-`docs/workflow.md`.
+Codex coordinates production. Claude owns gameplay systems only. Gemini owns
+visual references. See `docs/workflow.md`, `AGENTS.md` and `GEMINI.md`.

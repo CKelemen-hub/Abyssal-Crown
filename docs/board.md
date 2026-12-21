@@ -7,6 +7,14 @@ add rows to Bugs.
 Statuses: Backlog · Ready · In progress · Waiting for approval · Review · Done ·
 Blocked (waiting on something outside the team).
 
+## Current assignments
+
+| ID | Goal and source | Owner | Status | Paths | Acceptance |
+|---|---|---|---|---|---|
+| H-40 | User role split and GitHub handoff after C-10 | Codex (Game Director) | Done | README.md, AGENTS.md, CLAUDE.md, GEMINI.md, docs index, workflow, board, shadow tech | Explicit owners, setup, outputs and tests |
+| GP-01 | Hollow Abyss victory portal to Frozen Alps, from existing progression brief | Claude (Systems) | Ready | game/hollow_abyss_run.gd, game/frozen_alps_run.gd, game/game_state.gd, tools/smoke_test.gd | Both champions transfer once, no early entry, restart resets, smoke passes |
+| VIS-01 | Frozen Alps boards and CS-03 Flow frames, from user refs and story | Gemini (Visual development) | Ready | art/visual_dev/VIS-01/ | Clean paired frames, map and mood boards, continuity sheet, Flow prompts |
+
 ## Waiting for the user
 
 | ID | Item | Needs |
@@ -36,6 +44,13 @@ Animations (idle, run, the four combo hits, dash, casts, hit, death) are listed
 in characters/shadow.md section 6. Making them is a later task after S-06.
 
 ## Starter room: the blossom pond
+
+| ID | Task | Owner | Status | Claims | Done when |
+|---|---|---|---|---|---|
+| C-10 | Veyrath sculpt, painted steel and combat checks, storm duo and R redesign. User turnarounds and new images 2–3, depends on S-09 and live storm rigs. | Codex (Blender / Systems / VFX / QA) | Done (389 frames, R 240 frames, smoke 31/31) | `art/characters/{shadow,storm}/scripts/25*`, corresponding `blender/*040*`, `previews/*040*`, `assets/characters/{storm,shadow}/*040*`, `game/champions/{shadow,storm}/*.tres`, `champion_body.gd`, `spirit_companion.gd`, `core/feel/*dragon*`, `assets/models/vfx/*040*`, `tools/*survey*`, docs handover | Render all three, sample combat, check R and smoke |
+| S-09 | Veyrath armor and blades from user's turnaround and weapon sheets. Depends on rig v038. | Codex (Blender / Systems / QA) | Done (18 views and smoke passed) | `art/characters/shadow/scripts/24*`, `art/characters/shadow/blender/shadow_v039.blend`, `art/characters/shadow/previews/v039*`, `assets/characters/shadow/*039*`, `game/champions/shadow/**`, `game/champions/champion_body.gd`, `tools/shadow_survey.gd*`, `docs/characters/shadow-tech.md`, handover | Preserve clips and sockets, check poses and gameplay |
+| L-8 | Build and integrate Blender cliffs, firs, Gothic ruins, cave ice and suspension bridge. Sources are user map and four cave stills. Depends on L-7. | Codex (Blender / Level / QA) | Done (12 views, routes, rails and smoke passed) | `art/environment/frozen_alps/**`, `assets/models/frozen_alps/**`, `game/levels/frozen_alps/**`, `tools/alps_survey.gd`, shared board and handover | Inspect renders, routes and smoke |
+| L-7 | Frozen Alps terrain and lighting from user images 1–2. Depends on L-6. Inspect all branches and pass smoke. | Codex (Level Designer / QA) | Done (9 Forward+ views, route and rim checks, 31/31 smoke) | `game/levels/frozen_alps/**`, `tools/alps_survey.gd*`, shared board and handover | Forward+ renders and route checks |
 
 The user's concept (an earlier Stitch picture drawn as a boss room, removed in
 R-5 and still in Git history) becomes the starter room now, with the training dummies.
@@ -75,6 +90,7 @@ puts the effects into the abilities afterwards.
 
 | ID | Task | Owner | Status |
 |---|---|---|---|
+| DOC-CX1 | Added Codex instructions and aligned ownership and handover in `AGENTS.md`, `docs/board.md`, `docs/workflow.md`, `CLAUDE.md`, `docs/README.md`. | Codex (Director documentation) | Done. Links checked and Godot smoke test passed 31/31. |
 | B-1 | Enemy framework in `core/`: archetype data (basic attack, skill 1, skill 2), tiers T1 to T3 that inherit, a final boss built from a map's archetypes; enemies that fight back, player death and restart. Tested with grey-box stand-ins that invent nothing | Systems Engineer | Done (`core/enemies/`, `game/enemies/hollow_abyss_roster.gd`, `Player.State.DEAD` + restart in `main.gd`, covered in smoke test) |
 | B-2 | The first map's enemies, mini-bosses, final boss, and rooms — **Hollow Abyss** (4-zone seamlessly connected PoE × Hades map in `game/levels/hollow_abyss/hollow_abyss_map.gd` with 5 painterly textures & triplanar toon shader: Sanctum → Twin-Lane Corridor → Sunken Archive Locked Gauntlet → Spectral Cathedral Boss Arena + Frozen Alps portal; press `H` from Blossom Pond; 28-step smoke test passing) | Systems Engineer, Blender Artist, Level Designer, VFX Artist | Connected 4-zone textured map & boss run **playable** (real 3D enemy/boss models next) |
 | ST-R | **Storm (Susanoo) rebuild to 4K standard** (user, 2026-12-20: the in-game look `art/characters/storm/previews/current_ingame_problem_2026-12-20.png` is far from the target `art/characters/storm/reference/target_duo_front_2026-12-20.webp`). New model + 4K textures, first stage: gap analysis, base mesh, 4K texture set, previews beside the target, then stop for review. Claims: `art/characters/storm/rebuild/**`, `docs/characters/storm-rebuild.md` (live `storm.glb` untouched until approved) | Blender Artist (agent) | In progress |

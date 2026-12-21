@@ -1,7 +1,28 @@
 # Abyssal Crown
 
-Grey-box prototype of a top-down 3D action roguelite: dark dungeons, glowing
-magic, melee combat and a "System" notification UI. Built with Godot 4.8.
+Top-down dark fantasy action roguelite built in Godot 4.8 Forward+ and Blender 5.3.
+The playable build includes Frozen Alps, Veyrath's v040 weapons and armor,
+Susanoo and Kushinadahime, and Twin Dragon Ascension.
+
+## Team handoff
+
+Run `git lfs pull` after cloning. From the repository root run
+`godot --headless --path . --import`, then
+`godot --headless --path . res://tools/smoke_test.tscn`. Use the Godot 4.8
+console executable in [CLAUDE.md](CLAUDE.md) if Godot is outside PATH.
+Launch the project with `godot --path .`. In the training room use H for Hollow
+Abyss or F for Frozen Alps.
+
+- [Claude](CLAUDE.md) owns gameplay code, algorithms and their tests. Start with GP-01.
+- [Gemini](GEMINI.md) generates original visual references, maps and cinematic frames.
+- [Codex](AGENTS.md) owns Blender, animation, materials, art integration and technical review.
+  The user makes short Google Flow clips from Gemini's stills.
+- Read the [live board](docs/board.md) and [docs index](docs/README.md) before editing.
+
+[Veyrath poses](art/characters/shadow/previews/v040_poses.png) ·
+[Storm duo](art/characters/storm/previews/v040_duo.png) ·
+[R in game](art/characters/storm/previews/v040_arena_61.png) ·
+[Frozen Alps](art/environment/frozen_alps/previews/survey.png)
 
 The full design for the two champions, and the order the rest gets built in, is
 in [docs/champions.md](docs/champions.md).

@@ -4,13 +4,35 @@ One place for the game's design, look and technical rules, so every agent works
 from the same picture. Read `CLAUDE.md` first: its **Current state** section is
 the handover between assistants (what is live, what is half done and uncommitted,
 what waits for the user). Then read the docs your task needs, and `board.md`
-before you write anything. Claude and Gemini both work in this folder: update
+before you write anything. Claude, Gemini and Codex share this folder. Update
 `CLAUDE.md` (Current state) and this index before you stop.
+
+**Current handoff C-10.** Start with [Claude's gameplay brief](../CLAUDE.md),
+[Gemini's visual brief](../GEMINI.md), [Codex instructions](../AGENTS.md)
+and [current assignments](board.md). GP-01 covers victory and portal transfer.
+VIS-01 covers map designs and Google Flow keyframes for Blender cutscenes.
+
+The live v040 [storm duo](../art/characters/storm/previews/v040_duo.png)
+and [Veyrath](../art/characters/shadow/previews/v040_front.png) use the existing
+gameplay skeletons. R now uses a coiled mesh with a vertex shader. Verify with
+`--path . --fixed-fps 60 res://tools/ascension_survey.tscn -- <output-folder>`
+for [actual gameplay](../art/characters/storm/previews/v040_arena_61.png) or
+`--path . --fixed-fps 60 --script res://tools/storm_survey.gd -- <output-folder> fx`
+for isolated poses and the four-second effect. Both require a display.
+
+**Frozen Alps L-8 and Veyrath S-09 (Codex)** added the [Blender kit](../art/environment/frozen_alps/),
+[Alps gallery](../art/environment/frozen_alps/previews/survey.png) and
+[armor and weapon update](characters/shadow-tech.md). Run the console build
+with `--path . --script res://tools/alps_survey.gd -- <output-folder>` to check
+routes and capture twelve map views. Add `--headless` before `--path` for checks
+only. Use `--path . --script res://tools/shadow_survey.gd -- <output-folder>`
+for weapon checks and [18 views](../art/characters/shadow/previews/v040_poses.png).
 
 > **Latest handover (2026-12-21 00:43, Gemini):** Completed **`L-6`** — rebuilt **Frozen Alps** (`game/levels/frozen_alps/frozen_alps_map.gd` + `frozen_alps_surface.gdshader`) into the 6-zone branching concept map (Clifftop Outpost & Waypoint, Branching Cliffside Cave, Stone Chasm Bridge with Guardian Warrior Statue, Ruined Courtyard / Frost Gauntlet, Ice Crystal Cavern & Pillar Arena, Portal Boss Arena) with new `portal_arena.gdshader` & billboarded `brazier_flame.gdshader`; enabled SSAO + Volumetric Mist on Hollow Abyss; fixed `UpgradePicker._apply()` crash; tuned both champions' `max_health` to `1000.0`; updated `CLAUDE.md` Rule 4 (**skip all approvals — auto-approve everything**); completed Susanoo's full kit overhaul (`LMB`, `Space`, `RMB`, `Q`, `E` + `Instant Vortex`, `R`) and Veyrath's full kit (`Blood` meter & Epic/Boss trophies, `Void Vortex`, `Crimson Slashes` HP-cost/refund, dagger grip & katana idle fixes, universal shadow-soldier shader). **31/31 smoke test PASS**; Claude's `ST-R`/`SP-R` and `SW-2` untouched.
 
 | Doc | Settles | Who edits |
 |---|---|---|
+| [AGENTS.md](../AGENTS.md) | Codex startup instructions and shared handover procedure (DOC-CX1) | Game Director |
 | [stitch.md](stitch.md) | **Where every design comes from:** the user's Stitch project, the rules for using it, where pulls are filed, the pull log | Game Director |
 | [workflow.md](workflow.md) | Team roles, file ownership, briefs, reports, approvals | Game Director |
 | [board.md](board.md) | Live task list: who does what, which files are claimed | Game Director (QA may add bugs) |

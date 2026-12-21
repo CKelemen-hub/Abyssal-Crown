@@ -1,5 +1,35 @@
 # Shadow champion: technical report
 
+## C-10 · Live v040
+
+Run Blender in background with `art/characters/shadow/scripts/25_chisel.py`
+on the saved v039 source. The script reshapes the face, bevels plates and
+paints steel maps and skin color. The exports are shadow040 and katana040.
+Use `25_contacts.py` to check 389 integer frames in 12 NLA tracks.
+The blade sections cleared body, head, collar, chest armor, mantle and coat.
+This excludes guards, inter-plate contacts, procedural blends and subframes.
+If changing grips, update both the hand-local arc endpoints in ChampionBody
+and the test's socket transform. The drawn katana uses X −80° and Y 90° in
+Godot. The Blender test accounts for the additional −90° export rotation.
+
+## S-09 · Historical v039
+
+The six Stitch turnaround views and four weapon designs in
+[`reference/`](../../art/characters/shadow/reference/) informed the layered plates,
+high collar, torn coat, chest star, hooked daggers and sweeping katana.
+[`24_forge.py`](../../art/characters/shadow/scripts/24_forge.py) builds on v038
+and saves `art/characters/shadow/blender/shadow_v039.blend`. Exports live under
+`assets/characters/shadow/`. The body in `shadow039.glb` has 32,016 triangles
+and retains all 55 ordered bones and 14 clips. The separate drawn sword
+in `katana039.glb` has 3,168 triangles.
+
+`game/champions/shadow/shadow.tres` selects the body. In
+`game/champions/champion_body.gd`, hide the violet `shadow_katana` on
+`UpperChest` when showing the crimson blade at `socket_hand_R` (+Y along blade).
+Dagger arcs follow `LeftHand` and `RightHand`. Recalculate the bind-pose guard
+and tip coordinates there if changing the grip or silhouette.
+The [pose survey](../../tools/shadow_survey.gd) samples each clip once.
+
 Written by the Blender Artist. Stage 1 sets the plan. Later stages add measured
 counts, bones, sockets and animation clips. The design brief is
 [shadow.md](shadow.md); pipeline rules are in

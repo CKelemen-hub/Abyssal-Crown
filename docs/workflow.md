@@ -6,10 +6,13 @@ and what needs the user's approval. Decided in
 
 ## 1. What the team really is
 
-- The **Game Director** is the main Claude session, the one the user talks to.
-- The seven **specialists** are Claude subagents with a focused brief, defined in
-  `.claude/agents/`. The Director starts one per task; it works in the
-  background and reports back when it finishes.
+- **Codex** coordinates integration as Game Director and handles Blender,
+  animation, shaders, VFX, level production and Godot art integration.
+- **Claude** handles gameplay systems, algorithms and related tests only.
+- **Gemini** generates concept art, mood boards, maps, storyboards and paired
+  keyframes. The user creates Flow clips. Codex builds the Blender sequences.
+  These user assignments override older assistant assignments. The specialist
+  roles below describe responsibilities within these boundaries.
 - A specialist **starts with no memory** of earlier tasks. Everything it needs
   must be in the docs or in its brief. That is why the docs are kept current.
 - Specialists **cannot talk to each other or to the user**, and cannot start
@@ -37,7 +40,7 @@ One owner per path. Other roles read anything but write only their own paths.
 
 | Path | Owner | Notes |
 |---|---|---|
-| `CLAUDE.md`, `docs/**`, `project.godot`, `.claude/**` | Game Director | Specialists may draft docs for their area (see docs/README.md). `project.godot` changes are approval-gated |
+| `AGENTS.md`, `CLAUDE.md`, `docs/**`, `project.godot`, `.claude/**` | Game Director | Specialists may draft docs for their area (see docs/README.md). `project.godot` changes are approval-gated |
 | `core/combat/**`, `core/characters/**`, `core/input/**`, `core/physics_layers.gd`, `core/camera/**` | Systems Engineer | In `projectile.gd`, `vortex.gd` and `delayed_trigger.gd` the visual parts belong to the VFX Artist: they edit them only on a task that claims the file |
 | `game/player/**`, `game/enemies/**`, `game/champions/**` (scripts and data), `game/game_state.gd` | Systems Engineer | Includes the placeholder bodies (`champion_body.gd`, `spirit_companion.gd`) until real models replace them |
 | `core/feel/**`, `assets/vfx/**` | VFX Artist | Shaders, glow, lightning, slashes, bursts, hit-stop, damage numbers |
@@ -56,12 +59,13 @@ Backlog → Ready → In progress → Review → Done
                        ↘ Waiting for approval ↗
 ```
 
-**Content comes from Stitch** ([stitch.md](stitch.md), CLAUDE.md rule 9). Every
-brief names the Stitch files the task builds from. A task whose design isn't in
-Stitch yet waits on the board under "Waiting for the user".
+**Designs can come from anywhere** (CLAUDE.md rule 9): Stitch, the user's spec
+files, chat, references or an agent's own ideas. Every brief names the sources
+the task builds from. Placeholder abilities for future characters and bosses
+need no champion or Stitch sheet.
 
 1. **Plan.** The Director writes the task on the board: ID, goal, owner, files
-   claimed, dependencies, the Stitch files it builds from, and "done when".
+   claimed, dependencies, the design sources it builds from, and "done when".
 2. **Brief.** The Director starts the specialist with a brief (section 5).
 3. **Work.** The specialist works only inside its claimed files and checks its
    own result (tests, renders, screenshots).
