@@ -113,6 +113,11 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
 ## Current state
 
+**L-10.** Gate and relief icicles now share the icefall material. Godot verified
+33 imported ice surfaces, eight spire clusters and one combined icicle mesh.
+Routes and 31 smoke steps passed. Reviewed gate and cave stills. All task
+files are included. Snow and flame work remains separate.
+
 **L-9.** Frozen Alps shares fractured, frosted ice between irregular
 outcrops and the icefalls. Hollow Abyss adds sunken galleries and drifting
 mist below the platforms. Both scenes booted headless in Godot 4.7.2,

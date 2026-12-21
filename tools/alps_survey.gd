@@ -16,6 +16,7 @@ func _survey() -> void:
 	root.add_child(world)
 	var level := FrozenAlpsMap.new()
 	root.add_child(level)
+	_check_ice(level)
 	await physics_frame
 	await physics_frame
 	if not _blocked(Vector2(8,-7.5), Vector2(22,-7.5)):
@@ -116,3 +117,29 @@ func _blocked(a: Vector2, b: Vector2) -> bool:
 	sweep.motion = Vector3(b.x - a.x, 0, b.y - a.y)
 	sweep.collision_mask = PhysicsLayers.WORLD
 	return root.world_3d.direct_space_state.cast_motion(sweep)[0] < 1.0
+
+
+func _check_ice(level: FrozenAlpsMap) -> void:
+	var imported := 0
+	var spires := 0
+	var icicles := 0
+	for part: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh:
+			continue
+		for i in part.mesh.get_surface_count():
+			var source := part.mesh.surface_get_material(i)
+			if source and source.resource_name.begins_with("blue_ice"):
+				imported += 1
+			elif part.name.begins_with("IceSpire_"):
+				spires += 1
+			elif part.name == "CliffAndCaveIcicles":
+				icicles += 1
+			else:
+				continue
+			if part.get_active_material(i) != level._kit.ice:
+				push_error("Unshared ice at %s surface %d" % [part.get_path(), i])
+				_failed = true
+	print("Alpine ice surfaces: %d imported, %d spires, %d icicle batches" % [imported, spires, icicles])
+	if imported == 0 or spires == 0 or icicles == 0:
+		push_error("Missing alpine ice geometry")
+		_failed = true

@@ -49,15 +49,15 @@ func _place(scene: PackedScene, pos: Vector3, yaw: float, size: Vector3, mat: Ma
 	for part: MeshInstance3D in module.find_children("*", "MeshInstance3D"):
 		if mat:
 			part.material_override = mat
-		elif scene == FRINGE or scene == BEACON:
+		elif scene == FRINGE or scene == BEACON or scene == GATE or scene == ICE:
 			for i in part.mesh.get_surface_count():
 				var key := part.mesh.surface_get_material(i).resource_name
 				if key.begins_with("blue_ice"):
-					part.set_surface_override_material(i,ice)
+					part.set_surface_override_material(i, ice)
 				elif key.begins_with("aether"):
 					part.set_surface_override_material(i,Glow.material(Color("517eff"),3.2))
 				elif key.begins_with("schist") or key.begins_with("basalt"):
-					part.set_surface_override_material(i, wet)
+					part.set_surface_override_material(i, basalt if scene == GATE else wet)
 		elif scene == SPAN:
 			for i in part.mesh.get_surface_count():
 				var original := part.mesh.surface_get_material(i) as StandardMaterial3D
@@ -72,10 +72,6 @@ func _place(scene: PackedScene, pos: Vector3, yaw: float, size: Vector3, mat: Ma
 					plank.set_shader_parameter("tint",original.albedo_color)
 					board_materials[key] = plank
 				part.set_surface_override_material(i, board_materials[key])
-		elif scene == GATE:
-			for i in part.mesh.get_surface_count():
-				if part.mesh.surface_get_material(i).resource_name.begins_with("basalt"):
-					part.set_surface_override_material(i, basalt)
 		part.lod_bias = 0.68
 
 
@@ -125,7 +121,7 @@ func outdoors() -> void:
 
 
 func _icefall(p: Vector3, size: float) -> void:
-	_place(ICE,p,rng.randf_range(-.57,.57),Vector3.ONE*size,ice)
+	_place(ICE,p,rng.randf_range(-.57,.57),Vector3.ONE*size)
 	_pool(p+Vector3(0,1.38,.85),Color("6eccea"),1.28,4.35)
 
 

@@ -1,5 +1,13 @@
 # Docs index
 
+**L-10 · Shared solid ice.** Edit [the ice shader](../game/levels/frozen_alps/cave_ice.gdshader)
+once for all Frozen Alps solid ice. Give imported ice surfaces the Blender
+material name `blue_ice` and route their scenes through the ice branch in
+`AlpineKit._place`. Assign `_kit.ice` directly to generated ice meshes.
+The Alps survey checks the active material on imported ice, spires and
+the combined cliff and cave icicles. The misty lake and magical waypoint
+keep separate shaders.
+
 **L-9 · Environment art.** [Frozen Alps](../game/levels/frozen_alps/) uses
 one mesh per outcrop and shares the icefall shader across the broken slabs.
 The bright waypoint keeps its own material. Check the citadel's northwest

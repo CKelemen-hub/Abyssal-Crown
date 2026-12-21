@@ -240,7 +240,7 @@ func _ready() -> void:
 	_relief.cliffs(_kit.span_start, _kit.span_end)
 	_mesh(_relief.rock.commit(), _mat_cliff_rock)
 	_mesh(_relief.stone.commit(), _mat_flagstone)
-	_mesh(_relief.ice.commit(), _mat_snow_floor)
+	_mesh(_relief.ice.commit(), _kit.ice).name = "CliffAndCaveIcicles"
 	_relief = null
 	_build_gates()
 	_build_blizzard_snow()
