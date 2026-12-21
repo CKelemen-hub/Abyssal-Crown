@@ -124,6 +124,10 @@ class Burst:
 static func burst(parent: Node, position: Vector3, s: Burst, basis: Basis = Basis.IDENTITY) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.amount = s.amount
+	# Preserve small bursts and avoid changing a running GPU simulation.
+	if s.amount > 12 and parent.is_inside_tree():
+		var density := float(parent.get_viewport().get_meta(&"burst_density", 1.0))
+		p.amount = clampi(roundi(s.amount * density), 12, s.amount)
 	p.lifetime = s.lifetime
 	p.one_shot = true
 	p.explosiveness = s.explosiveness

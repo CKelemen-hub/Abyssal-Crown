@@ -179,6 +179,12 @@ static func blossom_tree() -> Node3D:
 			if inst is Node3D:
 				var root := Node3D.new()
 				root.name = "BlossomTree"
+				# The GLB contains two complete trees at the same position.
+				var detailed := inst.find_child("island_tree_02_LOD0", true, false) as MeshInstance3D
+				var gameplay := inst.find_child("island_tree_02_LOD1", true, false) as MeshInstance3D
+				if detailed and gameplay and gameplay.mesh:
+					detailed.hide()
+					gameplay.lod_bias = 0.68
 				root.add_child(inst)
 				return root
 	var bark := LevelMeshKit.Builder.new()

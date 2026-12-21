@@ -88,12 +88,37 @@ explains it. Starting guidance:
 
 | Item | Guidance | Why |
 |---|---|---|
-| Playable champion, full detail | roughly 25k–35k triangles including hair, armour and weapons | Seen up close on the select screen; at most two on screen |
+| Playable champion, full detail | 30k–50k triangles including hair, armour and weapons | Seen up close on the select screen; at most two on screen |
 | Same champion in gameplay | Godot's automatic levels of detail reduce it | About 100–150 px tall in play |
 | Materials per character | 3–4 (skin and face, outfit and armour atlas, hair, emissive) | Each material is a draw call, doubled by the outline pass |
-| Textures | 2048² outfit/armour atlas; 1024² face, hair, weapons; emission mask up to 1024² | Close-up quality without waste |
+| Textures | Up to 2048² for main characters, faces and weapons | Close-up quality without waste |
 | Bones | about 55 humanoid bones with fingers, plus cloth and hair chains, under about 90 | Animation retargeting plus secondary motion |
 | Skin weights | at most 4 bones per vertex | Godot's default |
+
+### Gameplay import limits
+
+Keep high-resolution masters, concept sheets and cinematic sources intact in
+`art/`. Apply the following ceilings to the longest edge at Godot import.
+Smaller textures keep their original dimensions.
+
+| Use | Texture ceiling | Triangle target at full gameplay detail |
+|---|---:|---:|
+| Main character | 2048 | 30–50k |
+| Spirit companion | 2048 | 15–25k |
+| Weapon | 2048 | Included with wielder |
+| Standard enemy | 1024 | 5–12k |
+| Elite | 1024 by default, 2048 with review | 10–25k |
+| Boss | 2048 by default, 4096 for reviewed close-ups | 40–80k |
+| Summon | 1024 | 5–10k |
+| Tiled environment | 2048 | Profile in the full room |
+| Small props and ability effects | 1024 | Profile repeated draws and transparency |
+
+Use fewer triangles where the silhouette permits. With Git LFS populated
+and Pillow installed, run `python tools/art_budget.py` from the root.
+Use `--apply` to lower oversized imports and audit again. The tool skips
+third-party demos, lists raw GLB triangle totals across all meshes including
+alternate LODs, and checks Godot LOD generation. Pixel totals exclude
+mipmaps and compression. They do not measure resident VRAM.
 
 ## 6. Rig
 
