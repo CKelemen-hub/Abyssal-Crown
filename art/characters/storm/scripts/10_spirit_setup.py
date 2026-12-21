@@ -27,7 +27,7 @@ def clear_scene():
 
 
 def ref_plane():
-    img_path = ROOT / "art/characters/storm/reference/stitch_storm_spirit_turnaround.jpg"
+    img_path = ROOT / "art/characters/storm/reference/target_duo_front_2026-12-20.webp"
     if not img_path.exists():
         return None
     img = bpy.data.images.load(str(img_path), check_existing=True)

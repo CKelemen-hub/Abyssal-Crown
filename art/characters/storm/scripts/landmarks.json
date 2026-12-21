@@ -2,8 +2,8 @@
   "character": "storm",
   "height_m": 1.85,
   "concept": {
-    "file": "art/characters/storm/reference/stitch_storm_turnaround.jpg",
-    "size_px": [1100, 619]
+    "file": "art/characters/storm/reference/target_duo_front_2026-12-20.webp",
+    "size_px": [1366, 1610]
   },
   "landmarks": [
     ["Crown", 1.850],

@@ -1,5 +1,11 @@
 # Storm champion: technical report
 
+**REF-2 · Storm duo references.** Use [Susanomodel.zip](../../art/reference/stitch/Susanomodel.zip)
+for the six views, profile, face, dragon arm and spectral design. The Blender
+setup planes use [the front target](../../art/characters/storm/reference/target_duo_front_2026-12-20.webp).
+Earlier turnaround filenames are historical and can be recovered from commit
+`28cd5e8`. The animation and VFX sources remain in place.
+
 Written by the Blender Artist. Stage 1 reads the Stitch pictures and sets the
 build plan. Later stages add measured counts, bones, sockets and animation
 clips. Pipeline rules: [asset-pipeline.md](../asset-pipeline.md). Terms
@@ -527,7 +533,7 @@ on screen (shadow-tech.md 1.10). Storm adds:
    storm folders.
 7. **Palette:** the pictures' violet and lavender and the sheet's swatches
    differ from art-direction.md's storm palette (section 2.11). Either Stitch or
-   art-direction.md changes (an art-direction change needs approval). Needed by
+   art-direction.md changes (record art-direction changes). Needed by
    Stage 4, not Stage 2.
 8. **Outline on see-through parts** (section 5.5, item 3): an art-direction
    question.

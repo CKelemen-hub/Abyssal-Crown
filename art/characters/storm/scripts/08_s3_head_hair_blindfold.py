@@ -336,7 +336,7 @@ def rebuild_hair():
 
 
 def build_neck_chains():
-    """Three layered silver necklace chains draping across the dark neck collar (stitch_storm_face.jpg)."""
+    """Three layered silver necklace chains draping across the dark neck collar (Susanomodel.zip, dragonmancer_face_close_up)."""
     verts, faces = [], []
     # Three draped catenary arcs across front of neck/upper sternum
     chains = [
