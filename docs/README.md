@@ -1,5 +1,21 @@
 # Docs index
 
+**L-11 · PC-first Frozen Alps showcase.** Start at the outpost. Inspect the
+snow over the paving, worn route from the seal, and eastern plants beside
+the ice. The snow shader uses a 15 m square and the ice shader fades out
+within a 15 m radius to include the outer gate and spires. Both share the
+same outpost centre. Keep these effects local during visual review.
+
+The source packs are ambientCG [Snow014](https://ambientcg.com/view?id=Snow014)
+and [Ice003](https://ambientcg.com/view?id=Ice003), 4K JPG, CC0. Use NormalGL.
+The existing conversion script targets 1024 px. The additional scalar snow
+height map uses the Snow014 displacement image resized to 2048 px grayscale
+JPEG at quality 95 with mipmaps. It controls snow coverage and shading.
+Rebuild both original vertex-painted plants with
+`blender -b --factory-startup --python art/environment/frozen_alps/build_tundra.py`.
+Placement lives in `AlpineKit.dress_outpost()`. The local skylight replaces
+one fill light and adds a shadow map. Profile it on PC before wider rollout.
+
 **L-10 · Shared solid ice.** Edit [the ice shader](../game/levels/frozen_alps/cave_ice.gdshader)
 once for all Frozen Alps solid ice. Give imported ice surfaces the Blender
 material name `blue_ice` and route their scenes through the ice branch in

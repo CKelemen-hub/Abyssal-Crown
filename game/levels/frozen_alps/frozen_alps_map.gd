@@ -222,6 +222,7 @@ func _ready() -> void:
 	add_child(_kit)
 	_kit.setup(_mat_cliff_rock, _mat_gothic_stone, _mat_cavern_rock)
 	_kit.outdoors()
+	_kit.dress_outpost()
 	_build_lights()
 	_build_ground_and_mountains()
 	_build_zone1_clifftop_outpost()
@@ -320,6 +321,7 @@ func _surface_mat(
 		"snow_albedo_tex": TEX_SNOW_ALBEDO,
 		"snow_normal_tex": TEX_SNOW_NORMAL,
 		"snow_roughness_tex": TEX_SNOW_ROUGHNESS,
+		"snow_height_tex": preload("res://assets/environment/pbr/frozen_alps/snow_height.jpg"),
 		"ice_albedo_tex": TEX_ICE_ALBEDO,
 		"ice_normal_tex": TEX_ICE_NORMAL,
 		"ice_roughness_tex": TEX_ICE_ROUGHNESS,
@@ -349,9 +351,26 @@ func _build_lights() -> void:
 	moon.rotation_degrees = Vector3(-48.0, 138.0, 0.0)
 	add_child(moon)
 
+	# Rake the terrace from the moonward side. The narrow footprint keeps
+	# plant contact shadows local to the outpost.
+	var skylight := SpotLight3D.new()
+	skylight.name = "OutpostSkylight"
+	skylight.position = ENTRY_CENTER + Vector3(3.5, 8.0, -3.0)
+	skylight.basis = Basis.looking_at(ENTRY_CENTER - skylight.position, Vector3.UP)
+	skylight.light_color = Color(0.79, 0.88, 1.0)
+	skylight.light_energy = 1.3
+	skylight.spot_range = 15.0
+	skylight.spot_angle = 51.0
+	skylight.spot_attenuation = 0.6
+	skylight.light_specular = 0.25
+	skylight.shadow_enabled = true
+	skylight.shadow_bias = 0.02
+	skylight.shadow_normal_bias = 0.55
+	skylight.shadow_blur = 1.3
+	add_child(skylight)
+
 	# Subtle atmospheric fills over major zones so snow & stonework stay readable
 	var cool_fills: Array[Vector3] = [
-		ENTRY_CENTER + Vector3(0.0, 6.5, 0.0),
 		CAVE_CENTER + Vector3(0.0, 6.0, 0.0),
 		ridge_point(0.5) + Vector3(0.0, 6.5, 0.0),
 		GAUNTLET_CENTER + Vector3(0.0, 7.0, 0.0),

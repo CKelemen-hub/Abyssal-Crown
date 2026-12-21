@@ -7,6 +7,7 @@ shader_type spatial;
 uniform sampler2D snow_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D snow_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D snow_roughness_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D snow_height_tex : filter_linear_mipmap, repeat_enable;
 
 uniform sampler2D ice_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D ice_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -35,6 +36,8 @@ uniform float rim_strength = 0.16;
 uniform bool paving = false;
 uniform bool underground = false;
 uniform bool footpath = false;
+// Centre in world XZ and half-width in metres. Fade into the surrounding pass.
+uniform vec3 snow_patch = vec3(-52.0, 12.0, 7.5);
 
 uniform sampler2D rune_mask : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform vec4 rune_color : source_color = vec4(0.24, 0.88, 1.0, 1.0);
@@ -164,6 +167,32 @@ void fragment() {
 	// Fissures and fitted slate share the same alpine rock texture.
 	ice_col = vec3(0.068, 0.092, 0.123) * (0.56 + 3.0 * ice_lum + 0.54 * drift_n) * COLOR.rgb + ice_col * 0.26;
 	snow_col = vec3(0.54, 0.64, 0.73) * (0.43 + snow_lum * 0.74) * (0.85 + 0.28 * drift_n) + snow_col * 0.22;
+	// The courtyard stones sit slightly above the ground. Carry the same
+	// snowfield across the seams, leaving the seal and the gate trail clear.
+	vec2 local_xz = v_world_pos.xz - snow_patch.xy;
+	float border = snow_patch.z - max(abs(local_xz.x), abs(local_xz.y));
+	float patch_weight = smoothstep(0.0, 1.65, border) * smoothstep(0.54, 0.95, n_geom.y);
+	vec2 wind_slope = vec2(0.0);
+	if (patch_weight > 0.0 && (footpath || paving)) {
+		vec2 seal = local_xz - vec2(0.0, 0.4);
+		float traffic = trail(seal, vec2(0.0), vec2(8.0, -5.2));
+		float compaction = 1.0 - smoothstep(0.48, 1.78, traffic + fine * 0.55);
+		float apron = smoothstep(2.46, 3.68, length(seal) + fine * 0.25);
+		vec2 wind = vec2(0.8, 0.6);
+		vec2 crosswind = vec2(-wind.y, wind.x);
+		vec2 t = vec2(dot(seal, wind), dot(seal, crosswind));
+		t.y += drift_n * 0.74 + fine * 0.11;
+		vec2 ripple = texture(snow_normal_tex, t * vec2(0.14, 0.56)).xy * 2.0 - 1.0;
+		float crust = texture(snow_height_tex, t * vec2(0.24, 0.46)).r - 0.53;
+		float bank = smoothstep(2.9, 5.95, max(abs(seal.x), abs(seal.y)));
+		float buildup = drift + 0.38 * bank + 0.58 * crust - 0.36 * compaction;
+		float blanket = smoothstep(0.50, 0.78, buildup) * apron;
+		snow_mask = mix(snow_mask, blanket, patch_weight);
+		float powder = patch_weight * (1.0 - compaction);
+		wind_slope = (wind * ripple.x * 0.36 + crosswind * ripple.y) * powder;
+		snow_col *= 1.0 + powder * (crust * 0.64 + fine * 0.14) - patch_weight * compaction * 0.18;
+		snow_rough = mix(snow_rough, mix(0.88, 0.55, compaction), patch_weight * 0.65);
+	}
 	vec3 base_albedo = mix(ice_col, snow_col * 0.66, snow_mask);
 	float rough = mix(ice_rough, snow_rough, snow_mask);
 
@@ -172,6 +201,7 @@ void fragment() {
 		vec3 ice_n = triplanar_world_normal(ice_normal_tex, v_world_pos, n_geom, w, inv_ice, normal_scale);
 		if (snow_mask > 0.001) {
 			vec3 snow_n = triplanar_world_normal(snow_normal_tex, v_world_pos, n_geom, w, inv_snow, normal_scale * 0.39);
+			snow_n.xz += wind_slope * normal_scale;
 			world_n = normalize(mix(ice_n, snow_n, snow_mask));
 		} else {
 			world_n = ice_n;

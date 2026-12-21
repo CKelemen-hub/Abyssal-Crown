@@ -1,6 +1,6 @@
 # Abyssal Crown
 
-Top-down dark fantasy action roguelite built in Godot 4.8 Forward+ and Blender 5.3.
+PC-first top-down dark fantasy action roguelite built in Godot 4.8 Forward+ and Blender 5.3.
 The playable build includes Frozen Alps, Veyrath's v040 weapons and armor,
 Susanoo and Kushinadahime, and Twin Dragon Ascension.
 

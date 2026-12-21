@@ -10,6 +10,8 @@ const FIRS := [
 	preload("res://assets/models/frozen_alps/fir_0.glb"),
 	preload("res://assets/models/frozen_alps/fir_1.glb")
 ]
+const GRASS := preload("res://assets/models/frozen_alps/tundra_grass.glb")
+const SHRUB := preload("res://assets/models/frozen_alps/tundra_shrub.glb")
 const FRINGE := preload("res://assets/models/frozen_alps/frozen_fringe.glb")
 const BEACON := preload("res://assets/models/frozen_alps/rime_beacon.glb")
 const PENNANT := preload("res://assets/models/frozen_alps/trail_pennant.glb")
@@ -25,6 +27,7 @@ var granite: Material
 var basalt: Material
 var wet: Material
 var ice := ShaderMaterial.new()
+var foliage := StandardMaterial3D.new()
 var lantern: OmniLight3D
 var span_start: Vector3
 var span_end: Vector3
@@ -40,6 +43,11 @@ func setup(exposed: Material, carved: Material, cave: Material) -> void:
 	ice.shader = preload("res://game/levels/frozen_alps/cave_ice.gdshader")
 	ice.set_shader_parameter("cracks", CRACKS)
 	ice.set_shader_parameter("frost", FROST)
+	# The GLBs carry linear blade and leaf pigments in COLOR_0.
+	foliage.vertex_color_use_as_albedo = true
+	foliage.cull_mode = BaseMaterial3D.CULL_DISABLED
+	foliage.roughness = 0.86
+	foliage.metallic_specular = 0.15
 
 
 func _place(scene: PackedScene, pos: Vector3, yaw: float, size: Vector3, mat: Material = null) -> void:
@@ -49,6 +57,8 @@ func _place(scene: PackedScene, pos: Vector3, yaw: float, size: Vector3, mat: Ma
 	for part: MeshInstance3D in module.find_children("*", "MeshInstance3D"):
 		if mat:
 			part.material_override = mat
+		elif scene == GRASS or scene == SHRUB:
+			part.material_override = foliage
 		elif scene == FRINGE or scene == BEACON or scene == GATE or scene == ICE:
 			for i in part.mesh.get_surface_count():
 				var key := part.mesh.surface_get_material(i).resource_name
@@ -118,6 +128,34 @@ func outdoors() -> void:
 	for p in [Vector3(-48,0,5),Vector3(-44,0,16),Vector3(-51,0,-10),
 			Vector3(-38,0,-18),Vector3(-7,0,-10),Vector3(6,0,-10),Vector3(-10,0,1.4)]:
 		_place(SCREE,p,rng.randf_range(0,PI),Vector3.ONE*.85,granite)
+
+
+# Plants follow the edge of the coping. Leave the stair, seal and exit open.
+func dress_outpost() -> void:
+	var scatter := RandomNumberGenerator.new()
+	scatter.seed = 41605
+	# North ledge, cabin foot, lantern, shrine and the two sides of the waypoint.
+	_tundra_pocket(scatter, Vector2(-55.4, 5.9), Vector2(2.6, -0.36), 6, 1.18)
+	_tundra_pocket(scatter, Vector2(-49.1, 5.6), Vector2(-1.5, 0.45), 3, 0.68)
+	_tundra_pocket(scatter, Vector2(-58.9, 13.4), Vector2(0.4, 1.9), 5, 1.12)
+	_tundra_pocket(scatter, Vector2(-59.3, 17.3), Vector2(1.15, 1.1), 3, 0.78)
+	_tundra_pocket(scatter, Vector2(-45.3, 15.9), Vector2(-0.25, -2.8), 6, 1.23)
+	_tundra_pocket(scatter, Vector2(-56.5, 18.9), Vector2(1.75, -0.4), 4, 0.92)
+	_tundra_pocket(scatter, Vector2(-47.1, 18.8), Vector2(-1.4, -0.25), 3, 0.74)
+
+
+func _tundra_pocket(scatter: RandomNumberGenerator, root: Vector2, run: Vector2, count: int, size: float) -> void:
+	var base := Vector3(root.x, -0.035, root.y)
+	var yaw := -run.angle()
+	_place(SHRUB, base, scatter.randf_range(0, TAU), Vector3.ONE * size)
+	_place(SCREE, base + Vector3(run.x, 0, run.y) * 0.42, yaw, Vector3(0.62, 0.54, 0.5) * size, granite)
+	# Smaller blades trail out from the sheltered side of the shrub.
+	var side := run.orthogonal().normalized()
+	for i in count:
+		var t := (i + scatter.randf_range(0.3, 0.9)) / count
+		var offset := run * t + side * scatter.randf_range(-0.36, 0.36)
+		var scale_factor := (1.34 - t * 0.57) * scatter.randf_range(0.84, 1.18)
+		_place(GRASS, base + Vector3(offset.x, 0, offset.y), scatter.randf_range(0, TAU), Vector3.ONE * scale_factor)
 
 
 func _icefall(p: Vector3, size: float) -> void:

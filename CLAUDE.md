@@ -113,6 +113,14 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
 ## Current state
 
+**L-11.** PC is the first release target. Review the Frozen Alps outpost
+before extending the snow, ice, plants and directional fill across the map.
+See docs/README.md for asset sources. Blender 4.3.2 generated the plants.
+Godot 4.7.2 Compatibility stills confirmed the painted foliage after a material
+override. The level booted, survey and 31 smoke steps passed. Profile Forward+
+on PC. All project changes are included. The 4K archives and comparisons
+are local review files outside Git.
+
 **L-10.** Gate and relief icicles now share the icefall material. Godot verified
 33 imported ice surfaces, eight spire clusters and one combined icicle mesh.
 Routes and 31 smoke steps passed. Reviewed gate and cave stills. All task
