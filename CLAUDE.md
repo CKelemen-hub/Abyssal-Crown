@@ -113,6 +113,16 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
 ## Current state
 
+**L-9.** Frozen Alps shares fractured, frosted ice between irregular
+outcrops and the icefalls. Hollow Abyss adds sunken galleries and drifting
+mist below the platforms. Both scenes booted headless in Godot 4.7.2,
+the Alps survey passed and the smoke suite passed all 31 steps.
+Reviewed matched Godot Compatibility stills at the citadel, corridor
+and boss arena. The Cloud driver failed to compile the existing Abyss
+particle shader before and after this change. Forward+ volumetric fog
+and console performance remain unverified. All L-9 source paths are
+included in this handover. The comparison images are local review files.
+
 **CS-02A and AN-44.** The Sovereign comic automatically plays four two-second
 beats between fades. Gameplay stays paused until the arena is visible. Esc/B
 skips. Susanoo uses a separate combat_idle clip on the live storm040 rig.

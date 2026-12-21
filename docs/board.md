@@ -12,6 +12,7 @@ Blocked (waiting on something outside the team).
 | ID | Goal and source | Owner | Status | Paths | Acceptance |
 |---|---|---|---|---|---|
 | DIR-01 | User standing authorization | Codex (Director) | Done | Project instructions, specialist briefs, board and docs | Proceed through review and publication without repeated requests |
+| L-9 | Frozen Alps natural ice and Hollow Abyss atmospheric scenery | Codex (director, level art, QA) | Done, Godot stills inspected, routes and 31 smoke steps passed | game/levels/frozen_alps/**, game/levels/hollow_abyss/**, director docs | Compare ice, corridor and arena in Godot and verify routes and smoke suite |
 | AN-44 | Susanoo relaxed combat idle | Codex (Animation) | Done, 33 samples and movement check passed | tools/storm_idle*.gd*, game/champions/storm/combat_idle.tres, game/champions/champion_body.gd, docs | Lower arms, loop and verify return from run |
 | CS-02A | Automatic manga timing and fades | Codex (Director) | Done, 5 cases passed | game/ui/boss_comic.gd, tools/comic_test.gd, README, story docs and handover | Two-second beats, pause through both transitions, skip and cleanup |
 | CS-02 | User manga pipeline and Gemini page 01 | Codex (Director) | Review, four Godot captures and five interaction checks | assets/comics/cs02/**, game/ui/boss_comic.gd*, game/hollow_abyss_run.gd (intro only), tools/comic_test.gd*, AGENTS.md, README.md, docs and handover | Shadow arena page advances, skips and releases combat |

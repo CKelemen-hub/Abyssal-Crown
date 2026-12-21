@@ -2,7 +2,7 @@ shader_type spatial;
 // Frozen Alps painterly dark-fantasy alpine shader (Concept Map palette):
 //   - Desaturated charcoal-slate gothic rock & stonework on cliffs/walls
 //   - Cool silver-grey snow drifts resting on upward-facing surfaces (never neon blue, never pure white)
-//   - Soft painterly anime cel shading so warm amber torches AND cold cyan crystals pop cleanly!
+//   - Reserve strong highlights for the braziers and rune markers.
 
 uniform sampler2D snow_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D snow_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -23,7 +23,7 @@ uniform float normal_scale : hint_range(0.0, 3.0) = 1.25;
 
 uniform float snow_roughness_min : hint_range(0.0, 1.0) = 0.64;
 uniform float snow_roughness_max : hint_range(0.0, 1.0) = 0.94;
-uniform float ice_roughness_min : hint_range(0.0, 1.0) = 0.34;
+uniform float ice_roughness_min : hint_range(0.0, 1.0) = 0.46;
 uniform float ice_roughness_max : hint_range(0.0, 1.0) = 0.78;
 uniform float specular_strength : hint_range(0.0, 1.0) = 0.38;
 
@@ -181,22 +181,17 @@ void fragment() {
 
 	ALBEDO = base_albedo;
 	ROUGHNESS = rough;
-	METALLIC = mix(0.08, 0.0, snow_mask);
+	METALLIC = 0.0;
 	SPECULAR = mix(specular_strength, specular_strength * 0.45, snow_mask);
 
-	// Subtle cool alpine rim + pinpoint frost micro-sparkles
+	// Frost softens the reflected skylight on exposed edges.
 	vec3 view_geom_n = normalize(mat3(VIEW_MATRIX) * n_geom);
 	vec3 rim_n = normalize(mix(view_geom_n, NORMAL, 0.42));
 	float fresnel = pow(1.0 - clamp(dot(rim_n, VIEW), 0.0, 1.0), 3.0);
 	float side = smoothstep(-0.25, 0.35, dot(n_geom, normalize(rim_dir)));
 	vec3 glow = mix(rim_color_b.rgb, rim_color.rgb, side) * fresnel * rim_strength;
 
-	vec3 sp_grid = v_world_pos * 28.0;
-	vec3 sp_cell = floor(sp_grid);
-	vec3 sp_frac = fract(sp_grid) - 0.5;
-	float sp_rnd = hash3(sp_cell);
-	float sp_dot = smoothstep(0.16, 0.02, length(sp_frac)) * step(0.972, sp_rnd);
-	glow += vec3(0.70, 0.88, 1.0) * sp_dot * snow_mask * (0.35 + 0.65 * sin(TIME * 4.0 + sp_rnd * 90.0)) * 0.65;
+	glow *= (1.0 - rough * 0.74);
 
 	if (rune_energy > 0.0) {
 		float m = texture(rune_mask, UV * rune_uv_scale + rune_uv_offset).r;

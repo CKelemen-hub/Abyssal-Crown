@@ -1,5 +1,14 @@
 # Docs index
 
+**L-9 · Environment art.** [Frozen Alps](../game/levels/frozen_alps/) uses
+one mesh per outcrop and shares the icefall shader across the broken slabs.
+The bright waypoint keeps its own material. Check the citadel's northwest
+rim and run `godot --headless --script res://tools/alps_survey.gd` for routes.
+[Hollow Abyss](../game/levels/hollow_abyss/) draws the drowned galleries
+in one mesh amid two layers of moving mist. Compare the corridor and
+east arena rim with the [archive concept](../art/environment/hollow_abyss/reference/stitch_archive.jpg).
+Check particle effects and volumetric fog in Forward+.
+
 **AN-44 and CS-02A.** Susanoo uses a 3.2-second combat idle in ChampionBody.
 Rebake with `godot --headless --script res://tools/storm_idle_bake.gd` from
 the project root and check with `godot --headless --script res://tools/storm_idle_test.gd`.

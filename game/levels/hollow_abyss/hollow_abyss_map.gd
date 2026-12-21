@@ -322,21 +322,106 @@ func _build_lights() -> void:
 		add_child(fill)
 
 
-## One flat collision floor under the whole map; walls and invisible edges keep
-## everyone on the platforms. Far below, a dark teal haze reads as the abyss.
+## A single collision floor under the map. The ruins and vapour are visual only.
 func _build_ground() -> void:
 	_block(Vector3(-8.0, -0.5, ROW_Z), Vector3(118.0, 1.0, 40.0), 0.0, null, true)
-	var haze := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(240.0, 140.0)
-	haze.mesh = plane
-	haze.position = Vector3(-8.0, -14.0, ROW_Z)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.03, 0.08, 0.09)
-	haze.material_override = mat
+	mat.albedo_color = Color("15424a")
+	var haze := _mesh(plane, mat)
+	haze.position = Vector3(-8.0, -14.0, ROW_Z)
 	haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(haze)
+	for i in 2:
+		var mist := ShaderMaterial.new()
+		mist.shader = preload("res://game/levels/hollow_abyss/abyss_vapor.gdshader")
+		mist.set_shader_parameter("stratum", float(i))
+		mist.render_priority = -11 + i
+		var bank := _mesh(plane, mist)
+		bank.position = Vector3(-8.0, -9.2 + i * 5.4, ROW_Z)
+		bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_build_drowned_archive()
+
+
+## R-9 archive and cathedral silhouettes, with broken galleries behind the
+## walkable ruins. Keep everything on the camera side below the path.
+func _build_drowned_archive() -> void:
+	var b := LevelMeshKit.Builder.new()
+	# Each origin marks the spring line of the first arch.
+	_gallery(b, Vector3(-71, -3, -64), 0.08, 4)
+	_gallery(b, Vector3(-40, -5.8, -59), -0.08, 3)
+	_gallery(b, Vector3(-16, -2.1, -64), 0.2, 5)
+	_gallery(b, Vector3(21, -4, -68), -0.14, 4)
+	_gallery(b, Vector3(52, -3.8, -65), -1.42, 6)
+	_gallery(b, Vector3(-71, -6, -56), -1.64, 4)
+	_gallery(b, Vector3(-62, -7.4, -25), -0.12, 5)
+	_gallery(b, Vector3(-19, -6.4, -30), -0.06, 4)
+	_gallery(b, Vector3(16, -7.5, -23), 0.04, 5)
+
+	# Lower, broken piers emerge between the galleries and the playable ledge.
+	for pos: Vector3 in [
+		Vector3(-66, -2, -47), Vector3(-60, -4, -31), Vector3(-36, -3, -57),
+		Vector3(-25, -4, -55), Vector3(-19, -1, -52), Vector3(-31, -5, -39),
+		Vector3(-8, -2, -58), Vector3(12, -3, -54), Vector3(21, -5, -60),
+		Vector3(35, -3, -63), Vector3(47, -2, -56), Vector3(51, -5, -44),
+		Vector3(49, -3, -35), Vector3(12, -4, -35), Vector3(38, -5, -25),
+	]:
+		_pier(b, pos, Basis(Vector3.UP, pos.x * 0.6))
+
+	# Bake soft edge light and depth into one unshadowed mesh.
+	for i in b.verts.size():
+		var n := b.normals[i]
+		var tint := b.colors[i] * (0.74 + 0.36 * n.y - 0.2 * n.x)
+		b.colors[i] = tint.lerp(Color("1b6466"), smoothstep(2.0, 13.0, -b.verts[i].y))
+	var stone := StandardMaterial3D.new()
+	stone.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	stone.vertex_color_use_as_albedo = true
+	stone.vertex_color_is_srgb = true
+	var ruins := _mesh(b.commit(), stone)
+	ruins.name = "DrownedArchive"
+	ruins.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _pier(b: LevelMeshKit.Builder, top: Vector3, axis: Basis) -> void:
+	var height := top.y + 15.0
+	b.add_box(Vector3(1.48, height, 1.48),
+		Transform3D(axis, top - Vector3.UP * height * 0.5), Color("132330"))
+	b.add_box(Vector3(1.84, 0.4, 1.84), Transform3D(axis, top), Color("294249"))
+	b.add_box(Vector3(1.68, 0.16, 1.68),
+		Transform3D(axis, top - Vector3.UP * 0.57), Color("1e363b"))
+	# Split roots hanging over the stone lip.
+	for s: float in [-1.0, 1.0]:
+		var path := PackedVector3Array()
+		for j in 8:
+			var t := j / 7.0
+			var curl := sin(t * 6.0 + top.x + s)
+			path.append(top + axis * Vector3(s * (0.35 + t * 1.7) + curl * 0.45,
+				0.21 - t * t * 5.0, 0.28 + t * 2.4 + 0.27 * curl))
+		b.add_tube(path, PackedFloat32Array([0.25, 0.21, 0.2, 0.16, 0.13, 0.1, 0.06, 0.01]), ABYSS_BLACK, 5)
+
+
+func _gallery(b: LevelMeshKit.Builder, origin: Vector3, yaw: float, bays: int) -> void:
+	var axis := Basis(Vector3.UP, yaw)
+	for i in bays + 1:
+		var pos := origin + axis.x * (i * 6.0)
+		_pier(b, pos, axis)
+		if i % 3 == 0:
+			b.add_cylinder(0.05, 0.78, 2.5, Transform3D(axis, pos + Vector3.UP * 1.38), Color("12252a"), 4)
+		if i == bays:
+			break
+		for s: float in [-1.0, 1.0]:
+			var last := pos + axis.x * (3.0 + s * 3.0)
+			# The final span of each gallery has collapsed into the chasm.
+			var pieces := 1 if i == bays - 1 else 5
+			for step in range(1, pieces + 1):
+				var t := step * 0.2
+				var point := pos + axis * Vector3(3.0 + s * 3.0 * (1.0 - t * t), 4.2 * t, 0)
+				var delta := point - last
+				var angle := atan2(-delta.dot(axis.x), delta.y)
+				b.add_box(Vector3(0.72, delta.length() + 0.24, 1.02),
+					Transform3D(axis * Basis(Vector3.BACK, angle), (point + last) * 0.5), Color("193239"))
+				last = point
 
 
 # --- 1 Start Room ----------------------------------------------------------------

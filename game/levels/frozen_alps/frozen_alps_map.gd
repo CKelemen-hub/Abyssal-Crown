@@ -481,7 +481,7 @@ func _build_zone1_clifftop_outpost() -> void:
 	_place_warm_brazier(arch_pos + Vector3(-2.65, 0.0, -1.50), 1)
 	_place_warm_brazier(arch_pos + Vector3(1.33, 0.0, 2.56), 2)
 
-	# Small cyan crystal shrine on the SE corner of the outpost
+	# Glacial shrine on the SE corner of the outpost
 	_ice_spire_cluster(c + Vector3(7.4, 0.0, 5.8), 0.75, 101)
 	var shrine_light := OmniLight3D.new()
 	shrine_light.light_color = TRUE_ICE_CYAN
@@ -797,7 +797,7 @@ func _build_zone6_portal_boss_arena() -> void:
 		_place_cyan_brazier(bpos, b_idx)
 		b_idx += 1
 
-	# Jagged ice crystal spires ringing the arena rim
+	# Fractured ice slabs ringing the arena rim
 	for spire_deg: float in [48.0, 102.0, 156.0, 246.0, 294.0, 344.0]:
 		var sc := 1.45 if (spire_deg < 70.0 or spire_deg > 290.0) else 1.05
 		_ice_spire_cluster(c + LevelMeshKit.direction(spire_deg) * (ARENA_RADIUS + 0.7), sc, int(spire_deg))
@@ -1371,31 +1371,62 @@ func _glacial_arch(pos: Vector3, deg: float, width: float, height: float) -> voi
 
 func _ice_spire_cluster(pos: Vector3, cluster_scale: float, seed_val: int) -> void:
 	var b := LevelMeshKit.Builder.new()
-	var specs := [
-		[Vector3(0.0, 0.0, 0.0), 0.72, 4.4, Vector3(0.04, 0.0, -0.05)],
-		[Vector3(-0.75, 0.0, 0.35), 0.48, 2.9, Vector3(0.16, 0.0, 0.22)],
-		[Vector3(0.72, 0.0, -0.28), 0.44, 2.6, Vector3(-0.14, 0.0, -0.20)],
-	]
-	for i in specs.size():
-		var sp: Array = specs[i]
-		var offset: Vector3 = sp[0] * cluster_scale
-		var rad: float = float(sp[1]) * cluster_scale
-		var h: float = float(sp[2]) * cluster_scale * (0.9 + 0.2 * sin(float(seed_val + i) * 2.1))
-		var tilt: Vector3 = sp[3]
-		var basis := Basis.from_euler(tilt + Vector3(0.0, float(seed_val) * 0.7 + float(i) * 1.1, 0.0))
-		b.add_cylinder(rad * 0.78, rad, h * 0.72, Transform3D(basis, offset + basis.y * h * 0.34), TRUE_ICE_CYAN, 6)
-		b.add_cylinder(0.01, rad * 0.78, h * 0.3, Transform3D(basis, offset + basis.y * h * 0.85), TRUE_ICE_CYAN, 6)
-		for j in 3:
-			var angle := seed_val + j * 2.09 + i
-			var v := Vector3(cos(angle), 0, sin(angle))
-			var side := Basis(Vector3.UP.cross(v), 0.43)
-			b.add_cylinder(0.01, rad * 0.4, h * 0.44, Transform3D(side, offset + v * rad + side.y * h * 0.18), TRUE_ICE_CYAN, 5)
+	# Build the entire outcrop in one surface without advancing the map RNG.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var strike := rng.randf_range(0.0, TAU)
+	_ice_slab(b, Vector3.ZERO, strike, 0.9, rng.randf_range(3.9, 4.7), rng)
+	var count := rng.randi_range(5, 8)
+	for i in count:
+		var angle := strike + TAU * (i + rng.randf_range(-0.22, 0.22)) / count
+		var offset := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.62, 1.05)
+		var height := rng.randf_range(1.9, 3.2) if i % 3 == 0 else rng.randf_range(0.55, 1.65)
+		_ice_slab(b, offset, strike + rng.randf_range(-0.65, 0.65), rng.randf_range(0.38, 0.66), height, rng)
 	var node := MeshInstance3D.new()
 	node.name = "IceSpire_%d" % seed_val
 	node.mesh = b.commit()
-	node.material_override = _mat_crystal
+	node.material_override = _kit.ice
+	node.scale = Vector3.ONE * cluster_scale
 	node.position = pos
 	add_child(node)
+
+
+func _ice_slab(b: LevelMeshKit.Builder, base: Vector3, strike: float, width: float, height: float, rng: RandomNumberGenerator) -> void:
+	# Parallel fractures give the slabs a common grain. Each breaks at a
+	# different angle, with a ragged shoulder just below the exposed lip.
+	var axis := Basis(Vector3.UP, strike)
+	var lean := base * rng.randf_range(0.12, 0.32) + axis.x * rng.randf_range(-0.18, 0.18)
+	var rise := (Vector3.UP + lean) * height
+	var slope := rng.randf_range(-0.23, 0.23)
+	var depth := width * rng.randf_range(0.48, 0.77)
+	var sides := rng.randi_range(5, 7)
+	var foot := PackedVector3Array()
+	var shoulder := PackedVector3Array()
+	var lip := PackedVector3Array()
+	for i in sides:
+		var angle := TAU * (i + rng.randf_range(-0.15, 0.15)) / sides
+		var edge := axis * Vector3(width * cos(angle), 0, depth * sin(angle))
+		var cut := 0.9 + slope * cos(angle) + rng.randf_range(-0.055, 0.055)
+		foot.append(base + edge * rng.randf_range(1.0, 1.2) + Vector3.DOWN * 0.32)
+		shoulder.append(base + rise * (cut - rng.randf_range(0.16, 0.36)) + edge * rng.randf_range(0.67, 0.95))
+		lip.append(base + rise * cut + edge * rng.randf_range(0.38, 0.63))
+	for i in sides:
+		var j := (i + 1) % sides
+		_ice_face(b, foot[i], shoulder[i], foot[j])
+		_ice_face(b, shoulder[i], shoulder[j], foot[j])
+		_ice_face(b, shoulder[i], lip[i], shoulder[j])
+		_ice_face(b, lip[i], lip[j], shoulder[j])
+		_ice_face(b, base + rise * 0.91, lip[j], lip[i])
+		_ice_face(b, base + Vector3.DOWN * 0.32, foot[i], foot[j])
+
+
+func _ice_face(b: LevelMeshKit.Builder, a: Vector3, middle: Vector3, c: Vector3) -> void:
+	var normal := (middle - a).cross(c - a).normalized()
+	var first := b.add_vertex(a, normal, Color.WHITE)
+	b.add_vertex(middle, normal, Color.WHITE)
+	b.add_vertex(c, normal, Color.WHITE)
+	b.add_triangle(first, first + 1, first + 2)
+
 
 
 func _ring_mesh(center: Vector3, r0: float, r1: float, sides: int, u_repeat: float) -> ArrayMesh:
