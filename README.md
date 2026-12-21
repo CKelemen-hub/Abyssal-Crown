@@ -16,7 +16,8 @@ Abyss or F for Frozen Alps.
 - [Claude](CLAUDE.md) owns gameplay code, algorithms and their tests. Start with GP-01.
 - [Gemini](GEMINI.md) generates original visual references, maps and cinematic frames.
 - [Codex](AGENTS.md) owns Blender, animation, materials, art integration and technical review.
-  The user makes short Google Flow clips from Gemini's stills.
+  Godot animates manga-panel dialogue from Gemini's stills; the user makes short
+  Google Flow clips for motion beats, loops, map intros and events.
 - Read the [live board](docs/board.md) and [docs index](docs/README.md) before editing.
 
 [Veyrath poses](art/characters/shadow/previews/v040_poses.png) ·
