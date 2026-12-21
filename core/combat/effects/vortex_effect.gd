@@ -16,5 +16,5 @@ func apply(ctx: AbilityContext) -> void:
 	var point := ctx.center + ctx.direction * forward_offset
 	var floor := Vector3(point.x, 0.0, point.z)
 	var size := radius * ctx.size_scale
-	var own_look := not ctx.show_vfx(vfx_id, {"center": floor, "radius": size, "duration": duration})
+	var own_look := not ctx.show_vfx(vfx_id, {"center": floor, "radius": size, "duration": duration, "size_scale": ctx.size_scale, "charge_ratio": ctx.charge_ratio})
 	Vortex.spawn(ctx, floor, size, duration, tick_interval, tick_damage, own_look)

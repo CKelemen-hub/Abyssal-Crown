@@ -73,6 +73,27 @@ func _shadow() -> void:
 	var portal := summon.portal_duration if summon else 0.0
 	await get_tree().create_timer(maxf(SummonedAlly.RISE_DELAY + SummonedAlly.RISE_TIME, portal) + 0.1).timeout
 	await _shot("shadow_7_shadow_soldiers")
+	_place(player, Vector3(0.0, 0.0, 2.8), Vector3.FORWARD)
+	await _frames(8)
+	await _tap("spell_3")
+	await _frames(32)
+	await _shot("shadow_8_void_vortex")
+	# Blood meter + slain T2 Epic SoulEssence pop-up prompt
+	var jugg := HollowAbyssRoster.make_juggernaut()
+	var epic := Enemy.from_archetype(jugg, EnemyArchetype.TIER_EPIC, player)
+	main.add_child(epic)
+	epic.global_position = Vector3(0.0, 0.0, 0.4)
+	await _frames(4)
+	Hits.deal(epic, DamageInfo.new(999.0, Vector3.ZERO, player))
+	player.blood.gain(100.0)
+	_place(player, Vector3(0.0, 0.0, 2.2), Vector3.FORWARD)
+	await _frames(15)
+	await _shot("shadow_9_blood_essence")
+	_place(player, Vector3(-3.8, 0.0, 3.6), Vector3.RIGHT)
+	await _frames(6)
+	await _tap("spell_4")
+	await _frames(26)
+	await _shot("shadow_10_crimson_slashes")
 	main.queue_free()
 	await _frames(5)
 

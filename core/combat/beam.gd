@@ -48,6 +48,8 @@ func _begin() -> void:
 		"width": _width,
 		"duration": data.duration,
 		"ground_duration": data.ground_duration,
+		"caster": ctx.caster,
+		"forward_offset": data.forward_offset,
 	})
 	_vfx_beam_start()
 	_beam_ticks = 1
@@ -63,6 +65,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _process_beam(_delta: float) -> void:
+	if ctx != null and ctx.caster != null and is_instance_valid(ctx.caster):
+		var cpos := ctx.caster.global_position
+		var start := cpos + ctx.direction * data.forward_offset
+		global_position = Vector3(start.x, cpos.y, start.z)
 	var due := mini(int(_age / maxf(data.tick_interval, 0.01)) + 1, _beam_tick_count())
 	while _beam_ticks < due:
 		_beam_ticks += 1

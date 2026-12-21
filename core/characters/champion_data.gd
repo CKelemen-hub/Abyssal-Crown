@@ -34,6 +34,15 @@ extends Resource
 @export var max_charges: int = 0
 @export var charge_name: String = ""
 
+@export_group("Blood meter")
+## Secondary combat meter below MP (e.g. Veyrath's Blood gauge for Epic/Boss trophy summons).
+@export var has_blood_meter: bool = false
+@export var blood_max: float = 100.0
+@export var blood_per_hit: float = 8.0
+@export var blood_per_kill: float = 20.0
+@export var blood_summon_hold_time: float = 1.5
+@export var blood_summon_lifetime: float = 18.0
+
 @export_group("Ultimate gauge")
 @export var ultimate_gauge_max: float = 100.0
 ## Damage dealt per point of gauge (3 = +1 for every 3 damage). The ultimate's own hits don't count.
@@ -63,4 +72,13 @@ extends Resource
 ## Painted card art for the select screen. A live placeholder model is shown without it.
 @export var select_art: Texture2D
 ## Optional animated title screen video (.ogv) shown after choosing this champion.
+## It loops; when title_intro_video is set, it starts after the intro.
 @export var title_video: VideoStream
+## Optional intro (.ogv) played once before title_video starts looping. Its last
+## frame should match title_video's first frame. Any click or key skips it.
+@export var title_intro_video: VideoStream
+## Optional menu painted into title_video: one rect per action, in order
+## play, change champion, quit, in 0..1 coordinates of the video frame. When set,
+## the title screen puts invisible buttons over the painted words instead of
+## drawing its own button row.
+@export var title_menu_rects: Array[Rect2] = []

@@ -4,7 +4,7 @@ extends CanvasLayer
 ## health and mana, charges, active buffs, the ability slots with their
 ## cooldowns, and the R slot that fills with the ultimate gauge. Call bind_player() once.
 
-const ABILITY_KEYS := ["RMB", "Q"]
+const ABILITY_KEYS := ["RMB", "Q", "E", "C"]
 const ULTIMATE_KEY := "R"
 const SLOT_SIZE := 72.0
 ## Gap between a slot's frame and its icon (or the ultimate's fill).
@@ -13,6 +13,7 @@ const SLOT_INSET := 8.0
 const ULTIMATE_FILL_ALPHA := 0.6
 const HEALTH_COLOR := Color(0.88, 0.11, 0.28)
 const MANA_COLOR := Color(0.25, 0.5, 1.0)
+const BLOOD_COLOR := Color(0.66, 0.06, 0.22)
 
 var accent := UiTheme.PRIMARY
 
@@ -33,6 +34,12 @@ var _bars: VBoxContainer
 var _charge_bar: ProgressBar
 var _charge_text: Label
 var _charge_name := "WIND"
+var _blood_bar: ProgressBar
+var _blood_text: Label
+var _blood_hold_box: VBoxContainer
+var _blood_hold_label: Label
+var _blood_hold_bar: ProgressBar
+var _trophy_menu: TrophyMenu
 var _slots: Array[Dictionary] = []
 ## The R slot's parts (frame, style, fill, amount, color, ready). Empty without an ultimate.
 var _ultimate: Dictionary = {}
@@ -124,6 +131,26 @@ func _ready() -> void:
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
+	# Hold-Q channel bar (absorbing slain Epic/Boss essence or charging 1.5 s Blood Summon).
+	_blood_hold_box = VBoxContainer.new()
+	_blood_hold_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blood_hold_box.add_theme_constant_override("separation", 4)
+	_blood_hold_box.visible = false
+	_blood_hold_label = _shadowed(UiTheme.label("", UiTheme.body_font(true), 15, Color(1.0, 0.84, 0.88)))
+	_blood_hold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_blood_hold_box.add_child(_blood_hold_label)
+	_blood_hold_bar = _make_bar(Color(0.92, 0.16, 0.36))
+	_blood_hold_bar.custom_minimum_size = Vector2(280.0, 14.0)
+	_blood_hold_bar.max_value = 100.0
+	_blood_hold_box.add_child(_blood_hold_bar)
+	_root.add_child(_blood_hold_box)
+	_blood_hold_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 128)
+	_blood_hold_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_blood_hold_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
+	_trophy_menu = TrophyMenu.new()
+	_root.add_child(_trophy_menu)
+
 
 func bind_player(player: Player) -> void:
 	_player = player
@@ -143,7 +170,10 @@ func bind_player(player: Player) -> void:
 	if champion.ultimate:
 		ability_parts.append("%s %s" % [ULTIMATE_KEY, champion.ultimate.display_name])
 	lines.append("   ·   ".join(ability_parts))
-	lines.append("Esc  change champion")
+	if player.blood != null:
+		lines.append("T  Blood Trophies   ·   Esc  change champion")
+	else:
+		lines.append("Esc  change champion")
 	_controls_label.text = "\n".join(lines)
 
 	player.health.changed.connect(func(_current: float, _max: float) -> void: _refresh_health())
@@ -151,6 +181,16 @@ func bind_player(player: Player) -> void:
 	player.cast_failed.connect(_on_cast_failed)
 	_refresh_health()
 	_on_mana_changed(player.mana.current, player.mana.max_mana)
+	if player.blood != null:
+		_build_blood_meter()
+		player.blood_changed.connect(_on_blood_changed)
+		player.blood_hold_changed.connect(_on_blood_hold_changed)
+		player.trophy_absorbed.connect(_on_trophy_absorbed)
+		player.trophy_summoned.connect(_on_trophy_summoned)
+		GameState.trophies_changed.connect(func() -> void:
+			if _player and _player.blood:
+				_on_blood_changed(_player.blood.current, _player.blood.max_mana))
+		_on_blood_changed(player.blood.current, player.blood.max_mana)
 	if player.charges:
 		_build_charge_meter(champion)
 		player.charges.changed.connect(_on_charges_changed)
@@ -294,6 +334,68 @@ func _on_cast_failed(slot: int, reason: String) -> void:
 
 
 # --- Building blocks ---------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _player == null or _player.blood == null or _trophy_menu == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_T:
+			_trophy_menu.toggle()
+			get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_ESCAPE and _trophy_menu.visible:
+			_trophy_menu.close_menu()
+			get_viewport().set_input_as_handled()
+
+
+func _on_blood_changed(current: float, max_value: float) -> void:
+	if _blood_bar == null:
+		return
+	_blood_bar.max_value = max_value
+	_blood_bar.value = current
+	var full := max_value > 0.0 and current >= max_value
+	var trophy := GameState.get_equipped_trophy()
+	if full and trophy != null:
+		_blood_text.text = "BLOOD   %d / %d  ·  HOLD Q: %s" % [floori(current), roundi(max_value), trophy.display_name.to_upper()]
+	elif full:
+		_blood_text.text = "BLOOD   %d / %d  ·  READY" % [floori(current), roundi(max_value)]
+	else:
+		_blood_text.text = "BLOOD   %d / %d" % [floori(current), roundi(max_value)]
+	var fill_style := _blood_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	if fill_style:
+		fill_style.shadow_size = 12 if full else 0
+		fill_style.bg_color = Color(0.95, 0.14, 0.34) if full else BLOOD_COLOR
+
+
+func _on_blood_hold_changed(active: bool, progress: float, label: String) -> void:
+	if _blood_hold_box == null:
+		return
+	_blood_hold_box.visible = active
+	if active:
+		_blood_hold_label.text = label
+		_blood_hold_bar.value = clampf(progress * 100.0, 0.0, 100.0)
+
+
+func _on_trophy_absorbed(entry: TrophyEntry) -> void:
+	show_message("LIFE FORCE ABSORBED", "%s (%s) added to Blood Trophies. Press T to equip." % [entry.display_name, entry.tier_badge()], 4.0)
+
+
+func _on_trophy_summoned(entry: TrophyEntry) -> void:
+	show_message("BLOOD SUMMON", "%s rises to fight for Veyrath!" % entry.display_name, 3.0)
+
+
+func _build_blood_meter() -> void:
+	_blood_bar = _make_bar(BLOOD_COLOR)
+	_blood_bar.custom_minimum_size = Vector2(320.0, 20.0)
+	var bg := _blood_bar.get_theme_stylebox("background") as StyleBoxFlat
+	if bg:
+		bg.border_color = Color(0.86, 0.16, 0.34, 0.55)
+	var fill := _blood_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	if fill:
+		fill.shadow_color = Color(0.95, 0.18, 0.38, 0.75)
+	_blood_text = _bar_label(_blood_bar)
+	_blood_text.add_theme_font_size_override("font_size", 11)
+	_bars.add_child(_blood_bar)
+
 
 func _build_charge_meter(champion: ChampionData) -> void:
 	_charge_name = champion.charge_name.to_upper()

@@ -1,25 +1,31 @@
 class_name FrozenAlpsMap
 extends Node3D
-## Map 2: Frozen Alps — high-altitude glacial ruins leading to the Black-Ice Citadel.
-## Four connected walkable rooms running west to east along Z = 0:
-##   1 Glacial Entry   snow-drifted stone terrace, archway, braziers, ice spires
-##   2 Icebridge Gorge winding frozen stone ridge over a glacial chasm, 2 enemy packs
-##   3 Frost Gauntlet  octagonal walled runic arena with glowing True-Ice floor ring, 4 packs
-##   4 Citadel Arena   round Black-Ice boss platform ringed by gothic arches, ice spires,
-##                     gargoyles flanking the entrance, and a monumental Crystal Dragon
-##                     perched on the north rim looking down over the boss fight
+## Map 2: Frozen Alps — 6-zone branching dark-fantasy alpine mountain pass & caverns:
+##   1 Clifftop Outpost & Waypoint  flagstone plaza, Waypoint rune + cyan cube, Nordic timber
+##                                  cabin, alpine pines, gothic archway with warm amber braziers
+##   2 Branching Cliffside Cave     NW snowy cliff path past a cyan lantern to a ruin arch,
+##                                  warm torch brazier & dark cliffside cave mouth
+##   3 Stone Chasm Bridge           gothic stone viaduct spanning the misty abyss with 4 warm
+##                                  corner braziers, hanging iron chains & Guardian Warrior Statue
+##   4 Ruined Courtyard / Gauntlet  snow-drifted ruined courtyard with gothic colonnade arches,
+##                                  central Frost Gauntlet rune circle, forking East & SE
+##   5 Ice Crystal Cavern &         SE warm-lit cave tunnel opening into the glowing Ice Crystal
+##     Pillar Arena                 Cavern and the cyan-flame Pillar Arena
+##   6 Portal Boss Arena            wide stone steps ascending to the circular gothic arena with
+##                                  swirling violet-cyan portal floor, cyan braziers & mountain peaks
 ##
 ## Room API (matches HollowAbyssMap):
 ## - PLAYER_SPAWN, BOSS_SPAWN, REGION_PORTAL_SPOT, ROOM_CENTERS
 ## - make_environment()
-## - ridge_pack_spots(), gauntlet_pack_spots()
+## - ridge_point(t), ridge_side(t), ridge_pack_spots(), gauntlet_pack_spots()
 ## - in_gauntlet_trigger(pos), in_gauntlet_room(pos), in_boss_arena(pos)
 ## - set_gauntlet_sealed(sealed), set_boss_path_open(open), set_boss_sealed(sealed)
 ## - show_region_portal()
 
 const SURFACE_SHADER := preload("res://game/levels/frozen_alps/frozen_alps_surface.gdshader")
+const PORTAL_ARENA_SHADER := preload("res://core/feel/shaders/portal_arena.gdshader")
 const RUNE_SHADER := preload("res://core/feel/shaders/rune_circle.gdshader")
-const FLAME_SHADER := preload("res://core/feel/shaders/flame_column.gdshader")
+const FLAME_SHADER := preload("res://core/feel/shaders/brazier_flame.gdshader")
 
 const TEX_SNOW_ALBEDO := preload("res://assets/environment/pbr/frozen_alps/snow_albedo.jpg")
 const TEX_SNOW_NORMAL := preload("res://assets/environment/pbr/frozen_alps/snow_normal.png")
@@ -38,56 +44,63 @@ const MODEL_PILLAR := "res://assets/models/hollow_abyss/stone_pillar.glb"
 const MODEL_PILLAR_BROKEN := "res://assets/models/hollow_abyss/stone_pillar_broken.glb"
 const MODEL_ARCHWAY := "res://assets/models/hollow_abyss/vine_archway.glb"
 
-## Stitch Frozen Alps palette.
-const TRUE_ICE_CYAN := Color("5DE6FF")
-const FROST_GLOW := Color("00CBE6")
-const GLACIAL_OBSIDIAN := Color("0B0E15")
-const ALPINE_SLATE := Color("1C2B3D")
-const FROST_WHITE := Color("DCEEFF")
+## Concept Map palette: cool slate stone & silver snow contrasted by warm amber fire & cold cyan magic.
+const TRUE_ICE_CYAN := Color("42E8FF")
+const FROST_GLOW := Color("12B8E8")
+const WARM_FIRE_CORE := Color("FFE2A0")
+const WARM_FIRE_AMBER := Color("FF8C24")
+const PORTAL_VIOLET := Color("6E4AFF")
+const SLATE_SHADOW := Color("141B24")
+const ALPINE_SLATE := Color("2C3744")
+const FROST_WHITE := Color("DCE6F0")
 
-# --- Layout (metres, centered on Z = 0) ---------------------------------------------
+# --- 6-Zone Layout Coordinates (metres, Y = 0 walkable plane) ----------------------
 
-const ENTRY_CENTER := Vector3(-50.0, 0.0, 0.0)
-const ICEBRIDGE_CENTER := Vector3(-24.0, 0.0, 0.0)
-const GAUNTLET_CENTER := Vector3(0.0, 0.0, 0.0)
-const CITADEL_CENTER := Vector3(32.0, 0.0, 0.0)
+const ENTRY_CENTER := Vector3(-52.0, 0.0, 12.0)
+const FORK_CENTER := Vector3(-39.0, 0.0, 2.0)
+const CAVE_CENTER := Vector3(-43.0, 0.0, -20.0)
+const BRIDGE_START := Vector3(-35.0, 0.0, 1.0)
+const BRIDGE_END := Vector3(-12.5, 0.0, -3.5)
+const BRIDGE_WIDTH := 7.6
+const GAUNTLET_CENTER := Vector3(0.0, 0.0, -4.0)
+const CRYSTAL_CAVERN_CENTER := Vector3(13.0, 0.0, 21.0)
+const PILLAR_ARENA_CENTER := Vector3(33.5, 0.0, 21.5)
+const CITADEL_CENTER := Vector3(34.0, 0.0, -10.0)
 
-const ENTRY_X0 := -59.5
-const ENTRY_X1 := -40.0
-const ENTRY_HALF_Z := 8.0
+const GAUNTLET_HALF_X := 11.5
+const GAUNTLET_HALF_Z := 9.5
+const GAUNTLET_TRIGGER_RADIUS := 4.8
 
-const BRIDGE_X0 := -40.2
-const BRIDGE_X1 := -11.4
-const BRIDGE_WIDTH := 8.8
-const BRIDGE_SWAY := 3.0
+const ARENA_RADIUS := 14.8
+const ARENA_WALK_RADIUS := 14.0
+const ARENA_ENTRY_HALF_DEG := 15.0
+const ARENA_TRIGGER_RADIUS := 11.8
 
-const GAUNTLET_INRADIUS := 11.0
-const GAUNTLET_WALL := 1.2
-const GAUNTLET_GAP := 6.2
-const GAUNTLET_TRIGGER_RADIUS := 5.0
-
-const ARENA_RADIUS := 15.2
-const ARENA_WALK_RADIUS := 14.4
-const ARENA_ENTRY_HALF_DEG := 14.0
-const ARENA_TRIGGER_RADIUS := 11.5
-
-const PLAYER_SPAWN := Vector3(-52.0, 0.0, 0.0)
-const BOSS_SPAWN := Vector3(32.0, 0.0, 0.0)
-const REGION_PORTAL_SPOT := Vector3(32.0, 0.0, -10.5)
+const PLAYER_SPAWN := Vector3(-52.0, 0.0, 12.0)
+const BOSS_SPAWN := Vector3(34.0, 0.0, -10.0)
+const REGION_PORTAL_SPOT := Vector3(34.0, 0.0, -19.5)
 const ROOM_CENTERS := {
-	&"glacial_entry": Vector3(-50.0, 0.0, 0.0),
-	&"icebridge": Vector3(-24.0, 0.0, 0.0),
-	&"frost_gauntlet": Vector3(0.0, 0.0, 0.0),
-	&"citadel_arena": Vector3(32.0, 0.0, 0.0),
+	&"glacial_entry": Vector3(-52.0, 0.0, 12.0),
+	&"cliffside_cave": Vector3(-43.0, 0.0, -20.0),
+	&"icebridge": Vector3(-23.8, 0.0, -1.2),
+	&"frost_gauntlet": Vector3(0.0, 0.0, -4.0),
+	&"ice_crystal_cavern": Vector3(13.0, 0.0, 21.0),
+	&"pillar_arena": Vector3(33.5, 0.0, 21.5),
+	&"citadel_arena": Vector3(34.0, 0.0, -10.0),
 }
 
 var _mat_snow_floor: ShaderMaterial
-var _mat_black_ice_floor: ShaderMaterial
-var _mat_glacial_wall: ShaderMaterial
-var _mat_glacial_cliff: ShaderMaterial
-var _mat_ice_trim: ShaderMaterial
+var _mat_flagstone: ShaderMaterial
+var _mat_gothic_stone: ShaderMaterial
+var _mat_cliff_rock: ShaderMaterial
+var _mat_cavern_rock: ShaderMaterial
 var _mat_rune_ring: ShaderMaterial
+var _mat_portal_floor: ShaderMaterial
 var _mat_crystal: StandardMaterial3D
+var _mat_timber: StandardMaterial3D
+var _mat_pine_foliage: StandardMaterial3D
+var _mat_iron: StandardMaterial3D
+var _mat_statue: StandardMaterial3D
 var _mat_chasm: StandardMaterial3D
 
 var _props_root: Node3D
@@ -102,76 +115,81 @@ static func make_environment() -> Environment:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("08111E")
-	sky_mat.sky_horizon_color = Color("1A3C54")
-	sky_mat.ground_bottom_color = GLACIAL_OBSIDIAN
-	sky_mat.ground_horizon_color = Color("12283A")
-	sky_mat.sun_angle_max = 18.0
+	# Cool misty desaturated alpine sky matching the concept art
+	sky_mat.sky_top_color = Color("1A2430")
+	sky_mat.sky_horizon_color = Color("364554")
+	sky_mat.ground_bottom_color = Color("121922")
+	sky_mat.ground_horizon_color = Color("263340")
+	sky_mat.sun_angle_max = 16.0
 	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.32, 0.56, 0.72)
-	env.ambient_light_energy = 0.52
+	env.ambient_light_color = Color(0.28, 0.36, 0.45)
+	env.ambient_light_energy = 0.34
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.94
+	env.ssao_enabled = true
+	env.ssao_radius = 1.6
+	env.ssao_intensity = 1.9
+	env.ssao_power = 1.65
 	env.glow_enabled = true
-	env.glow_intensity = 0.62
-	env.glow_bloom = 0.05
-	env.glow_hdr_threshold = 1.45
+	env.glow_intensity = 0.78
+	env.glow_bloom = 0.08
+	env.glow_hdr_threshold = 1.08
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.14, 0.30, 0.42)
+	env.fog_light_color = Color(0.22, 0.29, 0.36)
 	env.fog_light_energy = 0.65
-	env.fog_density = 0.011
-	env.fog_sky_affect = 0.45
+	env.fog_density = 0.010
+	env.fog_sky_affect = 0.55
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.011
+	env.volumetric_fog_albedo = Color(0.32, 0.41, 0.50)
+	env.volumetric_fog_emission = Color(0.03, 0.05, 0.08)
+	env.volumetric_fog_length = 56.0
 	return env
 
 
 # --- Room API ----------------------------------------------------------------------
 
-## Centerline of the Icebridge Gorge, t = 0 at Glacial Entry, 1 at Frost Gauntlet.
+## Centerline of the Stone Chasm Bridge, t = 0 at Fork Plaza, 1 at Ruined Courtyard.
 static func ridge_point(t: float) -> Vector3:
-	var x := lerpf(BRIDGE_X0, BRIDGE_X1, t)
-	var z := -BRIDGE_SWAY * sin(TAU * t) * sin(PI * t)
-	return Vector3(x, 0.0, z)
+	return BRIDGE_START.lerp(BRIDGE_END, clampf(t, 0.0, 1.0))
 
 
-## Unit vector across the Icebridge Gorge at t, pointing north (-Z).
-static func ridge_side(t: float) -> Vector3:
-	var a := ridge_point(maxf(t - 0.01, 0.0))
-	var b := ridge_point(minf(t + 0.01, 1.0))
-	var tangent := (b - a).normalized()
+## Unit vector across the Stone Chasm Bridge at t, pointing north (-Z).
+static func ridge_side(_t: float) -> Vector3:
+	var tangent := (BRIDGE_END - BRIDGE_START).normalized()
 	return Vector3(tangent.z, 0.0, -tangent.x)
 
 
-## Two enemy pack centers along the Icebridge Gorge.
+## Two enemy pack centers along the Stone Chasm Bridge.
 static func ridge_pack_spots() -> Array[Vector3]:
 	return [
-		ridge_point(0.34) + ridge_side(0.34) * 1.2,
-		ridge_point(0.68) - ridge_side(0.68) * 1.2,
+		ridge_point(0.32),
+		ridge_point(0.72),
 	]
 
 
-## Four enemy pack spots in the octagonal Runic Frost Gauntlet.
+## Four enemy pack spots in the Ruined Courtyard / Frost Gauntlet.
 static func gauntlet_pack_spots() -> Array[Vector3]:
 	var c := GAUNTLET_CENTER
 	return [
-		c + Vector3(-5.2, 0.0, -5.2),
-		c + Vector3(5.2, 0.0, -5.2),
-		c + Vector3(-5.2, 0.0, 5.2),
-		c + Vector3(5.2, 0.0, 5.2),
+		c + Vector3(-5.5, 0.0, -4.5),
+		c + Vector3(5.5, 0.0, -4.5),
+		c + Vector3(-5.5, 0.0, 4.5),
+		c + Vector3(5.5, 0.0, 4.5),
 	]
 
 
-## True when inside the central runic trigger circle of the Frost Gauntlet (radius 5.0 m).
 static func in_gauntlet_trigger(pos: Vector3) -> bool:
 	return _flat_distance(pos, GAUNTLET_CENTER) <= GAUNTLET_TRIGGER_RADIUS
 
 
 static func in_gauntlet_room(pos: Vector3) -> bool:
-	return _flat_distance(pos, GAUNTLET_CENTER) < GAUNTLET_INRADIUS - 0.5
+	return absf(pos.x - GAUNTLET_CENTER.x) < GAUNTLET_HALF_X - 0.5 and absf(pos.z - GAUNTLET_CENTER.z) < GAUNTLET_HALF_Z - 0.5
 
 
-## True once the player is within 11.5 m of BOSS_SPAWN inside the Citadel Arena.
 static func in_boss_arena(pos: Vector3) -> bool:
 	return _flat_distance(pos, BOSS_SPAWN) < ARENA_TRIGGER_RADIUS
 
@@ -180,19 +198,16 @@ static func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-## Seals the Frost Gauntlet west entrance behind the player during waves.
 func set_gauntlet_sealed(sealed: bool) -> void:
 	_set_gate(_gauntlet_gate, sealed)
 	if _gauntlet_ring_mat != null:
 		_gauntlet_ring_mat.set_shader_parameter("fade", 1.0 if sealed else 0.72)
 
 
-## Opens or seals the Frost Gauntlet east exit toward the Black-Ice Citadel.
 func set_boss_path_open(open: bool) -> void:
 	_set_gate(_boss_path_gate, not open)
 
 
-## Seals the Black-Ice Citadel entrance behind the player during the boss encounter.
 func set_boss_sealed(sealed: bool) -> void:
 	_set_gate(_boss_gate, sealed)
 
@@ -210,62 +225,84 @@ func _ready() -> void:
 	_props_root.name = "Props"
 	add_child(_props_root)
 	_build_lights()
-	_build_ground()
-	_build_glacial_entry()
-	_build_icebridge_gorge()
-	_build_frost_gauntlet()
-	_build_citadel_causeway()
-	_build_citadel_arena()
+	_build_ground_and_mountains()
+	_build_zone1_clifftop_outpost()
+	_build_zone2_cliffside_cave()
+	_build_zone3_chasm_bridge()
+	_build_zone4_ruined_courtyard()
+	_build_zone5_underground_caverns()
+	_build_zone6_portal_boss_arena()
 	_build_gates()
-	_place_hero_props()
 	_build_blizzard_snow()
 
 
 func _init_materials() -> void:
+	# Cool silver-grey snow resting on charcoal-slate stone (never blinding white, never neon blue)
 	_mat_snow_floor = _surface_mat(
-		Color(0.58, 0.72, 0.86), Color(0.18, 0.34, 0.48),
-		5.4, 4.0, 0.88, 0.22, 1.25
+		Color(0.54, 0.62, 0.70), Color(0.18, 0.23, 0.29),
+		5.5, 4.2, 0.82, 0.14, 1.15
 	)
-	_mat_black_ice_floor = _surface_mat(
-		Color(0.46, 0.64, 0.78), Color(0.08, 0.14, 0.22),
-		6.0, 3.8, 0.22, 0.34, 1.35
+	_mat_flagstone = _surface_mat(
+		Color(0.46, 0.54, 0.62), Color(0.19, 0.24, 0.30),
+		5.2, 3.6, 0.26, 0.16, 1.35
 	)
-	_mat_glacial_wall = _surface_mat(
-		Color(0.82, 0.92, 1.0), Color(0.18, 0.30, 0.42),
-		4.5, 3.4, 0.65, 0.46, 1.35
+	_mat_gothic_stone = _surface_mat(
+		Color(0.52, 0.60, 0.68), Color(0.22, 0.27, 0.34),
+		4.8, 3.4, 0.44, 0.20, 1.35
 	)
-	_mat_glacial_cliff = _surface_mat(
-		Color(0.75, 0.88, 0.98), Color(0.09, 0.14, 0.22),
-		6.2, 4.8, 0.48, 0.34, 1.45
+	_mat_cliff_rock = _surface_mat(
+		Color(0.50, 0.58, 0.66), Color(0.15, 0.19, 0.25),
+		6.8, 5.2, 0.52, 0.16, 1.50
 	)
-	_mat_ice_trim = _surface_mat(
-		Color(0.88, 0.96, 1.0), Color(0.26, 0.48, 0.64),
-		3.5, 2.8, 0.55, 0.52, 1.15
+	_mat_cavern_rock = _surface_mat(
+		Color(0.30, 0.40, 0.50), Color(0.09, 0.13, 0.19),
+		5.0, 4.0, 0.20, 0.24, 1.45
 	)
 	_mat_rune_ring = _surface_mat(
-		Color(0.55, 0.72, 0.86), Color(0.08, 0.14, 0.22),
-		4.8, 3.6, 0.20, 0.22, 1.0
+		Color(0.34, 0.44, 0.54), Color(0.14, 0.19, 0.25),
+		4.8, 3.6, 0.16, 0.20, 1.0
 	)
 	_mat_rune_ring.set_shader_parameter("rune_mask", TEX_RUNES)
 	_mat_rune_ring.set_shader_parameter("rune_color", TRUE_ICE_CYAN)
-	_mat_rune_ring.set_shader_parameter("rune_energy", 1.85)
-	_mat_rune_ring.set_shader_parameter("rune_pulse", 0.55)
+	_mat_rune_ring.set_shader_parameter("rune_energy", 1.75)
+	_mat_rune_ring.set_shader_parameter("rune_pulse", 0.50)
+
+	_mat_portal_floor = ShaderMaterial.new()
+	_mat_portal_floor.shader = PORTAL_ARENA_SHADER
 
 	_mat_crystal = StandardMaterial3D.new()
-	_mat_crystal.albedo_color = Color(0.32, 0.82, 0.98, 0.88)
+	_mat_crystal.albedo_color = Color(0.22, 0.84, 0.98, 0.90)
 	_mat_crystal.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_mat_crystal.roughness = 0.12
-	_mat_crystal.metallic = 0.18
+	_mat_crystal.metallic = 0.14
 	_mat_crystal.emission_enabled = true
-	_mat_crystal.emission = FROST_GLOW
-	_mat_crystal.emission_energy_multiplier = 1.45
+	_mat_crystal.emission = Color(0.12, 0.78, 0.98)
+	_mat_crystal.emission_energy_multiplier = 1.65
 	_mat_crystal.rim_enabled = true
 	_mat_crystal.rim = 0.85
-	_mat_crystal.rim_tint = 0.75
+	_mat_crystal.rim_tint = 0.80
+
+	_mat_timber = StandardMaterial3D.new()
+	_mat_timber.albedo_color = Color(0.20, 0.15, 0.12)
+	_mat_timber.roughness = 0.86
+
+	_mat_pine_foliage = StandardMaterial3D.new()
+	_mat_pine_foliage.albedo_color = Color(0.18, 0.27, 0.26)
+	_mat_pine_foliage.roughness = 0.82
+
+	_mat_iron = StandardMaterial3D.new()
+	_mat_iron.albedo_color = Color(0.13, 0.15, 0.19)
+	_mat_iron.metallic = 0.78
+	_mat_iron.roughness = 0.42
+
+	_mat_statue = StandardMaterial3D.new()
+	_mat_statue.albedo_color = Color(0.42, 0.48, 0.56)
+	_mat_statue.roughness = 0.62
+	_mat_statue.metallic = 0.22
 
 	_mat_chasm = StandardMaterial3D.new()
 	_mat_chasm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat_chasm.albedo_color = GLACIAL_OBSIDIAN.darkened(0.2)
+	_mat_chasm.albedo_color = Color(0.11, 0.16, 0.22)
 
 
 func _surface_mat(
@@ -290,151 +327,269 @@ func _surface_mat(
 		"ice_tile": ice_tile,
 		"snow_amount": snow_amount,
 		"normal_scale": normal_scale,
-		"rim_color": TRUE_ICE_CYAN,
-		"rim_color_b": FROST_GLOW,
+		"rim_color": Color(0.45, 0.64, 0.78),
+		"rim_color_b": Color(0.18, 0.32, 0.44),
 		"rim_strength": rim_strength,
-		"shadow_floor": 0.28,
-		"shadow_tint": GLACIAL_OBSIDIAN,
+		"shadow_floor": 0.30,
+		"shadow_tint": SLATE_SHADOW,
 	})
 
 
 func _build_lights() -> void:
+	# Soft overcast alpine moonlight — crisp slate shadows, never blowing out snow
 	var moon := DirectionalLight3D.new()
-	moon.name = "GlacialMoonLight"
-	moon.light_color = Color(0.70, 0.88, 1.0)
-	moon.light_energy = 0.92
+	moon.name = "AlpineMoonLight"
+	moon.light_color = Color(0.76, 0.85, 0.96)
+	moon.light_energy = 0.62
 	moon.shadow_enabled = true
-	moon.rotation_degrees = Vector3(-48.0, 142.0, 0.0)
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	moon.shadow_blur = 2.6
+	moon.shadow_bias = 0.04
+	moon.shadow_normal_bias = 1.2
+	moon.rotation_degrees = Vector3(-48.0, 138.0, 0.0)
 	add_child(moon)
 
-	var fill_spots: Array[Vector3] = [
-		ENTRY_CENTER + Vector3(0.0, 5.5, 0.0),
-		ridge_point(0.32) + Vector3(0.0, 5.0, 0.0),
-		ridge_point(0.70) + Vector3(0.0, 5.0, 0.0),
-		GAUNTLET_CENTER + Vector3(0.0, 6.0, 0.0),
-		CITADEL_CENTER + Vector3(0.0, 7.0, 0.0),
+	# Subtle atmospheric fills over major zones so snow & stonework stay readable
+	var cool_fills: Array[Vector3] = [
+		ENTRY_CENTER + Vector3(0.0, 6.5, 0.0),
+		CAVE_CENTER + Vector3(0.0, 6.0, 0.0),
+		ridge_point(0.5) + Vector3(0.0, 6.5, 0.0),
+		GAUNTLET_CENTER + Vector3(0.0, 7.0, 0.0),
 	]
-	for spot in fill_spots:
+	for spot in cool_fills:
 		var fill := OmniLight3D.new()
-		fill.light_color = TRUE_ICE_CYAN.lerp(FROST_WHITE, 0.35)
-		fill.light_energy = 1.25
-		fill.omni_range = 16.0
+		fill.light_color = Color(0.42, 0.56, 0.72)
+		fill.light_energy = 0.36
+		fill.omni_range = 18.0
 		fill.shadow_enabled = false
 		fill.position = spot
 		add_child(fill)
 
 
-## Continuous flat WORLD floor collider beneath all 4 rooms + deep glacial chasm backdrop.
-func _build_ground() -> void:
-	_block(Vector3(-6.0, -0.5, 0.0), Vector3(124.0, 1.0, 44.0), 0.0, null, true)
+func _build_ground_and_mountains() -> void:
+	# Continuous flat WORLD floor collider covering all 6 zones & branches seamlessly
+	_block(Vector3(-8.0, -0.5, 0.0), Vector3(136.0, 1.0, 80.0), 0.0, null, true)
+
+	# Misty abyss plane far beneath the cliffs & bridge
 	var chasm := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(220.0, 140.0)
+	pm.size = Vector2(280.0, 220.0)
 	chasm.mesh = pm
-	chasm.position = Vector3(-6.0, -8.5, 0.0)
+	chasm.position = Vector3(-6.0, -11.5, 0.0)
 	chasm.material_override = _mat_chasm
 	add_child(chasm)
 
-
-# --- 1 Glacial Entry ---------------------------------------------------------------
-
-func _build_glacial_entry() -> void:
-	var cx := (ENTRY_X0 + ENTRY_X1) * 0.5
-	var w := ENTRY_X1 - ENTRY_X0
-	var d := ENTRY_HALF_Z * 2.0
-	_platform_rect(Vector3(cx, 0.0, 0.0), Vector2(w, d), _mat_snow_floor)
-
-	# West, North, and East-flank glacial stone walls.
-	_glacial_wall(Vector3(ENTRY_X0, 0.0, -ENTRY_HALF_Z), Vector3(ENTRY_X0, 0.0, ENTRY_HALF_Z), 4.6, 1)
-	_glacial_wall(Vector3(ENTRY_X0, 0.0, -ENTRY_HALF_Z), Vector3(ENTRY_X1, 0.0, -ENTRY_HALF_Z), 5.0, 2)
-	_glacial_wall(Vector3(ENTRY_X1, 0.0, -ENTRY_HALF_Z), Vector3(ENTRY_X1, 0.0, -3.5), 4.2, 3)
-	_glacial_wall(Vector3(ENTRY_X1, 0.0, 3.5), Vector3(ENTRY_X1, 0.0, ENTRY_HALF_Z), 2.4, 4)
-
-	# Low snow-capped south parapet (keeps camera unobstructed) + solid WORLD perimeter colliders.
-	_block(Vector3(cx, 0.35, ENTRY_HALF_Z - 0.35), Vector3(w, 0.7, 0.7), 0.0, _mat_ice_trim, false)
-	_block(Vector3(ENTRY_X0 - 0.4, 2.5, 0.0), Vector3(1.2, 5.0, d + 1.0), 0.0, null, true)
-	_block(Vector3(cx, 2.5, -ENTRY_HALF_Z - 0.4), Vector3(w + 1.0, 5.0, 1.2), 0.0, null, true)
-	_block(Vector3(cx, 2.5, ENTRY_HALF_Z + 0.4), Vector3(w + 1.0, 5.0, 1.2), 0.0, null, true)
-	_block(Vector3(ENTRY_X1 + 0.2, 2.5, -5.8), Vector3(1.2, 5.0, 4.8), 0.0, null, true)
-	_block(Vector3(ENTRY_X1 + 0.2, 2.5, 5.8), Vector3(1.2, 5.0, 4.8), 0.0, null, true)
-
-	# Dramatic glacial spires around the entry rim.
-	_ice_spire_cluster(Vector3(-58.2, 0.0, -6.8), 1.35, 11)
-	_ice_spire_cluster(Vector3(-42.5, 0.0, -7.2), 1.15, 12)
-	_ice_spire_cluster(Vector3(-56.8, 0.0, 7.2), 0.85, 13)
+	# Dramatic snow-capped jagged alpine mountain peaks framing the horizon (NW, N, NE, E)
+	var peaks := [
+		[Vector3(-68.0, -4.0, -18.0), 22.0, 34.0, 18.0, 1],
+		[Vector3(-56.0, -4.0, -34.0), 24.0, 38.0, 20.0, 2],
+		[Vector3(-28.0, -5.0, -36.0), 22.0, 30.0, 18.0, 3],
+		[Vector3(-4.0, -5.0, -38.0), 26.0, 34.0, 20.0, 4],
+		[Vector3(24.0, -5.0, -38.0), 24.0, 36.0, 20.0, 5],
+		[Vector3(54.0, -5.0, -28.0), 24.0, 32.0, 22.0, 6],
+		[Vector3(62.0, -5.0, -6.0), 22.0, 28.0, 20.0, 7],
+		[Vector3(-72.0, -4.0, 8.0), 18.0, 26.0, 18.0, 8],
+	]
+	for pk in peaks:
+		_mountain_peak(pk[0], pk[1], pk[2], pk[3], pk[4])
 
 
-# --- 2 Icebridge Gorge -------------------------------------------------------------
+# --- Zone 1: Clifftop Outpost & Waypoint Start -------------------------------------
 
-func _build_icebridge_gorge() -> void:
-	var segs := 18
-	for i in segs:
-		var t0 := float(i) / segs
-		var t1 := float(i + 1) / segs
-		var p0 := ridge_point(t0)
-		var p1 := ridge_point(t1)
-		var mid := (p0 + p1) * 0.5
-		var delta := p1 - p0
-		var seg_len := delta.length() + 0.45
-		var yaw := rad_to_deg(atan2(-delta.z, delta.x))
-		var side := ridge_side((t0 + t1) * 0.5)
+func _build_zone1_clifftop_outpost() -> void:
+	var c := ENTRY_CENTER
+	# Snowy cliff terrace base + carved flagstone central courtyard
+	_platform_rect(c, Vector2(18.0, 16.0), _mat_snow_floor)
+	_block(c + Vector3(0.0, 0.015, 0.4), Vector3(11.4, 0.06, 10.6), 0.0, _mat_flagstone, false)
 
-		# Walkable snow-dusted icebridge deck + glacial under-cliff.
-		_block(mid + Vector3(0.0, -0.3 + 0.006, 0.0), Vector3(seg_len, 0.6, BRIDGE_WIDTH), yaw, _mat_snow_floor, false)
-		_block(mid + Vector3(0.0, -3.4, 0.0), Vector3(seg_len, 5.6, BRIDGE_WIDTH - 1.4), yaw, _mat_glacial_cliff, false)
+	# Connector deck NE from Outpost archway to Fork Plaza
+	var arch_pos := Vector3(-44.0, 0.0, 7.2)
+	var conn_mid := (arch_pos + FORK_CENTER) * 0.5
+	var conn_delta := FORK_CENTER - arch_pos
+	var conn_yaw := rad_to_deg(atan2(-conn_delta.z, conn_delta.x))
+	_block(conn_mid + Vector3(0.0, -0.3 + 0.005, 0.0), Vector3(conn_delta.length() + 4.5, 0.6, 8.2), conn_yaw, _mat_snow_floor, false)
+	_block(conn_mid + Vector3(0.0, -4.2, 0.0), Vector3(conn_delta.length() + 3.0, 7.2, 6.8), conn_yaw, _mat_cliff_rock, false)
 
-		# Low ice-stone curbs and invisible chasm edge WORLD collision on both sides.
-		var half_w := BRIDGE_WIDTH * 0.5
-		_block(mid + side * (half_w - 0.25) + Vector3(0.0, 0.32, 0.0), Vector3(seg_len, 0.64, 0.55), yaw, _mat_ice_trim, false)
-		_block(mid - side * (half_w - 0.25) + Vector3(0.0, 0.24, 0.0), Vector3(seg_len, 0.48, 0.5), yaw, _mat_ice_trim, false)
-		_block(mid + side * (half_w + 0.35) + Vector3(0.0, 2.5, 0.0), Vector3(seg_len + 0.2, 5.0, 0.9), yaw, null, true)
-		_block(mid - side * (half_w + 0.35) + Vector3(0.0, 2.5, 0.0), Vector3(seg_len + 0.2, 5.0, 0.9), yaw, null, true)
+	# Fork Plaza (hub connecting Outpost, Cliffside Cave, and Chasm Bridge)
+	_platform_cylinder(FORK_CENTER, 6.2, _mat_snow_floor)
 
-	# Overhanging glacial spires along the north gorge edge.
-	for t_val: float in [0.18, 0.46, 0.78]:
-		var p := ridge_point(t_val) + ridge_side(t_val) * (BRIDGE_WIDTH * 0.5 + 1.2)
-		_ice_spire_cluster(p + Vector3(0.0, -0.4, 0.0), 1.2, int(t_val * 100.0))
+	# Waypoint Rune Circle on the flagstone plaza
+	var wp_ring := FxKit.shader_material(RUNE_SHADER, {
+		"main_color": TRUE_ICE_CYAN,
+		"hot_color": FROST_WHITE,
+		"fill_color": Color(0.04, 0.24, 0.36, 0.26),
+		"extent": 1.12,
+		"expand": 1.0,
+		"fade": 0.62,
+		"seed": 3.1,
+	})
+	var wp_disc := FxKit.mesh_node(self, FxKit.floor_quad(6.6), wp_ring)
+	wp_disc.position = c + Vector3(0.0, 0.055, 0.4)
+
+	# Glowing Cyan Waypoint Cube on stone pedestal (south edge of plaza)
+	_build_waypoint_cube(c + Vector3(0.0, 0.0, 6.4))
+
+	# Hanging Cyan Lantern Post on SW corner of plaza & at the Fork
+	_build_cyan_lantern_post(c + Vector3(-6.8, 0.0, 4.8), 15.0)
+	_build_cyan_lantern_post(FORK_CENTER + Vector3(-2.6, 0.0, -3.2), -25.0)
+
+	# Nordic Timber Snow-Roofed Cabin on the west side of the plaza
+	_build_nordic_cabin(c + Vector3(-7.6, 0.0, -2.4), 16.0)
+
+	# Snow-dusted Alpine Pine Trees framing the cabin & western cliffs
+	var pines := [
+		[Vector3(-62.5, 0.0, 16.5), 1.35],
+		[Vector3(-64.0, 0.0, 10.5), 1.55],
+		[Vector3(-62.0, 0.0, 4.2), 1.25],
+		[Vector3(-56.5, 0.0, 1.5), 1.15],
+		[Vector3(-54.0, 0.0, -5.5), 1.45],
+		[Vector3(-60.5, 0.0, 20.0), 1.10],
+	]
+	for pn in pines:
+		_build_alpine_pine(pn[0], pn[1])
+
+	# Gothic Stone Exit Archway flanked by 2 WARM AMBER-GOLD Fire Braziers
+	_place_glb(MODEL_ARCHWAY, arch_pos, 42.0, 1.15, "OutpostExitArchway")
+	_place_warm_brazier(arch_pos + Vector3(-2.1, 0.0, -1.7), 1)
+	_place_warm_brazier(arch_pos + Vector3(1.9, 0.0, 2.0), 2)
+
+	# Small cyan crystal shrine on the SE corner of the outpost
+	_ice_spire_cluster(c + Vector3(7.4, 0.0, 5.8), 0.75, 101)
+	var shrine_light := OmniLight3D.new()
+	shrine_light.light_color = TRUE_ICE_CYAN
+	shrine_light.light_energy = 1.6
+	shrine_light.omni_range = 6.5
+	shrine_light.position = c + Vector3(7.2, 1.4, 5.6)
+	add_child(shrine_light)
+
+	# Perimeter cliff-edge WORLD colliders for Outpost (open NE toward Fork)
+	_block(Vector3(c.x - 9.2, 2.5, c.z), Vector3(1.2, 5.0, 17.5), 0.0, null, true)
+	_block(Vector3(c.x, 2.5, c.z + 8.3), Vector3(19.0, 5.0, 1.2), 0.0, null, true)
+	_block(Vector3(c.x - 3.6, 2.5, c.z - 8.3), Vector3(11.0, 5.0, 1.2), 0.0, null, true)
+	_block(Vector3(c.x + 9.2, 2.5, c.z + 3.6), Vector3(1.2, 5.0, 9.6), 0.0, null, true)
+	# South chasm collider between Outpost and Fork
+	_block(Vector3(-40.5, 2.5, 9.2), Vector3(8.5, 5.0, 1.2), 34.0, null, true)
 
 
-# --- 3 Runic Frost Gauntlet --------------------------------------------------------
+# --- Zone 2: Branching Cliffside Cave (NW optional branch) -------------------------
 
-func _build_frost_gauntlet() -> void:
+func _build_zone2_cliffside_cave() -> void:
+	# Curved walkable snow ridge from Fork Plaza NW to the Cliffside Cave terrace
+	var pts: Array[Vector3] = [
+		FORK_CENTER + Vector3(-1.0, 0.0, -2.5),
+		Vector3(-45.5, 0.0, -5.0),
+		Vector3(-49.0, 0.0, -11.5),
+		Vector3(-47.0, 0.0, -17.5),
+		CAVE_CENTER,
+	]
+	var path_w := 6.8
+	for i in pts.size() - 1:
+		var a := pts[i]
+		var b := pts[i + 1]
+		var mid := (a + b) * 0.5
+		var d := b - a
+		var yaw := rad_to_deg(atan2(-d.z, d.x))
+		var side := Vector3(d.z, 0.0, -d.x).normalized()
+		_block(mid + Vector3(0.0, -0.3 + 0.004, 0.0), Vector3(d.length() + 1.8, 0.6, path_w), yaw, _mat_snow_floor, false)
+		_block(mid + Vector3(0.0, -4.0, 0.0), Vector3(d.length() + 1.2, 6.8, path_w - 1.2), yaw, _mat_cliff_rock, false)
+		# Cliff-edge invisible walls along both sides of the curve
+		_block(mid + side * (path_w * 0.5 + 0.45) + Vector3(0.0, 2.5, 0.0), Vector3(d.length() + 0.6, 5.0, 0.9), yaw, null, true)
+		_block(mid - side * (path_w * 0.5 + 0.45) + Vector3(0.0, 2.5, 0.0), Vector3(d.length() + 0.6, 5.0, 0.9), yaw, null, true)
+
+	# Cliffside Cave Terrace
+	_platform_cylinder(CAVE_CENTER, 7.6, _mat_snow_floor)
+
+	# Crumbling Gothic Stone Ruin Arch on the east rim of the cave terrace
+	_glacial_arch(CAVE_CENTER + Vector3(5.6, 0.0, 1.4), 72.0, 3.8, 5.0)
+
+	# Recessed dark Cliffside Cave Mouth built into the NW mountain face + WARM AMBER TORCH
+	var cave_mouth := CAVE_CENTER + Vector3(-2.8, 0.0, -5.2)
+	_block(cave_mouth + Vector3(0.0, 3.0, -1.8), Vector3(9.0, 6.6, 4.2), 18.0, _mat_cliff_rock, true)
+	# Dark cave recess interior
+	var recess_mat := StandardMaterial3D.new()
+	recess_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	recess_mat.albedo_color = Color(0.03, 0.04, 0.06)
+	_block(cave_mouth + Vector3(0.0, 2.0, 0.25), Vector3(3.4, 4.0, 1.2), 18.0, recess_mat, false)
+	_glacial_arch(cave_mouth + Vector3(0.0, 0.0, 0.9), 18.0, 3.8, 4.4)
+	_place_warm_brazier(cave_mouth + Vector3(2.8, 0.0, 1.5), 3)
+
+	# Perimeter cliff walls around Cave Terrace (open SW back to the curved ridge)
+	for deg: float in [20.0, 65.0, 110.0, 155.0, 295.0, 340.0]:
+		var p := CAVE_CENTER + LevelMeshKit.direction(deg) * 7.8
+		_block(p + Vector3(0.0, 2.5, 0.0), Vector3(6.2, 5.0, 1.0), -deg, null, true)
+
+	# Hanging iron chain strung from the Cave Cliff across the chasm to the Guardian Statue
+	_build_iron_chain(CAVE_CENTER + Vector3(5.8, 0.6, 4.5), ridge_point(0.48) + Vector3(0.0, 2.0, -3.8), 2.4)
+
+
+# --- Zone 3: Stone Chasm Bridge with Guardian Statue -------------------------------
+
+func _build_zone3_chasm_bridge() -> void:
+	var delta := BRIDGE_END - BRIDGE_START
+	var length := delta.length()
+	var mid := (BRIDGE_START + BRIDGE_END) * 0.5
+	var yaw := rad_to_deg(atan2(-delta.z, delta.x))
+	var side := ridge_side(0.5)
+	var half_w := BRIDGE_WIDTH * 0.5
+
+	# Carved gothic flagstone bridge deck + heavy masonry arch understructure
+	_block(mid + Vector3(0.0, -0.32 + 0.01, 0.0), Vector3(length + 2.2, 0.64, BRIDGE_WIDTH), yaw, _mat_flagstone, false)
+	_block(mid + Vector3(0.0, -1.5, 0.0), Vector3(length + 0.6, 1.9, BRIDGE_WIDTH - 0.8), yaw, _mat_gothic_stone, false)
+
+	# Tall gothic stone bridge piers descending into the misty abyss
+	for t_val: float in [0.22, 0.50, 0.78]:
+		var p := ridge_point(t_val)
+		_block(p + Vector3(0.0, -6.5, 0.0), Vector3(2.4, 11.5, BRIDGE_WIDTH - 0.6), yaw, _mat_gothic_stone, false)
+
+	# Low notched stone parapets + invisible chasm edge WORLD colliders
+	_block(mid + side * (half_w - 0.35) + Vector3(0.0, 0.45, 0.0), Vector3(length + 1.0, 0.9, 0.7), yaw, _mat_gothic_stone, false)
+	_block(mid - side * (half_w - 0.35) + Vector3(0.0, 0.35, 0.0), Vector3(length + 1.0, 0.7, 0.65), yaw, _mat_gothic_stone, false)
+	_block(mid + side * (half_w + 0.35) + Vector3(0.0, 2.5, 0.0), Vector3(length + 0.8, 5.0, 0.9), yaw, null, true)
+	_block(mid - side * (half_w + 0.35) + Vector3(0.0, 2.5, 0.0), Vector3(length + 0.8, 5.0, 0.9), yaw, null, true)
+
+	# 4 WARM AMBER-GOLD Fire Braziers at the 4 corners of the Chasm Bridge!
+	_place_warm_brazier(ridge_point(0.06) + side * (half_w - 0.55), 4)
+	_place_warm_brazier(ridge_point(0.06) - side * (half_w - 0.55), 5)
+	_place_warm_brazier(ridge_point(0.94) + side * (half_w - 0.55), 6)
+	_place_warm_brazier(ridge_point(0.94) - side * (half_w - 0.55), 7)
+
+	# Monumental Guardian Warrior Statue on the north parapet mid-bridge
+	var statue_pos := ridge_point(0.48) + side * (half_w + 0.35)
+	_build_guardian_statue(statue_pos, yaw)
+	var statue_rim := OmniLight3D.new()
+	statue_rim.light_color = Color(0.72, 0.84, 0.98)
+	statue_rim.light_energy = 1.8
+	statue_rim.omni_range = 9.0
+	statue_rim.position = statue_pos + Vector3(0.0, 4.2, 2.2)
+	add_child(statue_rim)
+
+	# Hanging catenary iron chains slung across the chasm beneath the bridge
+	_build_iron_chain(
+		ridge_point(0.30) - side * (half_w + 0.2) + Vector3(0.0, -1.8, 0.0),
+		ridge_point(0.86) - side * (half_w + 0.2) + Vector3(0.0, -2.6, 0.0),
+		3.6
+	)
+	_build_iron_chain(
+		ridge_point(0.55) - side * (half_w + 0.2) + Vector3(0.0, -1.4, 0.0),
+		Vector3(6.5, -2.2, 5.5),
+		3.0
+	)
+
+
+# --- Zone 4: Ruined Courtyard / Frost Gauntlet -------------------------------------
+
+func _build_zone4_ruined_courtyard() -> void:
 	var c := GAUNTLET_CENTER
-	var circumradius := (GAUNTLET_INRADIUS + GAUNTLET_WALL) / cos(PI / 8.0)
+	var w := GAUNTLET_HALF_X * 2.0
+	var d := GAUNTLET_HALF_Z * 2.0
+	_platform_rect(c, Vector2(w, d), _mat_snow_floor)
 
-	# Octagonal snow & black-ice floor disc + cliff skirt.
-	var floor_mi := MeshInstance3D.new()
-	var fm := CylinderMesh.new()
-	fm.top_radius = circumradius
-	fm.bottom_radius = circumradius
-	fm.height = 0.6
-	fm.radial_segments = 8
-	fm.rings = 1
-	floor_mi.mesh = fm
-	floor_mi.position = c + Vector3(0.0, -0.3 + 0.008, 0.0)
-	floor_mi.rotation.y = PI / 8.0
-	floor_mi.material_override = _mat_snow_floor
-	add_child(floor_mi)
-
-	var skirt := MeshInstance3D.new()
-	var sm := CylinderMesh.new()
-	sm.top_radius = circumradius - 0.3
-	sm.bottom_radius = circumradius - 2.6
-	sm.height = 7.0
-	sm.radial_segments = 8
-	sm.rings = 1
-	skirt.mesh = sm
-	skirt.position = c + Vector3(0.0, -4.1, 0.0)
-	skirt.rotation.y = PI / 8.0
-	skirt.material_override = _mat_glacial_cliff
-	add_child(skirt)
-
-	# Glowing True-Ice rune ring on the Gauntlet floor + central trigger rune circle.
-	_mesh(_ring_mesh(c + Vector3(0.0, 0.016, 0.0), 6.2, 7.4, 48, 4.0), _mat_rune_ring)
+	# Carved center rune circle (Gauntlet trigger + 2-wave arena)
+	_mesh(_ring_mesh(c + Vector3(0.0, 0.018, 0.0), 5.2, 6.3, 48, 4.0), _mat_rune_ring)
 	_gauntlet_ring_mat = FxKit.shader_material(RUNE_SHADER, {
 		"main_color": TRUE_ICE_CYAN,
 		"hot_color": FROST_WHITE,
-		"fill_color": Color(0.0, 0.42, 0.58, 0.36),
+		"fill_color": Color(0.06, 0.30, 0.44, 0.30),
 		"extent": 1.15,
 		"expand": 1.0,
 		"fade": 0.72,
@@ -443,127 +598,232 @@ func _build_frost_gauntlet() -> void:
 	var trigger_disc := FxKit.mesh_node(self, FxKit.floor_quad(GAUNTLET_TRIGGER_RADIUS * 2.0), _gauntlet_ring_mat)
 	trigger_disc.position = c + Vector3(0.0, FxKit.FLOOR_LIFT + 0.01, 0.0)
 
-	# 8 octagonal walls; west (270°) and east (90°) have 6.2 m gates.
-	var r_wall := GAUNTLET_INRADIUS + GAUNTLET_WALL * 0.5
-	var side_len := 2.0 * r_wall * tan(PI / 8.0)
-	for i in 8:
-		var deg := float(i) * 45.0
-		var outward := LevelMeshKit.direction(deg)
-		var tangent := Vector3(outward.z, 0.0, -outward.x)
-		var mid := c + outward * r_wall
-		var is_south := deg > 110.0 and deg < 250.0
-		var wall_h := 1.1 if is_south else 4.4
+	# Gothic Colonnade Arcade along the north-west wall (matching concept art)
+	for i in 4:
+		var ax := c.x - 9.2 + float(i) * 3.2
+		_glacial_arch(Vector3(ax, 0.0, c.z - GAUNTLET_HALF_Z + 0.6), 0.0, 2.8, 5.2)
+	# Ruined snow-roofed gothic gatehouse on the north-east
+	_block(c + Vector3(5.6, 2.7, -GAUNTLET_HALF_Z + 0.6), Vector3(8.2, 5.4, 2.2), 0.0, _mat_gothic_stone, true)
+	_block(c + Vector3(5.6, 5.65, -GAUNTLET_HALF_Z + 0.6), Vector3(8.8, 0.65, 2.8), 0.0, _mat_snow_floor, false)
 
-		if i == 2 or i == 6:
-			# East (90°) and West (270°) gate walls with centered opening.
-			var stub := (side_len - GAUNTLET_GAP) * 0.5
-			for s: float in [-1.0, 1.0]:
-				var stub_center := mid + tangent * s * (GAUNTLET_GAP * 0.5 + stub * 0.5)
-				var yaw := rad_to_deg(atan2(-tangent.z, tangent.x))
-				_block(stub_center + Vector3(0.0, wall_h * 0.5, 0.0), Vector3(stub + 0.25, wall_h, GAUNTLET_WALL), yaw, _mat_glacial_wall, false)
-				_block(stub_center + Vector3(0.0, 2.5, 0.0), Vector3(stub + 0.25, 5.0, GAUNTLET_WALL + 0.2), yaw, null, true)
-		else:
-			var yaw := rad_to_deg(atan2(-tangent.z, tangent.x))
-			_block(mid + Vector3(0.0, wall_h * 0.5, 0.0), Vector3(side_len + 0.4, wall_h, GAUNTLET_WALL), yaw, _mat_glacial_wall, false)
-			_block(mid + Vector3(0.0, wall_h + 0.14, 0.0), Vector3(side_len + 0.5, 0.28, GAUNTLET_WALL + 0.24), yaw, _mat_ice_trim, false)
-			_block(mid + Vector3(0.0, 2.5, 0.0), Vector3(side_len + 0.5, 5.0, GAUNTLET_WALL + 0.2), yaw, null, true)
+	# Broken weathered boulders & ruin pillars framing the courtyard
+	_place_glb(MODEL_PILLAR_BROKEN, c + Vector3(-9.5, 0.0, 6.2), 20.0, 1.0, "CourtyardPillarSW", true, 0.55)
+	_place_glb(MODEL_PILLAR_BROKEN, c + Vector3(9.5, 0.0, -6.4), -35.0, 1.0, "CourtyardPillarNE", true, 0.55)
+	_ice_spire_cluster(c + Vector3(11.6, 0.0, -7.8), 1.05, 41)
 
-	# Crystal spires anchoring the north-west and north-east corners of the Gauntlet.
-	_ice_spire_cluster(c + LevelMeshKit.direction(315.0) * (GAUNTLET_INRADIUS + 1.5), 1.35, 31)
-	_ice_spire_cluster(c + LevelMeshKit.direction(45.0) * (GAUNTLET_INRADIUS + 1.5), 1.35, 32)
-	_ice_spire_cluster(c + LevelMeshKit.direction(0.0) * (GAUNTLET_INRADIUS + 1.8), 1.5, 33)
+	# Invisible perimeter WORLD colliders (leaving West Bridge, East Boss Stairs, and SE Cavern Tunnel open)
+	# North wall
+	_block(Vector3(c.x, 2.5, c.z - GAUNTLET_HALF_Z - 0.4), Vector3(w + 1.5, 5.0, 1.2), 0.0, null, true)
+	# West wall (split around Bridge at z = -3.5)
+	_block(Vector3(c.x - GAUNTLET_HALF_X - 0.4, 2.5, c.z - 6.8), Vector3(1.2, 5.0, 5.6), 0.0, null, true)
+	_block(Vector3(c.x - GAUNTLET_HALF_X - 0.4, 2.5, c.z + 5.6), Vector3(1.2, 5.0, 7.6), 0.0, null, true)
+	# South wall (open on SE x = 5..11 for Cavern Tunnel)
+	_block(Vector3(c.x - 3.6, 2.5, c.z + GAUNTLET_HALF_Z + 0.4), Vector3(16.2, 5.0, 1.2), 0.0, null, true)
+	# East wall (open around z = -8..-1 for Boss Steps)
+	_block(Vector3(c.x + GAUNTLET_HALF_X + 0.4, 2.5, c.z + 5.0), Vector3(1.2, 5.0, 8.8), 0.0, null, true)
 
 
-# --- Citadel Causeway --------------------------------------------------------------
+# --- Zone 5: Ice Crystal Cavern & Pillar Arena (SE underground branch) -------------
 
-func _build_citadel_causeway() -> void:
-	var x0 := GAUNTLET_CENTER.x + GAUNTLET_INRADIUS + GAUNTLET_WALL - 0.3
-	var x1 := CITADEL_CENTER.x - ARENA_RADIUS + 0.8
-	var mid := (x0 + x1) * 0.5
-	var length := x1 - x0
-	_block(Vector3(mid, -0.3 + 0.01, 0.0), Vector3(length, 0.6, 6.6), 0.0, _mat_black_ice_floor, false)
-	_block(Vector3(mid, -2.1, 0.0), Vector3(length, 3.0, 5.6), 0.0, _mat_glacial_cliff, false)
-	for s: float in [-1.0, 1.0]:
-		_block(Vector3(mid, 0.26, s * 3.35), Vector3(length, 0.52, 0.45), 0.0, _mat_ice_trim, false)
-		var x_end := CITADEL_CENTER.x - (ARENA_WALK_RADIUS + 0.35) * cos(deg_to_rad(ARENA_ENTRY_HALF_DEG)) + 0.3
-		_block(Vector3((x0 + x_end) * 0.5, 2.5, s * 3.7), Vector3(x_end - x0, 5.0, 0.8), 0.0, null, true)
+func _build_zone5_underground_caverns() -> void:
+	# Walkable SE cave tunnel from Ruined Courtyard (8.5, 5.5) into the Cavern Hub (16.5, 13.5)
+	var tunnel_a := Vector3(8.2, 0.0, 5.2)
+	var tunnel_b := Vector3(16.8, 0.0, 13.5)
+	var t_mid := (tunnel_a + tunnel_b) * 0.5
+	var t_d := tunnel_b - tunnel_a
+	var t_yaw := rad_to_deg(atan2(-t_d.z, t_d.x))
+	var t_side := Vector3(t_d.z, 0.0, -t_d.x).normalized()
+
+	_block(t_mid + Vector3(0.0, -0.3 + 0.006, 0.0), Vector3(t_d.length() + 3.0, 0.6, 6.2), t_yaw, _mat_flagstone, false)
+	_block(t_mid + Vector3(0.0, -3.6, 0.0), Vector3(t_d.length() + 2.0, 6.0, 5.4), t_yaw, _mat_cavern_rock, false)
+	_block(t_mid + t_side * 3.5 + Vector3(0.0, 2.5, 0.0), Vector3(t_d.length() + 0.6, 5.0, 0.9), t_yaw, null, true)
+	_block(t_mid - t_side * 3.5 + Vector3(0.0, 2.5, 0.0), Vector3(t_d.length() + 0.6, 5.0, 0.9), t_yaw, null, true)
+
+	# Warm-lit stone cave tunnel entrance arch (signature warm amber glow in the concept map!)
+	_glacial_arch(tunnel_a + Vector3(1.0, 0.0, 1.0), 135.0, 4.4, 4.8)
+	_place_warm_brazier(tunnel_a + Vector3(-1.4, 0.0, 2.2), 8)
+	var tunnel_glow := OmniLight3D.new()
+	tunnel_glow.light_color = WARM_FIRE_AMBER
+	tunnel_glow.light_energy = 3.2
+	tunnel_glow.omni_range = 10.0
+	tunnel_glow.position = tunnel_a + Vector3(1.4, 2.2, 1.4)
+	add_child(tunnel_glow)
+
+	# Cavern Hub linking Ice Crystal Cavern (SW) and Pillar Arena (E)
+	_platform_cylinder(tunnel_b, 5.6, _mat_cavern_rock)
+
+	# --- 5A: Ice Crystal Cavern (SW) ---
+	var cc := CRYSTAL_CAVERN_CENTER
+	_platform_rect(cc, Vector2(14.5, 12.5), _mat_cavern_rock)
+	_block(cc + Vector3(0.0, 0.016, 0.0), Vector3(10.0, 0.06, 8.2), 0.0, _mat_flagstone, false)
+	# Connector from Cavern Hub to Ice Crystal Cavern
+	var c_mid := (tunnel_b + cc) * 0.5
+	var c_d := cc - tunnel_b
+	var c_yaw := rad_to_deg(atan2(-c_d.z, c_d.x))
+	_block(c_mid + Vector3(0.0, -0.3 + 0.008, 0.0), Vector3(c_d.length() + 2.5, 0.6, 5.6), c_yaw, _mat_flagstone, false)
+
+	# Central glowing cyan rune circle inside the Ice Crystal Cavern
+	var cc_ring := FxKit.shader_material(RUNE_SHADER, {
+		"main_color": TRUE_ICE_CYAN,
+		"hot_color": FROST_WHITE,
+		"fill_color": Color(0.02, 0.34, 0.52, 0.36),
+		"extent": 1.12,
+		"expand": 1.0,
+		"fade": 0.85,
+		"seed": 11.4,
+	})
+	var cc_disc := FxKit.mesh_node(self, FxKit.floor_quad(6.4), cc_ring)
+	cc_disc.position = cc + Vector3(0.0, 0.055, 0.0)
+
+	# Dense glowing cyan ice crystal walls ringing the Ice Crystal Cavern
+	var crystal_spots := [
+		[Vector3(-6.4, 0.0, -3.5), 1.45, 51],
+		[Vector3(-6.8, 0.0, 1.8), 1.55, 52],
+		[Vector3(-4.5, 0.0, 5.4), 1.35, 53],
+		[Vector3(0.5, 0.0, 5.8), 1.25, 54],
+		[Vector3(5.8, 0.0, 4.6), 1.45, 55],
+		[Vector3(6.6, 0.0, -0.8), 1.35, 56],
+		[Vector3(-2.4, 0.0, -5.6), 1.40, 57],
+	]
+	for cs in crystal_spots:
+		_ice_spire_cluster(cc + cs[0], cs[1], cs[2])
+	var cavern_light := OmniLight3D.new()
+	cavern_light.light_color = TRUE_ICE_CYAN
+	cavern_light.light_energy = 3.6
+	cavern_light.omni_range = 15.0
+	cavern_light.position = cc + Vector3(-2.5, 3.2, 0.0)
+	add_child(cavern_light)
+	# Two small warm entrance torches at the top of the Ice Crystal Cavern steps (concept art detail!)
+	_place_warm_brazier(cc + Vector3(4.6, 0.0, -4.6), 9)
+	# Cavern perimeter colliders
+	_block(cc + Vector3(-7.6, 2.5, 0.0), Vector3(1.2, 5.0, 13.5), 0.0, null, true)
+	_block(cc + Vector3(0.0, 2.5, 6.6), Vector3(15.5, 5.0, 1.2), 0.0, null, true)
+	_block(cc + Vector3(7.6, 2.5, 1.8), Vector3(1.2, 5.0, 9.6), 0.0, null, true)
+	_block(cc + Vector3(-3.0, 2.5, -6.6), Vector3(9.5, 5.0, 1.2), 0.0, null, true)
+
+	# --- 5B: Pillar Arena (East underground chamber) ---
+	var pa := PILLAR_ARENA_CENTER
+	_platform_cylinder(pa, 9.2, _mat_cavern_rock)
+	# Passage connecting Cavern Hub to Pillar Arena
+	var p_mid := (tunnel_b + pa) * 0.5
+	var p_d := pa - tunnel_b
+	var p_yaw := rad_to_deg(atan2(-p_d.z, p_d.x))
+	_block(p_mid + Vector3(0.0, -0.3 + 0.008, 0.0), Vector3(p_d.length() + 2.5, 0.6, 6.0), p_yaw, _mat_cavern_rock, false)
+	_block(p_mid + Vector3(0.0, 2.5, -3.4), Vector3(p_d.length(), 5.0, 1.0), p_yaw, null, true)
+	_block(p_mid + Vector3(0.0, 2.5, 3.4), Vector3(p_d.length(), 5.0, 1.0), p_yaw, null, true)
+
+	# 6 tall dark gothic flame pillars crowned with blazing cyan fire ringing the Pillar Arena
+	for i in 6:
+		var deg := 35.0 + float(i) * 58.0
+		var pos := pa + LevelMeshKit.direction(deg) * 7.2
+		_place_glb(MODEL_PILLAR, pos, deg, 1.05, "PillarArenaCol_%d" % i, true, 0.65)
+		_place_cyan_flame_only(pos + Vector3(0.0, 3.1, 0.0), 20 + i)
+
+	# Dark organic rocky cavern crags framing the Pillar Arena (north & east)
+	for deg: float in [0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 315.0]:
+		var wall_p := pa + LevelMeshKit.direction(deg) * 9.5
+		var is_south := deg > 120.0 and deg < 240.0
+		if not is_south:
+			_mountain_peak(wall_p + Vector3(0.0, -2.0, 0.0), 6.2, 7.8, 4.4, 70 + int(deg))
+			_ice_spire_cluster(wall_p + Vector3(0.0, 0.0, 0.0), 1.05, 70 + int(deg))
+		_block(wall_p + Vector3(0.0, 2.5, 0.0), Vector3(7.4, 5.0, 1.2), -deg, null, true)
 
 
-# --- 4 Black-Ice Citadel Boss Arena ------------------------------------------------
+# --- Zone 6: Portal Boss Arena (NE climax) -----------------------------------------
 
-func _build_citadel_arena() -> void:
+func _build_zone6_portal_boss_arena() -> void:
 	var c := CITADEL_CENTER
 
-	# Black-Ice circular arena floor + jagged cliff pedestal.
-	var disc := MeshInstance3D.new()
-	var dm := CylinderMesh.new()
-	dm.top_radius = ARENA_RADIUS
-	dm.bottom_radius = ARENA_RADIUS
-	dm.height = 0.6
-	dm.radial_segments = 48
-	dm.rings = 1
-	disc.mesh = dm
-	disc.position = c + Vector3(0.0, -0.3, 0.0)
-	disc.material_override = _mat_black_ice_floor
-	add_child(disc)
+	# Wide stepped stone causeway connecting Ruined Courtyard East to Portal Boss Arena
+	var x0 := GAUNTLET_CENTER.x + GAUNTLET_HALF_X - 0.4
+	var x1 := c.x - ARENA_RADIUS + 1.0
+	var mid_x := (x0 + x1) * 0.5
+	var len_x := x1 - x0
+	var cause_z := -7.5
+	_block(Vector3(mid_x, -0.3 + 0.01, cause_z), Vector3(len_x + 2.0, 0.6, 6.8), 0.0, _mat_flagstone, false)
+	_block(Vector3(mid_x, -3.4, cause_z), Vector3(len_x + 1.0, 5.8, 5.8), 0.0, _mat_cliff_rock, false)
+	# Decorative wide stone step strips across the causeway
+	for s in 5:
+		var sx := lerpf(x0 + 1.0, x1 - 0.6, float(s) / 4.0)
+		_block(Vector3(sx, 0.02, cause_z), Vector3(0.65, 0.05, 6.4), 0.0, _mat_gothic_stone, false)
+	for side_s: float in [-1.0, 1.0]:
+		_block(Vector3(mid_x, 0.34, cause_z + side_s * 3.45), Vector3(len_x + 1.0, 0.68, 0.55), 0.0, _mat_gothic_stone, false)
+		_block(Vector3(mid_x, 2.5, cause_z + side_s * 3.85), Vector3(len_x + 1.4, 5.0, 0.9), 0.0, null, true)
 
-	var skirt := MeshInstance3D.new()
-	var sm := CylinderMesh.new()
-	sm.top_radius = ARENA_RADIUS - 0.3
-	sm.bottom_radius = ARENA_RADIUS - 2.8
-	sm.height = 7.5
-	sm.radial_segments = 32
-	sm.rings = 1
-	skirt.mesh = sm
-	skirt.position = c + Vector3(0.0, -4.35, 0.0)
-	skirt.material_override = _mat_glacial_cliff
-	add_child(skirt)
+	# Circular gothic stone Boss Arena disc + rugged snowy cliff pedestal
+	_platform_cylinder(c, ARENA_RADIUS, _mat_flagstone)
 
-	# Rim curb stones broken at the west entrance.
+	# CENTERPIECE: Swirling Violet-Indigo & Electric-Cyan Portal Floor!
+	var portal_quad := MeshInstance3D.new()
+	portal_quad.name = "BossPortalFloor"
+	var pq := PlaneMesh.new()
+	pq.size = Vector2(21.6, 21.6)
+	portal_quad.mesh = pq
+	portal_quad.position = c + Vector3(0.0, 0.028, 0.0)
+	portal_quad.material_override = _mat_portal_floor
+	portal_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(portal_quad)
+
+	# Carved stone curb lip framing the swirling portal floor
+	_mesh(_ring_mesh(c + Vector3(0.0, 0.036, 0.0), 10.6, 11.4, 64, 8.0), _mat_rune_ring)
+
+	# Violet-cyan portal uplight illuminating the Boss & surrounding gothic arches
+	var portal_light := OmniLight3D.new()
+	portal_light.name = "PortalCoreLight"
+	portal_light.light_color = Color(0.36, 0.62, 1.0)
+	portal_light.light_energy = 4.0
+	portal_light.omni_range = 18.0
+	portal_light.position = c + Vector3(0.0, 3.6, 0.0)
+	add_child(portal_light)
+
+	# Outer rim stone curbs broken at the west entrance
 	for k in 40:
 		var a := k * 9.0 + 4.5
-		if LevelMeshKit.angle_gap(a, 270.0) < ARENA_ENTRY_HALF_DEG + 2.0:
+		if LevelMeshKit.angle_gap(a, 270.0) < ARENA_ENTRY_HALF_DEG + 4.0:
 			continue
-		var h := 0.32 + 0.14 * float(k % 3)
+		var h := 0.36 + 0.14 * float(k % 3)
 		_block(
 			c + LevelMeshKit.direction(a) * (ARENA_RADIUS - 0.45) + Vector3(0.0, h * 0.5, 0.0),
-			Vector3(2.1, h, 0.72), -a, _mat_ice_trim, false
+			Vector3(2.1, h, 0.72), -a, _mat_gothic_stone, false
 		)
 
-	# Glowing True-Ice rune rings on the Citadel floor + raised Black-Ice Boss Dais.
-	_mesh(_ring_mesh(c + Vector3(0.0, 0.016, 0.0), 6.2, 7.5, 64, 5.0), _mat_rune_ring)
-	_mesh(_ring_mesh(c + Vector3(0.0, 0.015, 0.0), 11.4, 12.1, 64, 8.0), _mat_rune_ring)
+	# Gothic Stone Arches framing the Portal Boss Arena
+	for arch in [[34.0, 4.4, 6.6], [326.0, 4.4, 6.6], [88.0, 4.8, 7.0], [142.0, 3.8, 4.2], [218.0, 3.8, 4.2]]:
+		_glacial_arch(c + LevelMeshKit.direction(arch[0]) * (ARENA_RADIUS - 0.5), arch[0], arch[1], arch[2])
 
-	var dais := MeshInstance3D.new()
-	var dd := CylinderMesh.new()
-	dd.top_radius = 2.9
-	dd.bottom_radius = 3.2
-	dd.height = 0.14
-	dd.radial_segments = 32
-	dais.mesh = dd
-	dais.position = c + Vector3(0.0, 0.04, 0.0)
-	dais.material_override = _mat_black_ice_floor
-	add_child(dais)
+	# 6 Blazing Cyan Flame Braziers ringing the Boss Arena
+	var b_idx := 30
+	for deg: float in [16.0, 62.0, 118.0, 174.0, 234.0, 308.0]:
+		var bpos := c + LevelMeshKit.direction(deg) * 13.0
+		_place_cyan_brazier(bpos, b_idx)
+		b_idx += 1
 
-	# Glacial Gothic arches framing the arena (tallest on the north/flanks, lower south).
-	for arch in [[35.0, 4.4, 6.4], [325.0, 4.4, 6.4], [90.0, 4.8, 6.8], [140.0, 3.6, 4.0], [220.0, 3.6, 4.0]]:
-		_glacial_arch(c + LevelMeshKit.direction(arch[0]) * (ARENA_RADIUS - 0.45), arch[0], arch[1], arch[2])
+	# Jagged ice crystal spires ringing the arena rim
+	for spire_deg: float in [48.0, 102.0, 156.0, 246.0, 294.0, 344.0]:
+		var sc := 1.45 if (spire_deg < 70.0 or spire_deg > 290.0) else 1.05
+		_ice_spire_cluster(c + LevelMeshKit.direction(spire_deg) * (ARENA_RADIUS + 0.7), sc, int(spire_deg))
 
-	# Towering ice crystal spires ringing the outer rim.
-	for spire_deg: float in [20.0, 62.0, 115.0, 245.0, 298.0, 340.0]:
-		var scale_s := 1.55 if (spire_deg < 70.0 or spire_deg > 290.0) else 1.05
-		_ice_spire_cluster(c + LevelMeshKit.direction(spire_deg) * (ARENA_RADIUS + 0.6), scale_s, int(spire_deg))
+	# Stone Gargoyles flanking the Boss Arena entrance
+	_place_glb(MODEL_STONE_GARGOYLE, Vector3(19.2, 0.0, -11.4), -55.0, 1.15, "CitadelGargoyleNorth", true, 0.85)
+	_place_glb(MODEL_STONE_GARGOYLE, Vector3(19.2, 0.0, -3.6), -125.0, 1.15, "CitadelGargoyleSouth", true, 0.85)
 
-	# Monumental black-ice cliff crag on the north rim supporting the perched Crystal Dragon.
-	var perch_pos := c + Vector3(0.0, 0.0, -(ARENA_RADIUS + 0.8))
-	_block(perch_pos + Vector3(0.0, 1.8, -0.5), Vector3(7.4, 4.2, 5.0), 0.0, _mat_glacial_cliff, false)
-	_block(perch_pos + Vector3(0.0, 3.65, -0.2), Vector3(6.2, 0.7, 4.2), 0.0, _mat_black_ice_floor, false)
-	_ice_spire_cluster(perch_pos + Vector3(-3.8, 1.4, -0.6), 1.8, 91)
-	_ice_spire_cluster(perch_pos + Vector3(3.8, 1.4, -0.6), 1.8, 92)
+	# Perched Crystal Dragon on the north crag overlooking the Portal Boss Arena
+	var perch_pos := c + Vector3(0.0, 0.0, -(ARENA_RADIUS + 1.0))
+	_block(perch_pos + Vector3(0.0, 1.8, -0.5), Vector3(7.4, 4.2, 5.0), 0.0, _mat_cliff_rock, false)
+	_block(perch_pos + Vector3(0.0, 3.65, -0.2), Vector3(6.2, 0.7, 4.2), 0.0, _mat_snow_floor, false)
+	var dragon := _place_glb(MODEL_CRYSTAL_DRAGON, perch_pos + Vector3(0.0, 4.0, -0.1), 0.0, 1.55, "CrystalDragonPerch")
+	if dragon != null:
+		dragon.rotation_degrees.x = 8.0
+	var dragon_light := OmniLight3D.new()
+	dragon_light.light_color = TRUE_ICE_CYAN
+	dragon_light.light_energy = 3.8
+	dragon_light.omni_range = 14.0
+	dragon_light.position = perch_pos + Vector3(0.0, 7.0, 2.2)
+	add_child(dragon_light)
 
-	# Invisible perimeter WORLD ring wall, open across the west entrance.
-	var from := 270.0 + ARENA_ENTRY_HALF_DEG
-	var span := 360.0 - ARENA_ENTRY_HALF_DEG * 2.0
+	# Invisible perimeter WORLD ring wall, open across the west entrance
+	var from := 270.0 + ARENA_ENTRY_HALF_DEG + 3.0
+	var span := 360.0 - (ARENA_ENTRY_HALF_DEG + 3.0) * 2.0
 	var segs := 37
 	var r := ARENA_WALK_RADIUS + 0.35
 	for k in segs:
@@ -582,12 +842,12 @@ func _build_citadel_arena() -> void:
 # --- Gates & Region Portal ---------------------------------------------------------
 
 func _build_gates() -> void:
-	var west_x := GAUNTLET_CENTER.x - (GAUNTLET_INRADIUS + GAUNTLET_WALL * 0.5)
-	var east_x := GAUNTLET_CENTER.x + (GAUNTLET_INRADIUS + GAUNTLET_WALL * 0.5)
-	_gauntlet_gate = _make_energy_gate(Vector3(west_x, 0.0, 0.0), GAUNTLET_GAP + 0.4, FROST_GLOW)
-	_boss_path_gate = _make_energy_gate(Vector3(east_x, 0.0, 0.0), GAUNTLET_GAP + 0.4, TRUE_ICE_CYAN)
-	var entry_x := CITADEL_CENTER.x - (ARENA_WALK_RADIUS + 0.35) * cos(deg_to_rad(ARENA_ENTRY_HALF_DEG))
-	_boss_gate = _make_energy_gate(Vector3(entry_x, 0.0, 0.0), 7.6, TRUE_ICE_CYAN)
+	var west_x := GAUNTLET_CENTER.x - GAUNTLET_HALF_X
+	var east_x := GAUNTLET_CENTER.x + GAUNTLET_HALF_X
+	_gauntlet_gate = _make_energy_gate(Vector3(west_x, 0.0, -3.5), 7.4, FROST_GLOW)
+	_boss_path_gate = _make_energy_gate(Vector3(east_x, 0.0, -7.5), 7.0, TRUE_ICE_CYAN)
+	var entry_x := CITADEL_CENTER.x - (ARENA_WALK_RADIUS + 0.2) * cos(deg_to_rad(ARENA_ENTRY_HALF_DEG))
+	_boss_gate = _make_energy_gate(Vector3(entry_x, 0.0, -7.5), 7.8, PORTAL_VIOLET)
 	set_gauntlet_sealed(false)
 	set_boss_path_open(false)
 	set_boss_sealed(false)
@@ -600,7 +860,7 @@ func _build_gates() -> void:
 	var pmat := FxKit.shader_material(RUNE_SHADER, {
 		"main_color": TRUE_ICE_CYAN,
 		"hot_color": FROST_WHITE,
-		"fill_color": Color(0.0, 0.32, 0.48, 0.58),
+		"fill_color": Color(0.06, 0.28, 0.50, 0.58),
 		"extent": 1.2,
 		"expand": 1.0,
 		"fade": 1.0,
@@ -623,7 +883,7 @@ func _make_energy_gate(pos: Vector3, width: float, col: Color) -> Array:
 	vis.mesh = bm
 	vis.position = pos + Vector3(0.0, 1.9, 0.0)
 	vis.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	vis.material_override = Glow.material(col, 2.4, 0.40)
+	vis.material_override = Glow.material(col, 2.4, 0.42)
 	add_child(vis)
 
 	var body := StaticBody3D.new()
@@ -647,78 +907,229 @@ func _set_gate(gate: Array, closed: bool) -> void:
 	(gate[1] as CollisionShape3D).set_deferred("disabled", not closed)
 
 
-# --- 3D Props, Braziers, Gargoyles & Perched Crystal Dragon ------------------------
+# --- Custom Concept-Art Landmarks --------------------------------------------------
 
-func _place_hero_props() -> void:
-	# Entry archway and flanking pillars.
-	_place_glb(MODEL_ARCHWAY, Vector3(ENTRY_X1 + 0.1, 0.0, 0.0), 90.0, 1.15, "EntryArchway")
-	_place_glb(MODEL_PILLAR, Vector3(-56.5, 0.0, -5.8), 0.0, 1.0, "EntryPillarNW", true, 0.6)
-	_place_glb(MODEL_PILLAR, Vector3(-56.5, 0.0, 5.8), 0.0, 1.0, "EntryPillarSW", true, 0.6)
-	_place_glb(MODEL_PILLAR_BROKEN, Vector3(-43.5, 0.0, -6.2), 25.0, 1.0, "EntryPillarNE", true, 0.6)
+func _build_nordic_cabin(pos: Vector3, yaw_deg: float) -> void:
+	var root := Node3D.new()
+	root.name = "OutpostNordicCabin"
+	root.position = pos
+	root.rotation_degrees.y = yaw_deg
+	_props_root.add_child(root)
 
-	# Broken pillars along the Icebridge Gorge.
-	for p_cfg in [[0.22, 3.6, 15.0], [0.50, -3.6, -20.0], [0.80, 3.6, 40.0]]:
-		var t_val: float = p_cfg[0]
-		var side_off: float = p_cfg[1]
-		var yaw_val: float = p_cfg[2]
-		var pos: Vector3 = ridge_point(t_val) + ridge_side(t_val) * side_off
-		_place_glb(MODEL_PILLAR_BROKEN, pos, yaw_val, 0.95, "BridgePillar", true, 0.55)
+	# Timber walls
+	var body_mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(4.6, 3.2, 6.2)
+	body_mi.mesh = bm
+	body_mi.position = Vector3(0.0, 1.6, 0.0)
+	body_mi.material_override = _mat_timber
+	root.add_child(body_mi)
 
-	# Glowing True-Ice Cyan braziers across Entry, Icebridge, Gauntlet, and Citadel rim.
-	var brazier_idx := 0
-	var entry_braziers: Array[Vector3] = [
-		Vector3(-46.5, 0.0, -5.8), Vector3(-46.5, 0.0, 5.8),
-		ridge_point(0.28) + ridge_side(0.28) * 3.3,
-		ridge_point(0.64) - ridge_side(0.64) * 3.3,
-		GAUNTLET_CENTER + Vector3(-8.4, 0.0, -7.8),
-		GAUNTLET_CENTER + Vector3(8.4, 0.0, -7.8),
-		GAUNTLET_CENTER + Vector3(-8.4, 0.0, 7.8),
-		GAUNTLET_CENTER + Vector3(8.4, 0.0, 7.8),
-	]
-	for bpos in entry_braziers:
-		_place_cyan_brazier(bpos, brazier_idx)
-		brazier_idx += 1
+	# Steep snow-drifted pitched gable roof (two angled slabs)
+	for s: float in [-1.0, 1.0]:
+		var roof := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(3.8, 0.42, 7.0)
+		roof.mesh = rm
+		roof.position = Vector3(s * 1.45, 3.9, 0.0)
+		roof.rotation_degrees.z = -s * 42.0
+		roof.material_override = _mat_snow_floor
+		root.add_child(roof)
 
-	for deg: float in [22.0, 68.0, 112.0, 158.0, 202.0, 248.0, 292.0, 338.0]:
-		var bpos := CITADEL_CENTER + LevelMeshKit.direction(deg) * 13.3
-		_place_cyan_brazier(bpos, brazier_idx)
-		brazier_idx += 1
+	# Recessed warm glowing cottage doorway facing east toward the plaza
+	var door := MeshInstance3D.new()
+	var dm := BoxMesh.new()
+	dm.size = Vector3(0.25, 2.2, 1.5)
+	door.mesh = dm
+	door.position = Vector3(2.3, 1.1, 0.0)
+	door.material_override = Glow.material(WARM_FIRE_AMBER, 1.5, 1.0)
+	root.add_child(door)
 
-	# Stone Gargoyles flanking the Black-Ice Citadel entrance.
-	_place_glb(
-		MODEL_STONE_GARGOYLE,
-		Vector3(16.6, 0.0, -4.1),
-		-55.0,
-		1.15,
-		"CitadelGargoyleNorth",
-		true,
-		0.85
-	)
-	_place_glb(
-		MODEL_STONE_GARGOYLE,
-		Vector3(16.6, 0.0, 4.1),
-		-125.0,
-		1.15,
-		"CitadelGargoyleSouth",
-		true,
-		0.85
-	)
+	var cabin_light := OmniLight3D.new()
+	cabin_light.light_color = WARM_FIRE_AMBER
+	cabin_light.light_energy = 1.6
+	cabin_light.omni_range = 7.0
+	cabin_light.position = Vector3(3.1, 1.8, 0.0)
+	root.add_child(cabin_light)
 
-	# Monumental Crystal Dragon perched on the north rim of the Black-Ice Citadel Boss Arena
-	# at scale 1.6x, looking down south over the boss fight!
-	var dragon_pos := CITADEL_CENTER + Vector3(0.0, 4.0, -(ARENA_RADIUS + 0.9))
-	var dragon := _place_glb(MODEL_CRYSTAL_DRAGON, dragon_pos, 0.0, 1.6, "CrystalDragonPerch")
-	if dragon != null:
-		dragon.rotation_degrees.x = 8.0
-	var dragon_light := OmniLight3D.new()
-	dragon_light.name = "CrystalDragonRimLight"
-	dragon_light.light_color = TRUE_ICE_CYAN
-	dragon_light.light_energy = 4.6
-	dragon_light.omni_range = 14.0
-	dragon_light.shadow_enabled = false
-	dragon_light.position = dragon_pos + Vector3(0.0, 3.2, 2.2)
-	_props_root.add_child(dragon_light)
 
+func _build_alpine_pine(pos: Vector3, sc: float) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.scale = Vector3.ONE * sc
+	_props_root.add_child(root)
+
+	var trunk := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.22
+	tm.bottom_radius = 0.36
+	tm.height = 2.4
+	tm.radial_segments = 7
+	trunk.mesh = tm
+	trunk.position = Vector3(0.0, 1.2, 0.0)
+	trunk.material_override = _mat_timber
+	root.add_child(trunk)
+
+	for tier in 4:
+		var t := float(tier)
+		var cone := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.08
+		cm.bottom_radius = 2.1 - t * 0.42
+		cm.height = 2.1 - t * 0.22
+		cm.radial_segments = 7
+		cone.mesh = cm
+		cone.position = Vector3(0.0, 2.2 + t * 1.25, 0.0)
+		cone.material_override = _mat_pine_foliage
+		root.add_child(cone)
+
+		# Snow cap resting on top of each pine bough tier
+		var cap := MeshInstance3D.new()
+		var sm := CylinderMesh.new()
+		sm.top_radius = 0.06
+		sm.bottom_radius = (2.1 - t * 0.42) * 0.86
+		sm.height = 0.55
+		sm.radial_segments = 7
+		cap.mesh = sm
+		cap.position = Vector3(0.0, 2.85 + t * 1.25, 0.0)
+		cap.material_override = _mat_snow_floor
+		root.add_child(cap)
+
+
+func _build_waypoint_cube(pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = "WaypointCube"
+	root.position = pos
+	_props_root.add_child(root)
+
+	var plinth := MeshInstance3D.new()
+	var pm := BoxMesh.new()
+	pm.size = Vector3(1.5, 0.55, 1.5)
+	plinth.mesh = pm
+	plinth.position = Vector3(0.0, 0.28, 0.0)
+	plinth.material_override = _mat_gothic_stone
+	root.add_child(plinth)
+
+	var cube := MeshInstance3D.new()
+	var cm := BoxMesh.new()
+	cm.size = Vector3(0.85, 0.85, 0.85)
+	cube.mesh = cm
+	cube.position = Vector3(0.0, 1.25, 0.0)
+	cube.rotation_degrees = Vector3(24.0, 45.0, 18.0)
+	cube.material_override = _mat_crystal
+	root.add_child(cube)
+
+	var light := OmniLight3D.new()
+	light.light_color = TRUE_ICE_CYAN
+	light.light_energy = 2.6
+	light.omni_range = 8.5
+	light.position = Vector3(0.0, 1.6, 0.0)
+	root.add_child(light)
+
+
+func _build_cyan_lantern_post(pos: Vector3, yaw_deg: float) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation_degrees.y = yaw_deg
+	_props_root.add_child(root)
+
+	var post := MeshInstance3D.new()
+	var pm := BoxMesh.new()
+	pm.size = Vector3(0.22, 3.4, 0.22)
+	post.mesh = pm
+	post.position = Vector3(0.0, 1.7, 0.0)
+	post.material_override = _mat_iron
+	root.add_child(post)
+
+	var arm := MeshInstance3D.new()
+	var am := BoxMesh.new()
+	am.size = Vector3(1.1, 0.16, 0.16)
+	arm.mesh = am
+	arm.position = Vector3(0.45, 3.25, 0.0)
+	arm.material_override = _mat_iron
+	root.add_child(arm)
+
+	var lamp := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(0.42, 0.62, 0.42)
+	lamp.mesh = lm
+	lamp.position = Vector3(0.88, 2.75, 0.0)
+	lamp.material_override = Glow.material(TRUE_ICE_CYAN, 2.8, 0.95)
+	root.add_child(lamp)
+
+	var light := OmniLight3D.new()
+	light.light_color = TRUE_ICE_CYAN
+	light.light_energy = 2.5
+	light.omni_range = 8.5
+	light.position = Vector3(0.88, 2.6, 0.0)
+	root.add_child(light)
+
+
+func _build_guardian_statue(pos: Vector3, yaw_deg: float) -> void:
+	var root := Node3D.new()
+	root.name = "BridgeGuardianStatue"
+	root.position = pos
+	root.rotation_degrees.y = yaw_deg
+	_props_root.add_child(root)
+
+	var b := LevelMeshKit.Builder.new()
+	var col := Color(0.55, 0.62, 0.68)
+	# Stepped stone plinth
+	b.add_box(Vector3(2.8, 1.2, 2.4), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.0)), col)
+	# Cloaked armored lower torso / greaves
+	b.add_box(Vector3(1.8, 2.6, 1.5), Transform3D(Basis.IDENTITY, Vector3(0.0, 2.5, 0.0)), col)
+	# Broad chest & heavy pauldrons
+	b.add_box(Vector3(2.2, 1.6, 1.3), Transform3D(Basis.IDENTITY, Vector3(0.0, 4.4, 0.0)), col)
+	for s: float in [-1.0, 1.0]:
+		b.add_box(Vector3(0.75, 0.95, 1.1), Transform3D(Basis(Vector3.BACK, s * 0.22), Vector3(s * 1.25, 4.85, 0.0)), col)
+	# Horned warrior helm
+	b.add_cylinder(0.46, 0.56, 1.05, Transform3D(Basis.IDENTITY, Vector3(0.0, 5.7, 0.0)), col, 8)
+	for s: float in [-1.0, 1.0]:
+		b.add_cylinder(0.05, 0.16, 0.95, Transform3D(Basis(Vector3.BACK, -s * 0.72), Vector3(s * 0.62, 6.15, 0.0)), col, 6)
+	# Planted greatsword held vertically in front of the guardian
+	b.add_box(Vector3(0.28, 3.2, 0.14), Transform3D(Basis.IDENTITY, Vector3(0.0, 2.8, 0.92)), col)
+	b.add_box(Vector3(1.35, 0.24, 0.24), Transform3D(Basis.IDENTITY, Vector3(0.0, 4.2, 0.92)), col)
+
+	var mi := MeshInstance3D.new()
+	mi.mesh = b.commit()
+	mi.material_override = _mat_statue
+	root.add_child(mi)
+
+
+func _build_iron_chain(a: Vector3, b: Vector3, sag: float) -> void:
+	var segs := 14
+	for i in segs:
+		var t0 := float(i) / segs
+		var t1 := float(i + 1) / segs
+		var p0 := a.lerp(b, t0) - Vector3(0.0, sin(PI * t0) * sag, 0.0)
+		var p1 := a.lerp(b, t1) - Vector3(0.0, sin(PI * t1) * sag, 0.0)
+		var mid := (p0 + p1) * 0.5
+		var d := p1 - p0
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.22, 0.22, d.length() + 0.12)
+		mi.mesh = bm
+		mi.position = mid
+		mi.look_at_from_position(mid, p1, Vector3.UP)
+		mi.material_override = _mat_iron
+		_props_root.add_child(mi)
+
+
+func _mountain_peak(pos: Vector3, width: float, height: float, depth: float, seed_val: int) -> void:
+	var b := LevelMeshKit.Builder.new()
+	var col := Color(0.6, 0.68, 0.74)
+	# Main jagged alpine spire + two flanking crag shoulders
+	b.add_cylinder(0.6, width * 0.52, height, Transform3D(Basis(Vector3.UP, float(seed_val) * 0.7), Vector3(0.0, height * 0.5, 0.0)), col, 5)
+	b.add_cylinder(0.4, width * 0.36, height * 0.72, Transform3D(Basis(Vector3.UP, float(seed_val) * 1.3), Vector3(-width * 0.34, height * 0.36, depth * 0.18)), col, 5)
+	b.add_cylinder(0.4, width * 0.34, height * 0.64, Transform3D(Basis(Vector3.UP, float(seed_val) * 2.1), Vector3(width * 0.36, height * 0.32, -depth * 0.12)), col, 5)
+	var mi := MeshInstance3D.new()
+	mi.mesh = b.commit()
+	mi.position = pos
+	mi.material_override = _mat_cliff_rock
+	add_child(mi)
+
+
+# --- Braziers & GLB Props ----------------------------------------------------------
 
 func _place_glb(
 	path: String,
@@ -758,66 +1169,97 @@ func _place_glb(
 	return inst
 
 
-func _place_cyan_brazier(pos: Vector3, idx: int) -> void:
-	_place_glb(MODEL_BRAZIER, pos, float(idx) * 37.0, 1.0, "FrostBrazier_%02d" % idx, true, 0.5)
+func _place_warm_brazier(pos: Vector3, idx: int) -> void:
+	_place_glb(MODEL_BRAZIER, pos, float(idx) * 37.0, 1.0, "WarmBrazier_%02d" % idx, true, 0.5)
 
+	var flame_mat := FxKit.shader_material(FLAME_SHADER, {
+		"outer_color": WARM_FIRE_AMBER,
+		"core_color": WARM_FIRE_CORE,
+		"energy": 2.8,
+		"seed": float(idx) * 2.3 + 0.5,
+	})
+	var flame := MeshInstance3D.new()
+	var fm := QuadMesh.new()
+	fm.size = Vector2(0.95, 1.45)
+	flame.mesh = fm
+	flame.position = pos + Vector3(0.0, 1.62, 0.0)
+	flame.material_override = flame_mat
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_props_root.add_child(flame)
+
+	var light := OmniLight3D.new()
+	light.light_color = WARM_FIRE_AMBER
+	light.light_energy = 3.4
+	light.omni_range = 10.5
+	light.shadow_enabled = false
+	light.position = pos + Vector3(0.0, 2.0, 0.0)
+	_props_root.add_child(light)
+
+
+func _place_cyan_brazier(pos: Vector3, idx: int) -> void:
+	_place_glb(MODEL_BRAZIER, pos, float(idx) * 37.0, 1.0, "CyanBrazier_%02d" % idx, true, 0.5)
+	_place_cyan_flame_only(pos + Vector3(0.0, 1.48, 0.0), idx)
+
+
+func _place_cyan_flame_only(pos: Vector3, idx: int) -> void:
 	var flame_mat := FxKit.shader_material(FLAME_SHADER, {
 		"outer_color": FROST_GLOW,
 		"core_color": FROST_WHITE,
+		"energy": 2.6,
 		"seed": float(idx) * 1.9 + 0.7,
 	})
 	var flame := MeshInstance3D.new()
 	var fm := QuadMesh.new()
-	fm.size = Vector2(0.75, 1.25)
+	fm.size = Vector2(0.90, 1.40)
 	flame.mesh = fm
-	flame.position = pos + Vector3(0.0, 1.48, 0.0)
+	flame.position = pos + Vector3(0.0, 0.14, 0.0)
 	flame.material_override = flame_mat
 	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_props_root.add_child(flame)
 
 	var light := OmniLight3D.new()
 	light.light_color = TRUE_ICE_CYAN
-	light.light_energy = 2.4
-	light.omni_range = 8.5
+	light.light_energy = 2.6
+	light.omni_range = 9.5
 	light.shadow_enabled = false
-	light.position = pos + Vector3(0.0, 1.9, 0.0)
+	light.position = pos + Vector3(0.0, 0.5, 0.0)
 	_props_root.add_child(light)
 
 
-# --- Blizzard Snow Particles -------------------------------------------------------
+# --- Falling Alpine Snow Particles -------------------------------------------------
 
 func _build_blizzard_snow() -> void:
 	var snow := GPUParticles3D.new()
-	snow.name = "BlizzardSnow"
-	snow.amount = 900
-	snow.lifetime = 5.5
+	snow.name = "AlpineSnowfall"
+	snow.amount = 950
+	snow.lifetime = 6.0
 	snow.preprocess = 3.0
 	snow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	snow.visibility_aabb = AABB(Vector3(-72.0, -16.0, -28.0), Vector3(144.0, 32.0, 56.0))
+	snow.visibility_aabb = AABB(Vector3(-80.0, -16.0, -40.0), Vector3(160.0, 32.0, 80.0))
 
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(64.0, 1.5, 22.0)
-	pm.direction = Vector3(-0.48, -1.0, 0.22).normalized()
-	pm.spread = 18.0
-	pm.initial_velocity_min = 3.2
-	pm.initial_velocity_max = 6.0
-	pm.gravity = Vector3(-1.2, -1.6, 0.4)
-	pm.scale_min = 0.65
-	pm.scale_max = 1.45
+	pm.emission_box_extents = Vector3(68.0, 1.5, 34.0)
+	pm.direction = Vector3(-0.35, -1.0, 0.18).normalized()
+	pm.spread = 16.0
+	pm.initial_velocity_min = 2.6
+	pm.initial_velocity_max = 5.0
+	pm.gravity = Vector3(-0.8, -1.2, 0.3)
+	pm.scale_min = 0.6
+	pm.scale_max = 1.35
 
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(FROST_WHITE.r, FROST_WHITE.g, FROST_WHITE.b, 0.0))
-	ramp.add_point(0.18, Color(FROST_WHITE.r, FROST_WHITE.g, FROST_WHITE.b, 0.85))
-	ramp.add_point(0.80, Color(TRUE_ICE_CYAN.r, TRUE_ICE_CYAN.g, TRUE_ICE_CYAN.b, 0.72))
-	ramp.set_color(1, Color(TRUE_ICE_CYAN.r, TRUE_ICE_CYAN.g, TRUE_ICE_CYAN.b, 0.0))
+	ramp.add_point(0.20, Color(FROST_WHITE.r, FROST_WHITE.g, FROST_WHITE.b, 0.72))
+	ramp.add_point(0.80, Color(0.76, 0.85, 0.94, 0.55))
+	ramp.set_color(1, Color(0.76, 0.85, 0.94, 0.0))
 	var grad_tex := GradientTexture1D.new()
 	grad_tex.gradient = ramp
 	pm.color_ramp = grad_tex
 	snow.process_material = pm
 
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.14, 0.14)
+	quad.size = Vector2(0.13, 0.13)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -868,19 +1310,33 @@ func _mesh(mesh: Mesh, mat: Material) -> MeshInstance3D:
 
 func _platform_rect(center: Vector3, size: Vector2, floor_mat: Material) -> void:
 	_block(Vector3(center.x, -0.3, center.z), Vector3(size.x, 0.6, size.y), 0.0, floor_mat, false)
-	_block(Vector3(center.x, -4.1, center.z), Vector3(size.x - 1.2, 7.0, size.y - 1.2), 0.0, _mat_glacial_cliff, false)
+	_block(Vector3(center.x, -4.6, center.z), Vector3(size.x - 1.2, 8.0, size.y - 1.2), 0.0, _mat_cliff_rock, false)
 
 
-func _glacial_wall(a: Vector3, b: Vector3, height: float, seed_val: int) -> void:
-	var d := b - a
-	var length := d.length()
-	var count := maxi(1, int(round(length / 2.0)))
-	var yaw := rad_to_deg(atan2(-d.z, d.x))
-	for i in count:
-		var t := (i + 0.5) / count
-		var jag := 0.5 + 0.5 * sin(float(i) * 2.5 + float(seed_val) * 1.7)
-		var h := height * (0.76 + 0.24 * jag)
-		_block(a + d * t + Vector3(0.0, h * 0.5, 0.0), Vector3(length / count + 0.04, h, 1.25), yaw, _mat_glacial_wall, false)
+func _platform_cylinder(center: Vector3, radius: float, floor_mat: Material) -> void:
+	var disc := MeshInstance3D.new()
+	var dm := CylinderMesh.new()
+	dm.top_radius = radius
+	dm.bottom_radius = radius
+	dm.height = 0.6
+	dm.radial_segments = 36
+	dm.rings = 1
+	disc.mesh = dm
+	disc.position = center + Vector3(0.0, -0.3, 0.0)
+	disc.material_override = floor_mat
+	add_child(disc)
+
+	var skirt := MeshInstance3D.new()
+	var sm := CylinderMesh.new()
+	sm.top_radius = radius - 0.35
+	sm.bottom_radius = maxf(radius - 3.2, 1.5)
+	sm.height = 8.4
+	sm.radial_segments = 24
+	sm.rings = 1
+	skirt.mesh = sm
+	skirt.position = center + Vector3(0.0, -4.8, 0.0)
+	skirt.material_override = _mat_cliff_rock
+	add_child(skirt)
 
 
 func _glacial_arch(pos: Vector3, deg: float, width: float, height: float) -> void:
@@ -905,13 +1361,12 @@ func _glacial_arch(pos: Vector3, deg: float, width: float, height: float) -> voi
 	var node := MeshInstance3D.new()
 	node.name = "GlacialArch_%d" % int(deg)
 	node.mesh = b.commit()
-	node.material_override = _mat_glacial_wall
+	node.material_override = _mat_gothic_stone
 	node.position = pos
 	node.rotation.y = deg_to_rad(-deg)
 	add_child(node)
 
 
-## Jagged translucent True-Ice crystal spire cluster.
 func _ice_spire_cluster(pos: Vector3, cluster_scale: float, seed_val: int) -> void:
 	var b := LevelMeshKit.Builder.new()
 	var specs := [

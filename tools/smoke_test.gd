@@ -76,6 +76,7 @@ func _ready() -> void:
 	await _run_step("shadow soldiers leave with their summoner", _test_soldiers_leave_on_death)
 	await _run_step("hollow abyss run waves", _test_hollow_abyss_run)
 	await _run_step("blossom pond rim and model checks", _test_blossom_pond_and_models)
+	await _run_step("veyrath blood meter and epic/boss trophies", _test_blood_trophies)
 	_finish()
 
 
@@ -372,8 +373,8 @@ func _test_blood_sacrifice() -> void:
 	await _physics_frames(20)
 	_check(_player.health.current > hp_mid, "lifesteal should heal on hit (%.2f -> %.2f)" % [hp_mid, _player.health.current])
 	var saved := _player.health.current
-	_player.health.current = 1.0
-	_check(_player.caster.missing_cost(0) == "Not enough health", "%s should be refused at 1 health" % pact.display_name)
+	_player.health.current = _player.health.max_health * 0.08
+	_check(_player.caster.missing_cost(0) == "Health below 10%", "%s should be refused below 10%% health (got '%s')" % [pact.display_name, _player.caster.missing_cost(0)])
 	_player.health.current = saved
 
 
@@ -776,7 +777,7 @@ func _test_soldiers_leave_on_death() -> bool:
 		var allies := _allies(main)
 		await _physics_frames(45)
 		_check(allies.size() == 2 and not allies.any(func(a: SummonedAlly) -> bool: return a.is_leaving()), "2 wolves should be out and fighting before she falls (%s)" % _describe(allies))
-		Hits.deal(player, DamageInfo.new(999.0))
+		Hits.deal(player, DamageInfo.new(player.health.max_health + 100.0))
 		await _physics_frames(1)
 		_check(player.state == Player.State.DEAD and allies.all(func(a: SummonedAlly) -> bool: return a.is_leaving()), "her allies should start to leave on the physics frame after she falls")
 	main.queue_free()
@@ -966,7 +967,7 @@ func _test_enemy_framework_and_death() -> bool:
 
 	var player_died := [false]
 	player.died.connect(func() -> void: player_died[0] = true)
-	Hits.deal(player, DamageInfo.new(999.0))
+	Hits.deal(player, DamageInfo.new(player.health.max_health + 100.0))
 	await _physics_frames(3)
 	_check(player_died[0] and player.state == Player.State.DEAD, "fatal damage should put player in State.DEAD and emit Player.died")
 
@@ -1036,6 +1037,134 @@ func _test_blossom_pond_and_models() -> bool:
 	Input.action_release(&"move_right")
 	var dist := Vector2(player.global_position.x, player.global_position.z).length()
 	_check(dist <= BlossomPond.POND_RADIUS + 0.6, "BlossomPond rim wall should keep the player inside the arena (at %.2f m, radius %.2f m)" % [dist, BlossomPond.POND_RADIUS])
+	main.queue_free()
+	await _physics_frames(3)
+	return true
+
+
+func _test_blood_trophies() -> bool:
+	print("-- veyrath blood meter & epic/boss trophies --")
+	GameState.clear_trophies()
+	GameState.select(&"shadow")
+	var main: Node3D = load("res://game/main.tscn").instantiate()
+	add_child(main)
+	await _physics_frames(5)
+	var player: Player = main.player
+	_check(player.blood != null and is_equal_approx(player.blood.max_mana, 100.0) and is_equal_approx(player.blood.current, 0.0),
+		"Veyrath should start with a 0/100 Blood meter")
+
+	# 1. Killing a T1 Normal enemy must NOT leave a SoulEssence.
+	var jugg := HollowAbyssRoster.make_juggernaut()
+	var t1 := Enemy.from_archetype(jugg, EnemyArchetype.TIER_NORMAL, player)
+	main.add_child(t1)
+	t1.global_position = Vector3(0.0, 0.0, 2.0)
+	await _physics_frames(2)
+	Hits.deal(t1, DamageInfo.new(999.0, Vector3.ZERO, player))
+	await _physics_frames(3)
+	_check(SoulEssence.find_nearest(get_tree(), Vector3(0.0, 0.0, 2.0), 5.0) == null,
+		"T1 Normal enemy death should NOT spawn a SoulEssence")
+	_check(player.blood.current > 0.0, "slaying an enemy should fill Veyrath's Blood meter (now %.1f)" % player.blood.current)
+
+	# 2. Killing a T2 Epic enemy DOES spawn a SoulEssence; holding Q absorbs it.
+	var t2 := Enemy.from_archetype(jugg, EnemyArchetype.TIER_EPIC, player)
+	main.add_child(t2)
+	t2.global_position = Vector3(0.0, 0.0, 2.2)
+	player.global_position = Vector3(0.0, 0.0, 0.5)
+	await _physics_frames(2)
+	Hits.deal(t2, DamageInfo.new(999.0, Vector3.ZERO, player))
+	await _physics_frames(3)
+	var epic_soul := SoulEssence.find_nearest(get_tree(), player.global_position, 5.0)
+	_check(epic_soul != null and epic_soul.entry.tier == EnemyArchetype.TIER_EPIC,
+		"T2 Epic enemy death should spawn a SoulEssence")
+
+	var absorbed_list: Array[TrophyEntry] = []
+	player.trophy_absorbed.connect(func(e: TrophyEntry) -> void: absorbed_list.append(e))
+	Input.action_press(&"spell_2")
+	await _physics_frames(46) # > 0.65 s absorb hold
+	Input.action_release(&"spell_2")
+	await _physics_frames(3)
+	_check(absorbed_list.size() == 1 and GameState.absorbed_trophies.size() == 1 and GameState.get_equipped_trophy() != null,
+		"holding Q near T2 Epic essence should absorb and equip it as a Blood Trophy")
+
+	# 3. Killing a Final Boss spawns a Boss SoulEssence; absorbing adds a 2nd trophy & we can equip it.
+	var boss_data := HollowAbyssRoster.make_hollow_sovereign()
+	var boss := Enemy.from_boss(boss_data, player)
+	main.add_child(boss)
+	boss.global_position = Vector3(0.0, 0.0, 2.2)
+	await _physics_frames(2)
+	Hits.deal(boss, DamageInfo.new(999.0, Vector3.ZERO, player))
+	await _physics_frames(3)
+	var boss_soul := SoulEssence.find_nearest(get_tree(), player.global_position, 5.0)
+	_check(boss_soul != null and boss_soul.entry.is_final_boss, "Boss death should spawn a Boss SoulEssence")
+	Input.action_press(&"spell_2")
+	await _physics_frames(46)
+	Input.action_release(&"spell_2")
+	await _physics_frames(3)
+	_check(GameState.absorbed_trophies.size() == 2, "absorbing a Boss should keep both trophies in GameState (has %d)" % GameState.absorbed_trophies.size())
+	GameState.equip_trophy(boss_data.id)
+	_check(GameState.get_equipped_trophy().id == boss_data.id, "equip_trophy should select the Boss trophy for Blood Summon")
+
+	# 4. Fill Blood to 100%, hold Q for 1.5 s -> summons the equipped Boss & resets Blood to 0.
+	player.blood.gain(100.0)
+	var summoned_list: Array[TrophyEntry] = []
+	player.trophy_summoned.connect(func(e: TrophyEntry) -> void: summoned_list.append(e))
+	Input.action_press(&"spell_2")
+	await _physics_frames(100) # > 1.5 s hold at 60 fps
+	Input.action_release(&"spell_2")
+	await _physics_frames(4)
+	var allies := _allies(main)
+	_check(summoned_list.size() == 1 and summoned_list[0].id == boss_data.id,
+		"holding Q for 1.5 s at full Blood should summon the equipped Boss trophy")
+	_check(is_equal_approx(player.blood.current, 0.0),
+		"Blood Summon should reset the Blood meter to 0 (is %.1f)" % player.blood.current)
+	_check(allies.any(func(a: SummonedAlly) -> bool: return a.display_name == boss_data.display_name),
+		"the summoned Boss trophy should spawn in the room as a SummonedAlly")
+
+	for a in allies:
+		a.dismiss()
+
+	# 5. DimensionalRift gentle pull & swallow when directly on top of a non-boss enemy.
+	var pull_enemy := Enemy.from_archetype(jugg, EnemyArchetype.TIER_NORMAL, player)
+	var swallow_enemy := Enemy.from_archetype(jugg, EnemyArchetype.TIER_NORMAL, player)
+	main.add_child(pull_enemy)
+	main.add_child(swallow_enemy)
+	var rift_pos := Vector3(4.0, 0.0, 4.0)
+	pull_enemy.global_position = rift_pos + Vector3(1.8, 0.0, 0.0)
+	swallow_enemy.global_position = rift_pos + Vector3(0.2, 0.0, 0.0)
+	await _physics_frames(2)
+	var start_pull_dist := Vector2(pull_enemy.global_position.x - rift_pos.x, pull_enemy.global_position.z - rift_pos.z).length()
+	var rift := DimensionalRift.spawn(main, rift_pos, Vector3.FORWARD, 3.6, 1.5)
+	await _physics_frames(40) # ~0.66 s: enough for 0.20 s suction_delay + pull + 0.26 s swallow vanish
+	var end_pull_dist := Vector2(pull_enemy.global_position.x - rift_pos.x, pull_enemy.global_position.z - rift_pos.z).length() if is_instance_valid(pull_enemy) else 0.0
+	_check(end_pull_dist < start_pull_dist - 0.1, "DimensionalRift should gently pull nearby enemies inward (%.2f -> %.2f m)" % [start_pull_dist, end_pull_dist])
+	_check(not is_instance_valid(swallow_enemy) or swallow_enemy.is_queued_for_deletion() or not swallow_enemy.visible,
+		"DimensionalRift directly on top of a non-boss enemy should suck them in and make them disappear")
+	if is_instance_valid(rift):
+		rift.queue_free()
+
+	# 6. Crimson Slashes (slot 3): 5-15% HP cost by charge, blocked below 10% HP, refunds spent HP + 10-30% on hit.
+	var cs_slot := 3
+	var cs_dummy: TrainingDummy = null
+	for child in main.get_children():
+		if child is TrainingDummy:
+			cs_dummy = child as TrainingDummy
+			break
+	player.health.current = player.health.max_health * 0.08
+	_check(player.caster.missing_cost(cs_slot) == "Health below 10%", "Crimson Slashes should be refused below 10%% HP (got '%s')" % player.caster.missing_cost(cs_slot))
+	# Full charge (1.0) aimed at a dummy: spends 15% max HP and refunds +30% bonus on hit!
+	var cs_start_hp := player.health.max_health * 0.65
+	player.health.current = cs_start_hp
+	player.global_position = Vector3(cs_dummy.global_position.x - 3.0, 0.0, cs_dummy.global_position.z)
+	player.facing = Vector3.RIGHT
+	await _physics_frames(2)
+	var ok_cs := player.caster.release(cs_slot, player.global_position + Vector3.UP, Vector3.RIGHT, main, 1.0)
+	_check(ok_cs, "Crimson Slashes at 65%% HP should fire")
+	await _physics_frames(18)
+	var expected_hp := cs_start_hp - (player.health.max_health * 0.15) + (player.health.max_health * 0.15) * 1.30
+	_check(is_equal_approx(player.health.current, expected_hp),
+		"full-charge Crimson Slashes hit should spend 15%% max HP and refund +30%% bonus (%.1f -> %.2f, got %.2f)" % [cs_start_hp, expected_hp, player.health.current])
+
+	GameState.clear_trophies()
 	main.queue_free()
 	await _physics_frames(3)
 	return true

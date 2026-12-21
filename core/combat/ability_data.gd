@@ -10,8 +10,16 @@ extends Resource
 
 @export_group("Cost")
 @export var mana_cost: float = 0.0
-## Share of your CURRENT health it costs (0.1 = 10%). Never enough to kill you.
+## Share of health it costs at 0% charge (0.05 = 5%). Never enough to kill you.
 @export_range(0.0, 0.9) var health_cost_fraction: float = 0.0
+## Share of max health it costs at 100% hold charge (0.15 = 15%). 0 = flat health_cost_fraction.
+@export_range(0.0, 0.9) var health_cost_max_fraction: float = 0.0
+## Minimum fraction of max health required to cast (0.10 = cannot cast below 10% HP).
+@export_range(0.0, 0.9) var min_health_fraction_to_cast: float = 0.0
+## When true, landing at least one hit refunds the HP spent plus hit_heal_bonus_min..max extra.
+@export var refund_health_on_hit: bool = false
+@export_range(0.0, 2.0) var hit_heal_bonus_min: float = 0.10
+@export_range(0.0, 2.0) var hit_heal_bonus_max: float = 0.30
 ## Ultimate gauge it needs and spends (100 = a full gauge). Its own hits don't refill it.
 @export var gauge_cost: float = 0.0
 @export var cooldown: float = 1.0
@@ -26,6 +34,10 @@ extends Resource
 ## Lunge this far forward after charging. It goes off at the end, or on contact.
 @export var lunge_distance: float = 0.0
 @export var lunge_time: float = 0.15
+## Distance pushed backward by recoil when the ability fires (0 = none). Scales with hold charge.
+@export var recoil_distance: float = 0.0
+## Extra recoil multiplier at full hold charge (0.65 = 1.65x recoil at 100% charge).
+@export var recoil_charge_bonus: float = 0.65
 ## Real-time seconds of slow motion as it starts charging (0 = none). Ultimates open with one.
 @export var opening_slow_motion: float = 0.0
 ## Game speed during that opening beat (0.1 = a tenth of normal speed).

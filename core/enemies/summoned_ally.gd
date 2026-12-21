@@ -21,6 +21,7 @@ const LEAVE_DELAY := 0.15
 const LEAVE_TIME := 0.6
 const RETARGET_INTERVAL := 0.2
 const EYE_SIZE := 0.045
+const SHADOW_SOLDIER_SHADER := preload("res://core/feel/shaders/shadow_soldier.gdshader")
 
 var data: SummonData
 var look: BodyLook
@@ -273,19 +274,77 @@ func _add_part(mesh: Mesh, pos: Vector3, rot: Vector3) -> void:
 	_trot_root.add_child(part)
 
 
-## Every mesh becomes the shadow silhouette, then the eyes go on.
+## Every mesh becomes the universal black-body + purple anime flame & lightning silhouette,
+## plus rising shadow-flame particles and glowing eyes. Works on any 3D mob model.
 func _dress_as_shade() -> void:
-	# A thin rim only: from the top-down camera a wide one covers the whole body.
-	_material = Toon.glowing(data.ink_color, data.rim_color, 0.0, data.rim_color)
-	_material.set_shader_parameter("rim_strength", 0.75)
-	_material.set_shader_parameter("rim_width", 0.2)
+	_material = ShaderMaterial.new()
+	_material.shader = SHADOW_SOLDIER_SHADER
+	_material.set_shader_parameter("ink_color", Color(0.02, 0.008, 0.045, 1.0))
+	_material.set_shader_parameter("deep_purple", Color(0.24, 0.05, 0.56, 1.0))
+	_material.set_shader_parameter("flame_purple", Color(0.64, 0.20, 1.0, 1.0))
+	_material.set_shader_parameter("lavender_glow", Color(0.88, 0.68, 1.0, 1.0))
+	_material.set_shader_parameter("lightning_hot", Color(1.0, 0.94, 1.0, 1.0))
 	for mesh in _meshes_in(_visual):
 		mesh.material_override = _material
+	_add_shadow_flame_aura()
 	_add_eyes()
 
 
+func _add_shadow_flame_aura() -> void:
+	var h := maxf(look.scaled_height(), 0.8)
+	var r := maxf(look.scaled_radius(), 0.35)
+	var aura := GPUParticles3D.new()
+	aura.name = "ShadowFlameAura"
+	aura.amount = 14
+	aura.lifetime = 0.65
+	aura.position = Vector3(0.0, h * 0.52, 0.0)
+	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pmat := ParticleProcessMaterial.new()
+	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pmat.emission_box_extents = Vector3(r * 0.75, h * 0.42, r * 0.75)
+	pmat.direction = Vector3(0.0, 1.0, 0.0)
+	pmat.spread = 22.0
+	pmat.initial_velocity_min = 0.9
+	pmat.initial_velocity_max = 2.0
+	pmat.gravity = Vector3(0.0, 1.1, 0.0)
+	pmat.scale_min = 0.12 * clampf(h / 1.8, 0.6, 1.6)
+	pmat.scale_max = 0.24 * clampf(h / 1.8, 0.6, 1.6)
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.35, 0.75, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.74, 0.36, 1.0, 0.48),
+		Color(0.48, 0.12, 0.88, 0.38),
+		Color(0.14, 0.02, 0.32, 0.22),
+		Color(0.02, 0.005, 0.05, 0.0),
+	])
+	var gtex := GradientTexture1D.new()
+	gtex.gradient = grad
+	pmat.color_ramp = gtex
+	aura.process_material = pmat
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.45, 0.72)
+	var smat := StandardMaterial3D.new()
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	smat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	smat.vertex_color_use_as_albedo = true
+	smat.albedo_texture = FxKit.soft_dot()
+	quad.material = smat
+	aura.draw_pass_1 = quad
+	_visual.add_child(aura)
+
+	var glow_light := OmniLight3D.new()
+	glow_light.light_color = Color(0.68, 0.24, 1.0)
+	glow_light.light_energy = 1.4
+	glow_light.omni_range = maxf(h * 2.2, 3.2)
+	glow_light.shadow_enabled = false
+	glow_light.position = Vector3(0.0, h * 0.7, 0.0)
+	_visual.add_child(glow_light)
+
+
 func _add_eyes() -> void:
-	var eye_mat := Glow.material(data.eye_color, 4.0)
+	var eye_mat := Glow.material(Color(0.95, 0.80, 1.0), 4.5)
 	if not _eye_spots.is_empty():
 		for spot in _eye_spots:
 			_add_eye(_trot_root, spot, EYE_SIZE * look.model_scale, eye_mat)

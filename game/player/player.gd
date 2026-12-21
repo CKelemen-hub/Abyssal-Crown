@@ -10,6 +10,14 @@ signal cast_failed(slot: int, reason: String)
 ## The ultimate gauge changed (0 to max_value). Also emitted once right after the
 ## player is ready, so a display bound in the same frame starts with the right value.
 signal ultimate_changed(current: float, max_value: float)
+## Blood meter changed (Veyrath: fills in combat, spent on 1.5 s hold-Q Epic/Boss summon).
+signal blood_changed(current: float, max_value: float)
+## Progress of a Q-hold action (absorbing a slain Epic/Boss essence or charging a Blood Summon).
+signal blood_hold_changed(active: bool, progress: float, label: String)
+## Emitted when Veyrath absorbs a slain T2 Epic or Boss trophy.
+signal trophy_absorbed(entry: TrophyEntry)
+## Emitted when Veyrath summons his equipped Epic/Boss trophy at full Blood.
+signal trophy_summoned(entry: TrophyEntry)
 ## Every hit this player lands, from any source. Hits.deal() emits it.
 signal damage_dealt(target: Node, info: DamageInfo)
 ## Emitted when the player's health reaches 0.
@@ -21,11 +29,12 @@ enum State { MOVE, ATTACK, DASH, CAST, HELD, DEAD }
 const GRAVITY := 30.0
 ## Global base attack speed multiplier (0.5 = half swing speed / 2x duration per attack).
 const BASE_ATTACK_SPEED := 0.5
-const ABILITY_ACTIONS := ["spell_1", "spell_2"]
+const ABILITY_ACTIONS := ["spell_1", "spell_2", "spell_3", "spell_4"]
 const ULTIMATE_ACTION := "ultimate"
 ## Ability hits within this long of using the ability get the full freeze-frame;
 ## later ones (vortex ticks, far-flying bolts) only shake the camera a little.
 const IMPACT_WINDOW_MSEC := 600
+const ABSORB_HOLD_TIME := 0.65
 
 @export var champion: ChampionData
 @export var acceleration: float = 70.0
@@ -37,6 +46,8 @@ var health: Health
 var mana: Mana
 ## Stacking charges such as Wind Charge. Null if the champion has none.
 var charges: Mana
+## Secondary Blood meter (Veyrath). Null if champion.has_blood_meter is false.
+var blood: Mana
 ## Fills by dealing and taking damage; the ultimate spends it. Null without an ultimate.
 var ultimate_gauge: Mana
 ## The ultimate's slot in `caster` (-1 without one). Slots below it are champion.abilities.
@@ -78,12 +89,25 @@ var _release_time := 0.0
 var _last_release_msec := 0
 var _lunging := false
 var _lunge_left := 0.0
+var _recoil_left := 0.0
+var _recoil_duration := 0.36
+var _recoil_peak_speed := 0.0
+var _recoil_dir := Vector3.ZERO
+## Skill-tree upgrade (Instant Vortex): dashing while channeling Phantom Vortex Impact
+## carries the sphere through the dash and detonates the 100% full-charge vortex on arrival.
+var _pending_instant_vortex_slot := -1
 var _aim_with_mouse := true
 var _held_last_position := Vector3.ZERO
 ## Plays the champion's Stitch effects (combo swings, dash, ability visuals).
 var _vfx: ChampionVfx
 var _aim_indicator: AimIndicator
 var _charge_ratio := 0.0
+var _nearby_essence: SoulEssence
+var _absorb_hold_time := 0.0
+var _blood_summon_holding := false
+var _blood_hold_time := 0.0
+var _q_hold_consumed := false
+var _blood_hold_ui_active := false
 
 
 func _ready() -> void:
@@ -109,6 +133,16 @@ func _ready() -> void:
 		charges.regen_per_second = 0.0
 		charges.start_full = false
 		add_child(charges)
+
+	if champion.has_blood_meter:
+		blood = Mana.new()
+		blood.name = "Blood"
+		blood.max_mana = champion.blood_max
+		blood.regen_per_second = 0.0
+		blood.start_full = false
+		add_child(blood)
+		blood.changed.connect(func(current: float, max_value: float) -> void: blood_changed.emit(current, max_value))
+		blood_changed.emit.call_deferred(blood.current, blood.max_mana)
 
 	_build_ultimate_gauge()
 
@@ -181,6 +215,7 @@ func _physics_process(delta: float) -> void:
 	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
 	_dash_buffer = maxf(_dash_buffer - delta, 0.0)
 	_spell_buffer = maxf(_spell_buffer - delta, 0.0)
+	_process_blood_and_essence(delta)
 	_read_buttons()
 
 	if _katana_stance_left > 0.0:
@@ -231,6 +266,8 @@ func _read_buttons() -> void:
 		_dash_buffer = input_buffer_time
 	for slot in mini(champion.abilities.size(), ABILITY_ACTIONS.size()):
 		if Input.is_action_just_pressed(ABILITY_ACTIONS[slot]):
+			if slot == 1 and _intercept_q_press():
+				continue
 			_spell_buffer = input_buffer_time
 			_spell_buffer_slot = slot
 	if ultimate_slot >= 0 and Input.is_action_just_pressed(ULTIMATE_ACTION):
@@ -305,13 +342,14 @@ func _start_attack(move_dir: Vector3) -> void:
 	var speed := _attack_speed()
 	if _time_since_attack > weapon.combo_reset_time / speed:
 		_combo_index = 0
+	var step_idx := _combo_index
 	_attack_step = weapon.combo[_combo_index]
 	_combo_index = (_combo_index + 1) % weapon.combo.size()
 	_face(_get_aim_direction(move_dir))
 	state = State.ATTACK
 	_state_time = 0.0
 	_attack_hit_done = false
-	body.play_attack(_attack_step, speed)
+	body.play_attack(_attack_step, speed, step_idx)
 
 
 func _process_attack(delta: float) -> void:
@@ -419,10 +457,13 @@ func _try_start_cast(move_dir: Vector3) -> bool:
 	_cast_slot = slot
 	_cast_released = false
 	_lunging = false
+	_recoil_left = 0.0
 	_charge_ratio = 0.0
 	_face(aim)
 	state = State.CAST
 	_state_time = 0.0
+	if ability.cast_move_factor <= 0.0:
+		_set_horizontal_velocity(Vector3.ZERO)
 	body.rest()
 	body.show_charge(ability.color, 0.0)
 	body.begin_pose(ability.cast_pose, ability.cast_time, get_parent())
@@ -487,7 +528,23 @@ func _process_cast(delta: float) -> void:
 		_process_lunge(delta, ability)
 		return
 
-	_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * champion.move_speed * ability.cast_move_factor, acceleration * delta))
+	if _recoil_left > 0.0:
+		_recoil_left = maxf(_recoil_left - delta, 0.0)
+		var t := _recoil_left / maxf(_recoil_duration, 0.01)
+		_set_horizontal_velocity(_recoil_dir * (_recoil_peak_speed * t))
+	elif ability.cast_move_factor <= 0.0:
+		_set_horizontal_velocity(Vector3.ZERO)
+	else:
+		_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * champion.move_speed * ability.cast_move_factor, acceleration * delta))
+
+	# Check Dash BEFORE lunge/release so E + Space ("Instant Vortex") triggers reliably at any point during channel!
+	if _can_dash():
+		if not _cast_released and ability.cast_pose == &"phantom_vortex":
+			_pending_instant_vortex_slot = _cast_slot
+		body.hide_charge()
+		_hide_aim_indicator()
+		_start_dash(move_dir)
+		return
 
 	if not _cast_released:
 		# Allow continuous mouse aiming while charging so the cyan indicator tracks the cursor.
@@ -513,12 +570,6 @@ func _process_cast(delta: float) -> void:
 			if state != State.CAST:
 				return # An effect took over (HELD).
 
-	# Dashing cancels the charge (nothing is paid if it hadn't gone off yet).
-	if _can_dash():
-		body.hide_charge()
-		_hide_aim_indicator()
-		_start_dash(move_dir)
-		return
 	if not _cast_released:
 		return
 	var since_release := _state_time - _release_time
@@ -543,6 +594,8 @@ func _process_lunge(delta: float, ability: AbilityData) -> void:
 	body.show_charge(ability.color, 1.0)
 	if _can_dash():
 		_lunging = false
+		if ability.cast_pose == &"phantom_vortex":
+			_pending_instant_vortex_slot = _cast_slot
 		body.hide_charge()
 		_start_dash(_get_move_input())
 		return
@@ -573,6 +626,19 @@ func _release_cast() -> void:
 			Sfx.play(self, storm_sfx, -5.0)
 		else:
 			Sfx.play(self, "res://assets/audio/sfx/dark_cast.wav", -5.0)
+		var fired := caster.abilities[_cast_slot]
+		if fired != null and fired.recoil_distance > 0.0:
+			var recoil_dist := fired.recoil_distance * (1.0 + _charge_ratio * fired.recoil_charge_bonus)
+			_recoil_duration = clampf(minf(fired.recovery * 0.68, 0.44), 0.24, 0.44)
+			_recoil_left = _recoil_duration
+			_recoil_dir = -facing
+			_recoil_peak_speed = (2.0 * recoil_dist) / _recoil_duration
+			if camera:
+				camera.add_shake(0.20 + _charge_ratio * 0.28)
+		if fired != null and fired.cast_pose == &"phantom_vortex":
+			HitStop.stop(0.055 + _charge_ratio * 0.045)
+			if camera:
+				camera.add_shake(0.45 + _charge_ratio * 0.42)
 		if _cast_slot == ultimate_slot and champion.id == &"shadow":
 			_katana_stance_left = KATANA_STANCE_DURATION
 			_katana_slash_count = 0
@@ -630,9 +696,147 @@ func _process_held() -> void:
 
 # --- Ultimate gauge ------------------------------------------------------------
 
-func _on_damage_dealt(_target: Node, info: DamageInfo) -> void:
+func _on_damage_dealt(target: Node, info: DamageInfo) -> void:
 	if ultimate_gauge and info.fills_gauge and champion.damage_per_gauge_point > 0.0:
 		ultimate_gauge.gain(info.amount / champion.damage_per_gauge_point)
+	if blood != null and info.fills_gauge:
+		blood.gain(champion.blood_per_hit)
+		var target_hp := target.get_node_or_null("Health") as Health if target else null
+		if target_hp != null and target_hp.current <= 0.0:
+			blood.gain(champion.blood_per_kill)
+
+
+# --- Blood meter: Hold Q to absorb slain Epic/Boss life force or summon equipped trophy ---
+
+## True when pressing Q should be handled by SoulEssence absorption or the 1.5 s Blood Summon
+## hold instead of firing normal Shadow Soldiers immediately.
+func _intercept_q_press() -> bool:
+	if blood == null or state != State.MOVE:
+		return false
+	if _nearby_essence != null and is_instance_valid(_nearby_essence) and not _nearby_essence.absorbed:
+		_absorb_hold_time = 0.0
+		_q_hold_consumed = false
+		return true
+	if blood.current >= blood.max_mana and GameState.get_equipped_trophy() != null:
+		_blood_summon_holding = true
+		_blood_hold_time = 0.0
+		_q_hold_consumed = false
+		return true
+	return false
+
+
+func _process_blood_and_essence(delta: float) -> void:
+	if blood == null:
+		return
+	# 1. Track nearest slain Epic/Boss SoulEssence and toggle its floating pop-up prompt.
+	var nearest := SoulEssence.find_nearest(get_tree(), global_position)
+	if _nearby_essence != nearest:
+		if _nearby_essence != null and is_instance_valid(_nearby_essence):
+			_nearby_essence.set_prompt_state(false, 0.0)
+		_nearby_essence = nearest
+		_absorb_hold_time = 0.0
+
+	var q_held := Input.is_action_pressed("spell_2")
+	if not q_held:
+		_q_hold_consumed = false
+
+	# 2. Hold Q near a SoulEssence -> channel Absorb Life Force.
+	if _nearby_essence != null and is_instance_valid(_nearby_essence) and not _nearby_essence.absorbed:
+		if q_held and not _q_hold_consumed and state == State.MOVE:
+			_absorb_hold_time += delta
+			var ratio := clampf(_absorb_hold_time / ABSORB_HOLD_TIME, 0.0, 1.0)
+			_nearby_essence.set_prompt_state(true, ratio)
+			body.show_charge(Color(0.92, 0.16, 0.36), ratio)
+			_set_blood_hold_ui(true, ratio, "ABSORBING %s" % _nearby_essence.entry.display_name.to_upper())
+			if _absorb_hold_time >= ABSORB_HOLD_TIME:
+				var trophy := _nearby_essence.absorb(self)
+				_nearby_essence = null
+				_absorb_hold_time = 0.0
+				_q_hold_consumed = true
+				body.hide_charge()
+				_set_blood_hold_ui(false, 0.0, "")
+				if trophy != null:
+					GameState.absorb_trophy(trophy)
+					Sfx.play(self, "res://assets/audio/sfx/dark_cast.wav", -4.0)
+					if camera:
+						camera.add_shake(0.22)
+					trophy_absorbed.emit(trophy)
+			return
+		else:
+			_absorb_hold_time = 0.0
+			_nearby_essence.set_prompt_state(true, 0.0)
+			if _blood_hold_ui_active and not _blood_summon_holding:
+				body.hide_charge()
+				_set_blood_hold_ui(false, 0.0, "")
+
+	# 3. Hold Q for 1.5 s at full Blood with an equipped Trophy -> summon Epic/Boss & reset Blood to 0.
+	if _blood_summon_holding:
+		var trophy := GameState.get_equipped_trophy()
+		if state != State.MOVE or trophy == null or blood.current < blood.max_mana:
+			_cancel_blood_summon_hold()
+			return
+		if q_held and not _q_hold_consumed:
+			_blood_hold_time += delta
+			var hold_target := maxf(champion.blood_summon_hold_time, 0.1)
+			var ratio := clampf(_blood_hold_time / hold_target, 0.0, 1.0)
+			body.show_charge(Color(0.92, 0.16, 0.36), ratio)
+			if _aim_indicator:
+				var spot := Vector3(global_position.x, global_position.y, global_position.z) + facing * 2.4
+				_aim_indicator.show_aoe(spot, 2.2, ratio, Color(0.92, 0.16, 0.36))
+			_set_blood_hold_ui(true, ratio, "SUMMONING %s" % trophy.display_name.to_upper())
+			if _blood_hold_time >= hold_target:
+				_blood_summon_holding = false
+				_blood_hold_time = 0.0
+				_q_hold_consumed = true
+				body.hide_charge()
+				_hide_aim_indicator()
+				_set_blood_hold_ui(false, 0.0, "")
+				_summon_equipped_trophy(trophy)
+		else:
+			# Released Q early before 1.5 s: fire normal Shadow Soldiers (costs 0 Blood!).
+			_cancel_blood_summon_hold()
+			if not _q_hold_consumed:
+				_spell_buffer = input_buffer_time
+				_spell_buffer_slot = 1
+
+
+func _cancel_blood_summon_hold() -> void:
+	_blood_summon_holding = false
+	_blood_hold_time = 0.0
+	body.hide_charge()
+	_hide_aim_indicator()
+	_set_blood_hold_ui(false, 0.0, "")
+
+
+func _set_blood_hold_ui(active: bool, progress: float, label: String) -> void:
+	_blood_hold_ui_active = active
+	blood_hold_changed.emit(active, progress, label)
+
+
+## Spawns the equipped T2 Epic or Boss Trophy as a shadow-crimson SummonedAlly and resets Blood to 0.
+func _summon_equipped_trophy(trophy: TrophyEntry) -> void:
+	if trophy == null or blood == null:
+		return
+	blood.spend(blood.max_mana)
+	var parent := get_parent()
+	if parent == null:
+		return
+	var spot := Vector3(global_position.x, 0.0, global_position.z) + facing * 2.4
+	var sd := trophy.make_summon_data()
+	var ally := SummonedAlly.create(sd, trophy.body_look, self, PhysicsLayers.ENEMY, champion.blood_summon_lifetime)
+	ally.bonus_vs_marked = champion.bonus_vs_marked
+	ally.vfx = _on_effect_vfx
+	ally.vfx_id = &"shadow_portal"
+	ally.portal_radius = 1.65 if (trophy.is_final_boss or trophy.tier >= EnemyArchetype.TIER_BOSS) else 1.35
+	parent.add_child(ally)
+	ally.global_position = spot
+	ally.facing = facing
+	_on_effect_vfx(&"shadow_portal", {"stage": &"slam", "center": Vector3(global_position.x, 0.0, global_position.z)})
+	_on_effect_vfx(&"shadow_portal", {"stage": &"portal", "center": spot, "radius": ally.portal_radius, "duration": 1.1})
+	Sfx.play(self, "res://assets/audio/sfx/ultimate_trigger.wav", -5.0)
+	if camera:
+		camera.add_shake(0.35)
+	trophy_summoned.emit(trophy)
 
 
 func _on_damaged(_info: DamageInfo) -> void:
@@ -688,9 +892,12 @@ func _start_dash(move_dir: Vector3) -> void:
 	# Can't be hurt mid-dash, and can pass through enemies.
 	health.invulnerable = true
 	collision_mask = PhysicsLayers.WORLD
-	body.rest()
+	if _pending_instant_vortex_slot < 0:
+		body.rest()
+		body.hide_charge()
+	else:
+		body.show_charge(Color(0.365, 0.902, 1.0), 1.0)
 	body.play_dash()
-	body.hide_charge()
 	Sfx.play(self, "res://assets/audio/sfx/dash.wav", -6.0)
 	_vfx.dash_start(get_parent(), self, global_position, global_position + _dash_dir * dash.distance, dash, _dash_effect_delay(dash))
 	# The dash's own effect (shadow remnant, updraft...) where it started.
@@ -725,6 +932,13 @@ func _end_dash() -> void:
 	health.invulnerable = false
 	collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY
 	_set_horizontal_velocity(_dash_dir * champion.move_speed)
+	if _pending_instant_vortex_slot >= 0:
+		var slot := _pending_instant_vortex_slot
+		_pending_instant_vortex_slot = -1
+		_cast_slot = slot
+		_charge_ratio = 1.0
+		_release_cast()
+		body.end_pose()
 
 
 func _on_dash_hits(_count: int) -> void:

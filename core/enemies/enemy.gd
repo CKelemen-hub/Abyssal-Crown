@@ -324,6 +324,8 @@ func _on_died(_info: DamageInfo) -> void:
 		BurstEffect.ring(parent, global_position + Vector3.UP * 0.1, ring_radius, ring_color, 0.45 if is_major else 0.35)
 		if is_major:
 			_spawn_one_shot_vfx(_get_boss_death_vfx(), global_position + Vector3.UP * 0.6, 0.4, 1.5)
+		if not (self is SummonedAlly) and (boss != null or tier >= EnemyArchetype.TIER_EPIC):
+			SoulEssence.spawn_from_enemy(parent, self)
 	died.emit(self)
 	if _squash_tween:
 		_squash_tween.kill()

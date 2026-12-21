@@ -34,6 +34,11 @@ const PRELOAD_SHADERS: Array[String] = [
 	"res://core/feel/shaders/spirit_body.gdshader",
 	"res://core/feel/shaders/wind_ribbon.gdshader",
 	"res://core/feel/shaders/aim_indicator.gdshader",
+	"res://core/feel/shaders/void_vortex.gdshader",
+	"res://core/feel/shaders/void_core.gdshader",
+	"res://core/feel/shaders/void_accretion.gdshader",
+	"res://core/feel/shaders/crimson_slash.gdshader",
+	"res://core/feel/shaders/shadow_soldier.gdshader",
 ]
 
 static var _scene_cache: Dictionary = {}

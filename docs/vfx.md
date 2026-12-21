@@ -153,6 +153,27 @@ DimensionSlash.cut(parent, from, to, edge, glow, hold_time = 0.45, accent) -> Di
 DimensionSlash.shatter(parent, center, edge, glow, accent) -> DimensionSlash
 ```
 
+### 5b. E, Void Vortex (`VoidVortex`, Pipeline B of `VX-P1`)
+
+Real-time cel-painted dark-fantasy black-hole vortex: Fresnel abyssal singularity core, dark halo, 5 fast inner energy rings, 3 counter-rotating ink shadow ribbons, 6 asymmetrical sweeping outer spiral arms, 4 outer wisps, 32 orbiting `GPUParticles3D` shards, crackling `GroundLightning` disc, and a single pulsing shadowless `OmniLight3D`. Wired into Veyrath's `E` (`spell_3`) via `VortexEffect` (`vfx_id = &"void_vortex"`).
+
+```gdscript
+VoidVortex.spawn(parent, center, radius = 3.2, duration = 3.0,
+    primary = Color(0.56, 0.14, 1.0), highlight = Color(0.94, 0.22, 0.92),
+    core_ink = Color(0.03, 0.01, 0.08)) -> VoidVortex
+```
+
+### 5c. C, Crimson Dimensional Slashes (`CrimsonSlash`, Pipeline B of `VX-P2`)
+
+Directional 3-slash crimson-and-black anime energy barrage: staggered sweeping crescent blades with white/pink-hot leading streaks, ink-black shadow trails, spiraling secondary ribbons, outward-ejecting crimson shards, and lingering crimson-black `DimensionalRift` tears along the slash corridor. Wired into Veyrath's `C` (`spell_4`) via `BeamEffect` (`vfx_id = &"crimson_slash"`, hold `C` up to `1.5 s` to widen & empower).
+
+```gdscript
+CrimsonSlash.spawn(parent, origin, direction, length = 9.5, width = 3.2,
+    duration = 0.65, ground_duration = 2.0,
+    crimson = Color(0.92, 0.06, 0.16), hot = Color(1.0, 0.88, 0.92),
+    ink = Color(0.035, 0.005, 0.015)) -> CrimsonSlash
+```
+
 ## Storm
 
 ### 6. LMB, Dragon-Claw Shockwaves: `ClawTrail` + `ThunderCone`
@@ -225,6 +246,27 @@ VortexDome.spawn(parent, center, radius, duration, color, core, lightning = Colo
 - **Cost:** orb 0 particles, one light, short arcs every 0.03 s; impact 20
   sparks plus a 0.3 s light; dome 20 particles, one light for its life, a fork
   about every 0.1 s.
+
+### 5b. E, Void Vortex (`VoidVortex`, Pipeline B of `VX-P1`)
+
+Real-time cel-painted dark-fantasy black-hole vortex: Fresnel abyssal singularity core, dark halo, 5 fast inner energy rings, 3 counter-rotating ink shadow ribbons, 6 asymmetrical sweeping outer spiral arms, 4 outer wisps, 32 orbiting `GPUParticles3D` shards, crackling `GroundLightning` disc, and a single pulsing shadowless `OmniLight3D`. Wired into Veyrath's `E` (`spell_3`) via `VortexEffect` (`vfx_id = &"void_vortex"`).
+
+```gdscript
+VoidVortex.spawn(parent, center, radius = 3.2, duration = 3.0,
+    primary = Color(0.56, 0.14, 1.0), highlight = Color(0.94, 0.22, 0.92),
+    core_ink = Color(0.03, 0.01, 0.08)) -> VoidVortex
+```
+
+### 5c. C, Crimson Dimensional Slashes (`CrimsonSlash`, Pipeline B of `VX-P2`)
+
+Directional 3-slash crimson-and-black anime energy barrage: staggered sweeping crescent blades with white/pink-hot leading streaks, ink-black shadow trails, spiraling secondary ribbons, outward-ejecting crimson shards, and lingering crimson-black `DimensionalRift` tears along the slash corridor. Wired into Veyrath's `C` (`spell_4`) via `BeamEffect` (`vfx_id = &"crimson_slash"`, hold `C` up to `1.5 s` to widen & empower).
+
+```gdscript
+CrimsonSlash.spawn(parent, origin, direction, length = 9.5, width = 3.2,
+    duration = 0.65, ground_duration = 2.0,
+    crimson = Color(0.92, 0.06, 0.16), hot = Color(1.0, 0.88, 0.92),
+    ink = Color(0.035, 0.005, 0.015)) -> CrimsonSlash
+```
 
 ## Storm (VX-1b additions)
 

@@ -6,12 +6,17 @@ extends Node3D
 ## Purely visual: leap movement and vortex pull/damage stay in Leap and Vortex.
 
 const SPIRIT_SHADER := preload("res://core/feel/shaders/spirit_body.gdshader")
+const JADE_DRAGON_SHADER := preload("res://core/feel/shaders/tempest_dragon_jade.gdshader")
+const SOLID_DRAGON_MODEL_PATH := "res://assets/models/vfx/tempest_dragon_solid.glb"
 const DRAGON_MODEL_PATH := "res://assets/models/vfx/storm_dragon_coiled.glb"
 const LIGHTNING_ARROW_MODEL_PATH := "res://assets/models/vfx/lightning_arrow.glb"
 const DRAGON_SCALE_ALBEDO_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_albedo.png"
+const DRAGON_SCALE_AO_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_ao.png"
 const DRAGON_SCALE_NORMAL_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_normal-ogl.png"
 const DRAGON_SCALE_ROUGHNESS_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_roughness.png"
 const DRAGON_SCALE_METALLIC_PATH := "res://assets/vfx/textures/armored_dragon_scales/armored-dragon-scales_metallic.png"
+const DRAGON_HARD_BLUE_MAT_PATH := "res://bk_assets/materials/deepcurrent-dragon-scale-hide/deepcurrent-dragon-scale-hide_4K.tres"
+const DRAGON_DARK_BLUE_MAT_PATH := "res://bk_assets/materials/prismcrest-dragon-scales/prismcrest-dragon-scales_4K.tres"
 const DRAGON_ALBEDO_PATH := "res://assets/vfx/textures/storm_dragon_albedo.png"
 const DRAGON_NORMAL_PATH := "res://assets/vfx/textures/storm_dragon_normal.png"
 const DRAGON_EMISSION_PATH := "res://assets/vfx/textures/storm_dragon_emission.png"
@@ -29,7 +34,7 @@ var _duration := 4.0
 var _age := 0.0
 var _lightning := Color.WHITE
 var _dragon_root: Node3D
-var _dragon_mat: ShaderMaterial
+var _dragon_live_mat: StandardMaterial3D
 var _dragon_life := 2.4
 var _spinners: Array[Node3D] = []
 var _spin_speeds: Array[float] = []
@@ -98,9 +103,9 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 	GroundLightning.spawn_disc(parent, ground, _radius * 0.95, _duration, _lightning, false)
 
 	var swirl := FxKit.shader_material(SWIRL_SHADER, {
-		"color": color,
-		"core_color": core,
-		"energy": 1.15,
+		"color": Color("10A8A0"),
+		"core_color": Color("9EFFFA"),
+		"energy": 1.10,
 		"arms": 7.0,
 		"seed": randf(),
 	})
@@ -108,15 +113,15 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 	swirl_node.position.y = 0.02
 	_materials.append(swirl)
 
-	# 3. Layered spinning wind funnels (outer wide wall + inner fast core).
+	# 3. Layered spinning jade-turquoise wind funnels (Image 2 cyclone beneath the dragon).
 	for i in 2:
 		var spinner := Node3D.new()
 		add_child(spinner)
 		var wmat := FxKit.shader_material(WIND_SHADER, {
-			"color": color if i == 0 else accent.lerp(color, 0.5),
-			"core_color": core,
-			"energy": 1.0 - i * 0.15,
-			"core_energy": 1.9,
+			"color": Color("0E8F90") if i == 0 else Color("18BDB8"),
+			"core_color": Color("A4FFF6"),
+			"energy": 0.95 - i * 0.12,
+			"core_energy": 1.65,
 			"slant": 1.1 + i * 0.6,
 			"rows": 4.0 + i,
 			"streak_length": 2.4,
@@ -136,60 +141,71 @@ func _build(color: Color, core: Color, accent: Color, petal_color: Color) -> voi
 	var wind_xz := maxf(_radius * 0.014, 0.04)
 	_spawn_vefects(self, VEFECTS_WIND_PATH, Vector3(0.0, 0.2, 0.0), Vector3(wind_xz, 0.14, wind_xz))
 
-	# 4. Sculpted 3D coiled Eastern storm dragon (Blender GLB with procedural fallback).
+	# 4. Solid, live 3D armored Storm Dragon (real 4K PBR scales + blazing electric lightning veins).
 	_dragon_root = Node3D.new()
 	add_child(_dragon_root)
-	_dragon_mat = FxKit.shader_material(SPIRIT_SHADER, {
-		"body_color": color,
-		"edge_color": core,
-		"accent_color": accent,
-		"energy": 1.05,
-		"scales": 44.0,
-		"fade": 1.0,
-	})
+	_dragon_live_mat = StandardMaterial3D.new()
+	_dragon_live_mat.albedo_color = Color(0.16, 0.26, 0.48, 1.0)
+	_dragon_live_mat.metallic = 0.65
+	_dragon_live_mat.roughness = 0.34
+	_dragon_live_mat.uv1_scale = Vector3(3.5, 2.0, 1.0)
+	_dragon_live_mat.cull_mode = BaseMaterial3D.CULL_BACK
+	_dragon_live_mat.emission_enabled = true
+	_dragon_live_mat.emission = Color(0.24, 0.56, 1.0)
+	_dragon_live_mat.emission_energy_multiplier = 3.2
 	if ResourceLoader.exists(DRAGON_SCALE_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_SCALE_NORMAL_PATH):
-		_dragon_mat.set_shader_parameter("albedo_tex", load(DRAGON_SCALE_ALBEDO_PATH))
-		_dragon_mat.set_shader_parameter("normal_tex", load(DRAGON_SCALE_NORMAL_PATH))
+		_dragon_live_mat.albedo_texture = load(DRAGON_SCALE_ALBEDO_PATH)
+		_dragon_live_mat.normal_enabled = true
+		_dragon_live_mat.normal_texture = load(DRAGON_SCALE_NORMAL_PATH)
+		_dragon_live_mat.normal_scale = 1.4
 		if ResourceLoader.exists(DRAGON_SCALE_ROUGHNESS_PATH):
-			_dragon_mat.set_shader_parameter("roughness_tex", load(DRAGON_SCALE_ROUGHNESS_PATH))
+			_dragon_live_mat.roughness_texture = load(DRAGON_SCALE_ROUGHNESS_PATH)
 		if ResourceLoader.exists(DRAGON_SCALE_METALLIC_PATH):
-			_dragon_mat.set_shader_parameter("metallic_tex", load(DRAGON_SCALE_METALLIC_PATH))
+			_dragon_live_mat.metallic_texture = load(DRAGON_SCALE_METALLIC_PATH)
 		if ResourceLoader.exists(DRAGON_EMISSION_PATH):
-			_dragon_mat.set_shader_parameter("emission_tex", load(DRAGON_EMISSION_PATH))
-		_dragon_mat.set_shader_parameter("use_textures", 1.0)
-		_dragon_mat.set_shader_parameter("use_pbr_scales", 1.0)
-		_dragon_mat.set_shader_parameter("scale_uv", Vector2(3.5, 2.0))
-	elif ResourceLoader.exists(DRAGON_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_NORMAL_PATH) and ResourceLoader.exists(DRAGON_EMISSION_PATH):
-		_dragon_mat.set_shader_parameter("albedo_tex", load(DRAGON_ALBEDO_PATH))
-		_dragon_mat.set_shader_parameter("normal_tex", load(DRAGON_NORMAL_PATH))
-		_dragon_mat.set_shader_parameter("emission_tex", load(DRAGON_EMISSION_PATH))
-		_dragon_mat.set_shader_parameter("use_textures", 1.0)
+			_dragon_live_mat.emission_texture = load(DRAGON_EMISSION_PATH)
+	elif ResourceLoader.exists(DRAGON_ALBEDO_PATH) and ResourceLoader.exists(DRAGON_NORMAL_PATH):
+		_dragon_live_mat.albedo_texture = load(DRAGON_ALBEDO_PATH)
+		_dragon_live_mat.normal_enabled = true
+		_dragon_live_mat.normal_texture = load(DRAGON_NORMAL_PATH)
+		if ResourceLoader.exists(DRAGON_EMISSION_PATH):
+			_dragon_live_mat.emission_texture = load(DRAGON_EMISSION_PATH)
 	if ResourceLoader.exists(STORM_FLIPBOOK_PATH):
 		var fb_tex: Texture2D = load(STORM_FLIPBOOK_PATH)
-		FlipbookBurst.spawn_floor(parent, ground, fb_tex, _radius * 2.15, minf(_duration * 0.75, 2.2), color.lerp(Color.WHITE, 0.35), 1.15, false)
-	if ResourceLoader.exists(DRAGON_MODEL_PATH):
+		FlipbookBurst.spawn_floor(parent, ground, fb_tex, _radius * 2.15, minf(_duration * 0.75, 2.2), Color(0.14, 0.44, 1.0), 1.25, false)
+	if ResourceLoader.exists(SOLID_DRAGON_MODEL_PATH):
+		var sd_scene: PackedScene = load(SOLID_DRAGON_MODEL_PATH)
+		if sd_scene != null:
+			var sd_inst := sd_scene.instantiate()
+			if sd_inst is Node3D:
+				var sd_node := sd_inst as Node3D
+				var s := clampf(_radius / 4.15, 0.80, 1.55)
+				sd_node.scale = Vector3.ONE * s
+				_style_solid_dragon(sd_node)
+				_dragon_root.add_child(sd_node)
+	elif ResourceLoader.exists(DRAGON_MODEL_PATH):
 		var dscene: PackedScene = load(DRAGON_MODEL_PATH)
 		if dscene != null:
 			var dinst := dscene.instantiate()
 			if dinst is Node3D:
 				var dnode := dinst as Node3D
-				var s := clampf(_radius / 4.2, 0.72, 1.55)
+				var s := clampf(_radius / 3.9, 0.80, 1.65)
 				dnode.scale = Vector3.ONE * s
-				_apply_material_recursive(dnode, _dragon_mat)
+				_apply_material_recursive(dnode, _dragon_live_mat)
 				_dragon_root.add_child(dnode)
 	if _dragon_root.get_child_count() == 0:
-		FxKit.mesh_node(_dragon_root, _dragon_mesh(_radius * 0.56, 4.4), _dragon_mat)
+		FxKit.mesh_node(_dragon_root, _dragon_mesh(_radius * 0.56, 4.4), _dragon_live_mat)
 
-	# Outer kicked-up dust clouds & rock pebbles around the vortex rim (storm_r_dragon_ref.jpg).
+	# Outer kicked-up warm sandy dust clouds & dark rock pebbles around the vortex rim (Image 2).
 	var dust := FxKit.Burst.new()
-	dust.amount = 24
-	dust.lifetime = minf(_duration * 0.65, 1.8)
-	dust.explosiveness = 0.55
+	dust.amount = 32
+	dust.lifetime = minf(_duration * 0.72, 2.0)
+	dust.explosiveness = 0.45
 	dust.additive = false
-	dust.color = Color(0.42, 0.44, 0.40, 0.55)
-	dust.end_color = Color(0.42, 0.44, 0.40, 0.0)
-	dust.size = 0.65
-	dust.size_end = 1.45
+	dust.color = Color(0.56, 0.48, 0.36, 0.62)
+	dust.end_color = Color(0.48, 0.42, 0.34, 0.0)
+	dust.size = 0.75
+	dust.size_end = 1.65
 	dust.shape = 1
 	dust.radius = _radius * 0.92
 	dust.direction = Vector3.UP
@@ -260,13 +276,15 @@ func _process(delta: float) -> void:
 	for mat in _materials:
 		mat.set_shader_parameter("fade", fade * grow)
 
-	# Dragon coils upward head-first then dissolves into wind.
+	# Live 3D armored dragon coils upward head-first then surges skyward out of the storm.
 	if _dragon_root and _dragon_root.visible:
 		var dt := clampf(_age / _dragon_life, 0.0, 1.0)
 		_dragon_root.rotation.y += delta * 2.6
-		_dragon_root.position.y = lerpf(-0.6, 1.25, ease(dt, 0.5))
-		var dfade := clampf(_age / 0.18, 0.0, 1.0) * (1.0 - clampf((_age - (_dragon_life - 0.55)) / 0.55, 0.0, 1.0))
-		_dragon_mat.set_shader_parameter("fade", dfade)
+		_dragon_root.position.y = lerpf(-0.6, 1.35, ease(dt, 0.5))
+		var dfade := clampf(_age / 0.18, 0.0, 1.0) * (1.0 - clampf((_age - (_dragon_life - 0.45)) / 0.45, 0.0, 1.0))
+		_dragon_root.scale = Vector3.ONE * lerpf(0.25, 1.0, dfade)
+		if _dragon_live_mat:
+			_dragon_live_mat.emission_energy_multiplier = 3.2 * dfade
 		if _age >= _dragon_life:
 			_dragon_root.visible = false
 
@@ -366,6 +384,86 @@ static func _apply_material_recursive(node: Node, mat: Material) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for child in node.get_children():
 		_apply_material_recursive(child, mat)
+
+
+## Applies Image 2's Painterly Anime Jade-Teal Storm Dragon shader per anatomical part:
+##   - Body / Head / Forelimbs: opaque jade-turquoise with crisp 4K painted scales & dark teal-blue underside
+##   - Wind_Mane: luminous silky seafoam-mint/white flowing energy feathers
+##   - Horns_Crest / Claws: glowing electric royal-blue & indigo antlers/talons
+##   - Teeth / Mouth / Eyes: crisp white fangs, dark throat, blazing cyan-white eyes
+func _style_solid_dragon(root: Node) -> void:
+	var scale_ao: Texture2D = load(DRAGON_SCALE_AO_PATH) if ResourceLoader.exists(DRAGON_SCALE_AO_PATH) else null
+	var scale_norm: Texture2D = load(DRAGON_SCALE_NORMAL_PATH) if ResourceLoader.exists(DRAGON_SCALE_NORMAL_PATH) else null
+
+	var m_body := _make_jade_mat(Color("06304A"), Color("14A8A2"), Color("64F2E4"), Color("28A8FF"), scale_ao, scale_norm, 1.0, 0.85, 0.88, 0.78)
+	var m_mane := _make_jade_mat(Color("0B5868"), Color("4AEAD8"), Color("C4FFFA"), Color("48C4FF"), null, null, 0.0, 1.0, 1.05, 0.65)
+	var m_horns := _make_jade_mat(Color("121D6B"), Color("2852EC"), Color("6E92FF"), Color("4AB0FF"), null, null, 0.0, 1.0, 1.12, 0.95)
+	var m_mouth := _make_jade_mat(Color("041422"), Color("062030"), Color("0B3042"), Color("12445C"), null, null, 0.0, 1.0, 0.85, 0.0)
+	var m_teeth := _make_jade_mat(Color("88D8E0"), Color("D8FFFC"), Color("FFFFFF"), Color("A4FFFF"), null, null, 0.0, 1.0, 1.35, 0.4)
+	var m_eyes := _make_jade_mat(Color("78FAFF"), Color("C8FFFF"), Color("FFFFFF"), Color("FFFFFF"), null, null, 0.0, 1.0, 2.2, 0.8)
+	_apply_solid_dragon_recursive(root, m_body, m_body, m_horns, m_mane, m_mouth, m_teeth, m_eyes)
+
+
+static func _make_jade_mat(
+	underside: Color,
+	mid_t: Color,
+	mint: Color,
+	rim: Color,
+	ao_tex: Texture2D,
+	norm_tex: Texture2D,
+	use_sc: float,
+	tile: float,
+	bright: float,
+	rim_str: float
+) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = JADE_DRAGON_SHADER
+	mat.set_shader_parameter("underside_color", underside)
+	mat.set_shader_parameter("mid_teal", mid_t)
+	mat.set_shader_parameter("bright_mint", mint)
+	mat.set_shader_parameter("rim_blue", rim)
+	mat.set_shader_parameter("use_scales", use_sc)
+	mat.set_shader_parameter("scale_tiling", tile)
+	mat.set_shader_parameter("brightness", bright)
+	mat.set_shader_parameter("rim_strength", rim_str)
+	mat.set_shader_parameter("fade_alpha", 1.0)
+	if ao_tex != null:
+		mat.set_shader_parameter("scale_ao_tex", ao_tex)
+	if norm_tex != null:
+		mat.set_shader_parameter("scale_normal_tex", norm_tex)
+	return mat
+
+
+static func _apply_solid_dragon_recursive(
+	node: Node,
+	m_core: Material,
+	m_scale: Material,
+	m_horns: Material,
+	m_mane: Material,
+	m_mouth: Material,
+	m_teeth: Material,
+	m_eyes: Material
+) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		var n := String(mi.name).to_lower()
+		if n.contains("eye_socket") or n.contains("horn") or n.contains("claw"):
+			mi.material_override = m_horns
+		elif n.contains("eye"):
+			mi.material_override = m_eyes
+		elif n.contains("teeth"):
+			mi.material_override = m_teeth
+		elif n.contains("mouth"):
+			mi.material_override = m_mouth
+		elif n.contains("mane"):
+			mi.material_override = m_mane
+		elif n.contains("scale") or n.contains("spine"):
+			mi.material_override = m_scale
+		else:
+			mi.material_override = m_core
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for child in node.get_children():
+		_apply_solid_dragon_recursive(child, m_core, m_scale, m_horns, m_mane, m_mouth, m_teeth, m_eyes)
 
 
 static func _spawn_vefects(parent_node: Node3D, path: String, local_pos: Vector3, scale_v: Vector3) -> Node3D:

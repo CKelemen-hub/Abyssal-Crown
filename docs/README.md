@@ -7,7 +7,7 @@ what waits for the user). Then read the docs your task needs, and `board.md`
 before you write anything. Claude and Gemini both work in this folder: update
 `CLAUDE.md` (Current state) and this index before you stop.
 
-> **Latest handover (2026-12-20 17:44, Gemini):** Shipped **Hold-to-Aim & 2s Charge-Scaling Cyan Comic Indicators** (`AimIndicator`, `aim_indicator.gdshader`, Susanoo `Q`/`R` charge up to 2.0 s for `1.85×` damage & `1.65×` size), **VfxPrewarm** (`core/feel/vfx_prewarm.gd`, eliminates 1s first-cast ability freeze), **Stylized Blue-Fire + Vefects Electricity Beam** on Susanoo `Q` (`energy_beam.gdshader`), and **Dark-Outlined Anime Cel-Shaded Ground Lightning** (`GroundLightning`, `anime_lightning.gdshader`, replacing all flat floor-crack decals). Earlier today: shipped **Map 2: Frozen Alps** (`F` in Blossom Pond, 4K snow/ice, `crystal_dragon.glb`, `Frost Giant` mini-boss), **CinderGate Stone Wolf** on Veyrath `Q`, **Vefects** enemy hit/death bursts, **Boss Battle Music Vol. 2**, Map 1 & 2 bestiary lore, and `docs/asset-library.md`. Smoke test **30/30 PASS** (zero engine errors); all commits pushed to `origin/main`. `SW-2` remains untouched waiting on `SW-G2`.
+> **Latest handover (2026-12-21 00:43, Gemini):** Completed **`L-6`** — rebuilt **Frozen Alps** (`game/levels/frozen_alps/frozen_alps_map.gd` + `frozen_alps_surface.gdshader`) into the 6-zone branching concept map (Clifftop Outpost & Waypoint, Branching Cliffside Cave, Stone Chasm Bridge with Guardian Warrior Statue, Ruined Courtyard / Frost Gauntlet, Ice Crystal Cavern & Pillar Arena, Portal Boss Arena) with new `portal_arena.gdshader` & billboarded `brazier_flame.gdshader`; enabled SSAO + Volumetric Mist on Hollow Abyss; fixed `UpgradePicker._apply()` crash; tuned both champions' `max_health` to `1000.0`; updated `CLAUDE.md` Rule 4 (**skip all approvals — auto-approve everything**); completed Susanoo's full kit overhaul (`LMB`, `Space`, `RMB`, `Q`, `E` + `Instant Vortex`, `R`) and Veyrath's full kit (`Blood` meter & Epic/Boss trophies, `Void Vortex`, `Crimson Slashes` HP-cost/refund, dagger grip & katana idle fixes, universal shadow-soldier shader). **31/31 smoke test PASS**; Claude's `ST-R`/`SP-R` and `SW-2` untouched.
 
 | Doc | Settles | Who edits |
 |---|---|---|
@@ -18,17 +18,22 @@ before you write anything. Claude and Gemini both work in this folder: update
 | [game-design.md](game-design.md) | Pillars, core loop, scope, roadmap | Game Director |
 | [story/README.md](story/README.md) | Story, lore bible, cutscene scripts/prompts, dialogue, quests & player choices | Narrative Director |
 | [champions.md](champions.md) | Both champions: look, kit, numbers, canonical names (DEC-0008: Veyrath, the Void Ripper; Susanoo and Kushinadahime) | Game Director; Systems Engineer tunes numbers |
+| [skill-tree-notes.md](skill-tree-notes.md) | Prototyped champion skill-tree ability upgrades & descriptions (e.g. Susanoo's **Instant Vortex**) | Game Director / Systems Engineer |
 | [characters/shadow_wolf-tech.md](characters/shadow_wolf-tech.md) | The Shadow Wolf summon: analysis, plan, budget, rig, clips; Stage 2 in progress (SW-2) | Blender Artist |
 | [vfx.md](vfx.md) | All 10 champion ability VFX (`core/feel/`), spawn APIs, gallery command, motion reference videos (`art/reference/vfx/*.mp4`), the 3D storm dragons (`assets/models/vfx/`) and MP4 flipbooks (`assets/vfx/flipbooks/`) | VFX Artist / Game Director |
 | [asset-library.md](asset-library.md) | Master catalog of all imported 3D models (CC0 creatures/weapons, CinderGate, Hollow Abyss props), 4K PBR texture packs, 8 Vefects Godot VFX packs, Blendkit VFX, Boss Battle Music `.ogg`s, and FantasyForge `.blend` kits | Game Director |
+| [vfx-placeholders.md](vfx-placeholders.md) | Placeholder ability VFX library for future characters and bosses (Blender procedural kit, Void Vortex first; VX-P1) | VFX Artist |
 | [art-direction.md](art-direction.md) | Style, palettes, shading, silhouettes, effect colours | Game Director, with the user's approval |
 | [technical-standards.md](technical-standards.md) | Code style, folders, data, signals, performance, testing | Game Director |
 | [asset-pipeline.md](asset-pipeline.md) | Blender to Godot: folders, units, rig, sockets, animation, export, import | Blender Artist drafts, Game Director approves |
 | [characters/shadow.md](characters/shadow.md) | The shadow champion's model brief: what to build | Game Director |
+| [animation/shadow-dagger-inventory.md](animation/shadow-dagger-inventory.md) | Veyrath's twin-dagger clips from the Mixamo/Rokoko sources: inventory, retarget method, clip and event-marker table (AN-1, waiting for review) | Blender Artist |
 | [characters/shadow-tech.md](characters/shadow-tech.md) | The shadow champion's analysis and technical report (Stages 1–6 complete: `assets/characters/shadow/shadow.glb` live in Godot with 4 clips) | Blender Artist |
 | [characters/storm-tech.md](characters/storm-tech.md) | The storm champion and spirit companion technical report (Stages 1–6 complete: `assets/characters/storm/storm.glb` & `spirit.glb` live in Godot) | Blender Artist |
 
-**The newest Stitch pull beats every doc** on looks, descriptions and
+**Designs can come from anywhere** (CLAUDE.md rule 9, changed 2026-12-20):
+Stitch, the user's spec files, chat, or an agent's own ideas; the user's newest
+word wins. Where Stitch does cover something, **the newest Stitch pull beats every doc** on looks, descriptions and
 abilities ([stitch.md](stitch.md)). **When docs disagree** otherwise, the more
 specific one wins (a character brief beats
 art-direction.md, which beats game-design.md). Whoever notices reports it, and

@@ -146,12 +146,12 @@ func _apply(id: StringName) -> void:
 		&"abyssal_might":
 			_player.health.max_health += 25.0
 			_player.health.heal(25.0)
-			_player.status.apply_buff("Abyssal Might", 999.0, 0.25, 0.0)
+			_player.status.add_buff(&"Abyssal Might", 999.0, 0.25, 0.0, Color(0.55, 0.25, 0.95))
 		&"sovereign_vitality":
 			_player.health.max_health += 45.0
 			_player.health.heal(_player.health.max_health)
 		&"vampiric_edge":
-			_player.status.apply_buff("Vampiric Edge", 999.0, 0.0, 0.14)
+			_player.status.add_buff(&"Vampiric Edge", 999.0, 0.0, 0.14, Color(0.92, 0.16, 0.36))
 			_player.mana.regen_per_second *= 1.25
 		&"tempest_stride":
 			_player.champion = _player.champion.duplicate()

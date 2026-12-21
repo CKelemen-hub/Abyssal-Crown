@@ -34,10 +34,10 @@ func attack(parent: Node, step: AttackStep, floor_origin: Vector3, facing: Vecto
 			InkSlash.spawn(parent, floor_origin, facing, step.reach, step.arc_degrees, color(&"ink", champion.base_color), edge,
 				0.32, Color(violet, 0.28), edge, step.vfx_mirror, 0.9, violet)
 		&"claw_trail":
-			var arc := 0.0 if step.motion == AttackStep.Motion.THRUST else step.arc_degrees
-			var claws := 3 if arc < 30.0 else 4
+			var arc := maxf(step.arc_degrees, 138.0)
+			var mirror := step.vfx_mirror or step.motion != AttackStep.Motion.THRUST
 			ClawTrail.spawn(parent, floor_origin, facing, step.reach, arc, color(&"wind", champion.primary_color),
-				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), 0.3, claws, step.vfx_mirror, 1.0)
+				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), 0.34, 3, mirror, 0.96)
 		&"thunder_cone":
 			ThunderCone.spawn(parent, floor_origin, facing, step.reach, step.arc_degrees * 0.5, color(&"cyan", champion.primary_color),
 				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), 0.3, 1.0)
@@ -105,9 +105,12 @@ func effect(parent: Node, id: StringName, data: Dictionary) -> void:
 				VortexDome.spawn(parent, data["center"], data["radius"], data["duration"], color(&"wind", champion.primary_color),
 					color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color))
 		&"spirit_beam":
+			var anchor: Node3D = data.get("caster", null) as Node3D
+			var fwd_off: float = float(data.get("forward_offset", 0.6))
 			SpiritBeam.spawn(parent, data["origin"], data["direction"], data["length"], data["width"],
 				data["duration"], data["ground_duration"], color(&"cyan", champion.primary_color),
-				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), champion.secondary_color)
+				color(&"silver", Color.WHITE), color(&"lightning", champion.secondary_color), champion.secondary_color,
+				anchor, fwd_off)
 		&"dimension_slash":
 			var edge := color(&"edge", champion.primary_color)
 			var glow := color(&"glow", champion.secondary_color)
@@ -123,16 +126,20 @@ func effect(parent: Node, id: StringName, data: Dictionary) -> void:
 					var hit_center: Vector3 = data["center"]
 					InkSlash.spawn(parent, hit_center, data["direction"], 2.0, 70.0,
 						color(&"ink", champion.base_color), edge, 0.24, Color(glow, 0.35), edge, false, 1.0, glow)
-					# Spawn a floating starry-nebula spatial crack randomly around each hit enemy,
-					# with varied Y elevation, size (small to large), and shape variant.
+					# Delay opening each Void Severance spatial rift by 0.20 s so ChainDash finishes
+					# hopping through every target before the rift's suction/swallow activates.
 					var angle := randf() * TAU
 					var dist := randf_range(0.75, 1.85)
 					var rift_origin := Vector3(hit_center.x + cos(angle) * dist, hit_center.y, hit_center.z + sin(angle) * dist)
 					var rift_dir := Vector3(cos(angle + randf_range(-0.9, 0.9)), 0.0, sin(angle + randf_range(-0.9, 0.9)))
 					var rift_len := randf_range(2.2, 5.2)
 					var rift_elev := randf_range(0.55, 2.35)
-					DimensionalRift.spawn(parent, rift_origin, rift_dir, rift_len, randf_range(2.2, 3.2),
-						glow, hot, void_col, rift_elev, -1)
+					var rift_dur := randf_range(2.2, 3.2)
+					if parent != null and parent.is_inside_tree():
+						parent.get_tree().create_timer(0.20).timeout.connect(func() -> void:
+							if is_instance_valid(parent) and parent.is_inside_tree():
+								DimensionalRift.spawn(parent, rift_origin, rift_dir, rift_len, rift_dur,
+									glow, hot, void_col, rift_elev, -1, true, 0.22))
 				&"burst":
 					DimensionSlash.shatter(parent, data["center"], edge, glow, blood)
 		&"tempest_dragon":
@@ -153,3 +160,23 @@ func effect(parent: Node, id: StringName, data: Dictionary) -> void:
 				ShadowPortal.slam(parent, data["center"], edge, glow)
 			else:
 				ShadowPortal.spawn(parent, data["center"], data.get("radius", 1.15), edge, glow, ink, data.get("duration", 1.6))
+		&"void_vortex":
+			var primary := color(&"glow", Color(0.56, 0.14, 1.0))
+			var highlight := Color(0.94, 0.22, 0.92)
+			var core_ink := Color(0.025, 0.008, 0.065)
+			VoidVortex.spawn(parent, data["center"], data["radius"], data["duration"], primary, highlight, core_ink)
+		&"crimson_slash":
+			var crimson := color(&"blood", Color(0.92, 0.06, 0.16))
+			var hot := color(&"blood_hot", Color(1.0, 0.88, 0.92))
+			var ink := Color(0.035, 0.005, 0.015)
+			if body != null:
+				body.play_crimson_slash_flurry()
+			CrimsonSlash.spawn(parent, data["origin"], data["direction"], data["length"], data["width"],
+				data["duration"], data["ground_duration"], crimson, hot, ink, body)
+		&"phantom_vortex_impact":
+			var sphere := body.take_phantom_sphere() if body != null else null
+			if sphere != null:
+				PhantomVortexImpact.launch_burst(parent, sphere.global_position, data["center"])
+				sphere.release_into_impact()
+			var charge_lvl := clampf(float(data.get("charge_ratio", 0.0)), 0.0, 1.0)
+			PhantomVortexImpact.impact(parent, data["center"], data["radius"], data["duration"], charge_lvl)

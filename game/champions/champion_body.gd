@@ -32,6 +32,7 @@ var _rest_position: Array[Vector3] = []
 var _tween: Tween
 var _lean_tween: Tween
 var _katana: Node3D
+var _katana_scabbard_blade: Node3D
 var _katana_rest: Transform3D
 var _katana_tween: Tween
 var _katana_back_socket: Node3D
@@ -42,6 +43,7 @@ var _dagger_nodes: Array[Node3D] = []
 var _katana_materials: Array[StandardMaterial3D] = []
 var _pose: StringName = &""
 var _storm_sphere: StormSphere
+var _phantom_sphere: PhantomVortexImpact
 
 ## Where the storm sphere forms, in this body's space (later the palm socket).
 const PALM_OFFSET := Vector3(0.35, 1.2, -0.55)
@@ -111,8 +113,12 @@ func _process(delta: float) -> void:
 			var want := "idle"
 			if _moving:
 				want = "run_katana" if (_katana_stance and _anim.has_animation("run_katana")) else "run"
+			elif _katana_stance and _anim.has_animation("katana_idle"):
+				want = "katana_idle"
+			elif not _katana_stance and _anim.has_animation("combat_idle"):
+				want = "combat_idle"
 			if _anim.has_animation(want) and _anim.current_animation != want:
-				_anim.play(want, 0.12)
+				_anim.play(want, 0.08 if (want == "combat_idle" or want == "katana_idle") else 0.12)
 	for i in _eye_materials.size():
 		var c := _eye_colors[i]
 		var energy := (2.0 + sin(_time * 3.0 + i) * 0.4) * (0.6 + 0.4 * _awake)
@@ -144,13 +150,19 @@ func play_death() -> void:
 
 
 ## Plays one combo hit. `speed` scales animation and weapon-swing pace (e.g. 0.5 at base, higher with buffs).
-func play_attack(step: AttackStep, speed: float = 1.0) -> void:
+## `combo_index` (0..3) selects dedicated `combo_1`..`combo_4` skeletal clips when present.
+func play_attack(step: AttackStep, speed: float = 1.0, combo_index: int = -1) -> void:
 	var effective_speed := maxf(speed, 0.1)
+	var attack_dur := (step.windup + step.recovery) / effective_speed
+	var played_authored_combo := false
 	if _anim != null and not _dead:
 		var clip := ""
 		if champion != null and champion.body_style == &"shadow":
 			if _katana_stance and _anim.has_animation("attack_katana"):
 				clip = "attack_katana"
+			elif combo_index >= 0 and _anim.has_animation("combo_%d" % (combo_index + 1)):
+				clip = "combo_%d" % (combo_index + 1)
+				played_authored_combo = true
 			elif _anim.has_animation("attack_daggers"):
 				clip = "attack_daggers"
 		elif champion != null and champion.body_style == &"storm":
@@ -161,9 +173,14 @@ func play_attack(step: AttackStep, speed: float = 1.0) -> void:
 		if clip.is_empty() and _anim.has_animation("attack"):
 			clip = "attack"
 		if not clip.is_empty():
+			var clip_speed := effective_speed
+			if played_authored_combo:
+				var anim_res := _anim.get_animation(clip)
+				var anim_len := anim_res.length if anim_res != null else attack_dur
+				clip_speed = clampf(anim_len / maxf(attack_dur, 0.08), 0.65, 2.2)
 			_anim.stop()
-			_anim.play(clip, 0.05, effective_speed)
-			_action_lock = (step.windup + step.recovery) / effective_speed
+			_anim.play(clip, 0.05, clip_speed)
+			_action_lock = attack_dur
 	_kill_tween()
 	_rig.rotation.y = 0.0
 	var strike := (step.windup + 0.04) / effective_speed
@@ -184,13 +201,56 @@ func play_attack(step: AttackStep, speed: float = 1.0) -> void:
 				w.rotation = Vector3(0.0, deg_to_rad(-6.0 * side), 0.0)
 				w.position = _rest_position[i] + Vector3(0.0, 0.0, 0.3)
 				_tween.tween_property(w, "position:z", _rest_position[i].z - 0.4, strike).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if step.motion == AttackStep.Motion.SPIN:
+	if step.motion == AttackStep.Motion.SPIN and not played_authored_combo:
 		_tween.tween_property(_rig, "rotation:y", -TAU, strike + 0.08 / effective_speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if spirit:
 		spirit.flare()
 	_tween.chain().tween_interval(hold)
 	_tween.chain().tween_callback(func() -> void: _rig.rotation.y = 0.0)
 	_return_to_rest(0.15 / effective_speed, true)
+
+
+## Returns the live world position of Veyrath's right or left dagger (socket_hand_R/L),
+## falling back to hand height at the body origin.
+func get_dagger_world_position(right: bool = true) -> Vector3:
+	if _model_root != null and is_instance_valid(_model_root):
+		var skel := _find_skeleton(_model_root)
+		if skel != null:
+			var bname := "socket_hand_R" if right else "socket_hand_L"
+			var idx := skel.find_bone(bname)
+			if idx < 0:
+				idx = skel.find_bone("RightHand" if right else "LeftHand")
+			if idx >= 0:
+				return skel.global_transform * skel.get_bone_global_pose(idx).origin
+	var side := 0.32 if right else -0.32
+	return global_transform * Vector3(side, 1.08, -0.22)
+
+
+## Plays a rapid 3-hit twin-dagger flurry (combo_1 -> combo_2 -> combo_4) synced
+## to Crimson Dimensional Slashes so each slash visibly launches from his daggers.
+func play_crimson_slash_flurry() -> void:
+	if _anim == null or _dead:
+		return
+	var clips := ["combo_1", "combo_3", "combo_4"]
+	var delays := [0.0, 0.18, 0.36]
+	_action_lock = 0.72
+	for i in clips.size():
+		var clip_name: String = clips[i]
+		if not _anim.has_animation(clip_name):
+			clip_name = "attack"
+		if not _anim.has_animation(clip_name):
+			continue
+		var d: float = delays[i]
+		if d <= 0.0:
+			_anim.stop()
+			_anim.play(clip_name, 0.04, 1.35)
+		else:
+			var tw := create_tween()
+			tw.tween_interval(d)
+			tw.tween_callback(func() -> void:
+				if not _dead and _anim != null and _anim.has_animation(clip_name):
+					_anim.stop()
+					_anim.play(clip_name, 0.04, 1.25))
 
 
 ## Puts the weapons back at rest straight away (e.g. when a dash cancels a swing).
@@ -207,6 +267,11 @@ func rest() -> void:
 func show_charge(color: Color, amount: float) -> void:
 	if _pose == &"storm_sphere":
 		_charge_orb.visible = false
+		return
+	if _pose == &"phantom_vortex":
+		_charge_orb.visible = false
+		if is_instance_valid(_phantom_sphere):
+			_phantom_sphere.set_charge_ratio(amount)
 		return
 	_charge_material.albedo_color = Color(color.r * 2.5, color.g * 2.5, color.b * 2.5, 0.9)
 	_charge_orb.scale = Vector3.ONE * lerpf(0.2, 1.0, clampf(amount, 0.0, 1.0))
@@ -257,6 +322,8 @@ func begin_pose(pose: StringName, charge_time: float = 0.0, effects_parent: Node
 			_vfx_ascension_merge()
 		&"dagger_slam":
 			_pose_dagger_slam(charge_time)
+		&"phantom_vortex":
+			_vfx_phantom_vortex_charge(charge_time, effects_parent)
 
 
 ## Lets go of the current cast pose. Cheap when there is none.
@@ -276,7 +343,31 @@ func end_pose() -> void:
 			if is_instance_valid(_storm_sphere):
 				_storm_sphere.queue_free()
 			_storm_sphere = null
+		&"phantom_vortex":
+			if spirit:
+				spirit.settle()
+			if is_instance_valid(_phantom_sphere):
+				_phantom_sphere.queue_free()
+			_phantom_sphere = null
 	_pose = &""
+
+
+## Hands over the charged Phantom Wind Sphere on release and pins Susanoo's wife
+## gracefully at the launch point while he blink-jumps into the ground slam.
+func take_phantom_sphere() -> PhantomVortexImpact:
+	var orb := _phantom_sphere if is_instance_valid(_phantom_sphere) else null
+	_phantom_sphere = null
+	if spirit:
+		spirit.hold_launch_spot(0.75)
+	return orb
+
+
+func _vfx_phantom_vortex_charge(charge_time: float, effects_parent: Node) -> void:
+	if spirit:
+		spirit.assist_palm()
+	if effects_parent == null:
+		return
+	_phantom_sphere = PhantomVortexImpact.spawn_sphere(effects_parent, self, Vector3(0.32, 1.32, -0.78), maxf(charge_time, 0.25))
 
 
 ## Hands over the charged storm sphere so it can be slammed (null if there is none).
@@ -303,6 +394,9 @@ func _vfx_severance_draw() -> void:
 		_action_lock = minf(_anim.get_animation("katana_draw").length, 0.65)
 	if _katana == null:
 		return
+	_katana.visible = true
+	if _katana_scabbard_blade != null and is_instance_valid(_katana_scabbard_blade):
+		_katana_scabbard_blade.visible = false
 	if _katana_aura:
 		_katana_aura.infused = true
 	if _katana_hand_socket != null:
@@ -356,7 +450,10 @@ func _vfx_severance_sheathe() -> void:
 		return
 	if _katana_aura:
 		_katana_aura.infused = false
+	if _katana_scabbard_blade != null and is_instance_valid(_katana_scabbard_blade):
+		_katana_scabbard_blade.visible = true
 	if _katana_back_socket != null:
+		_katana.visible = false
 		if _katana.get_parent() != _katana_back_socket:
 			_katana.reparent(_katana_back_socket, false)
 		_katana.transform = _katana_rest
@@ -429,11 +526,15 @@ func _build_from_model() -> void:
 		_rig.add_child(_model_root)
 		_anim = _find_animation_player(_model_root)
 		if _anim != null:
-			for loop_clip in ["idle", "run", "run_katana"]:
+			for loop_clip in ["idle", "combat_idle", "katana_idle", "run", "run_katana"]:
 				if _anim.has_animation(loop_clip):
 					_anim.get_animation(loop_clip).loop_mode = Animation.LOOP_LINEAR
-			if _anim.has_animation("idle"):
-				_anim.play("idle")
+			for oneshot_clip in ["combo_1", "combo_2", "combo_3", "combo_4"]:
+				if _anim.has_animation(oneshot_clip):
+					_anim.get_animation(oneshot_clip).loop_mode = Animation.LOOP_NONE
+			var start_idle := "combat_idle" if _anim.has_animation("combat_idle") else "idle"
+			if _anim.has_animation(start_idle):
+				_anim.play(start_idle)
 	var ghost := CapsuleMesh.new()
 	ghost.radius = 0.36
 	ghost.height = 1.65
@@ -476,18 +577,33 @@ func _attach_shadow_katana() -> void:
 		_katana_hand_socket = hand
 
 	if _katana_back_socket != null:
-		# Diagonal back mount: hilt above right shoulder, curved crimson blade sweeping down-left.
-		_katana_rest = Transform3D(Basis.from_euler(Vector3(deg_to_rad(145.0), deg_to_rad(12.0), deg_to_rad(-32.0))), Vector3(0.0, 0.06, 0.04))
+		# Keep the drawn katana hidden while sheathed; the model's own shadow_katana sits inside shadow_scabbard.
+		_katana_rest = Transform3D.IDENTITY
 		_katana_back_socket.add_child(_katana)
 		_katana.transform = _katana_rest
+		_katana.visible = false
 	else:
 		_katana_rest = Transform3D(Basis.from_euler(Vector3(deg_to_rad(145.0), 0.0, deg_to_rad(-32.0))), Vector3(0.18, 1.48, 0.22))
 		_rig.add_child(_katana)
 		_katana.transform = _katana_rest
+		_katana.visible = false
 
+	_katana_scabbard_blade = _find_node_named(_model_root, "shadow_katana")
 	_katana_aura = WeaponAura.attach(_katana, Vector3(0.0, 0.18, 0.0), Vector3(0.0, 1.02, 0.05),
 		Color(1.0, 0.14, 0.26), Color(0.08, 0.02, 0.04, 0.8), false)
 	_collect_katana_materials(_katana)
+
+
+func _find_node_named(node: Node, target_name: String) -> Node3D:
+	if node == null:
+		return null
+	if node is Node3D and String(node.name).to_lower() == target_name:
+		return node as Node3D
+	for child in node.get_children():
+		var found := _find_node_named(child, target_name)
+		if found != null:
+			return found
+	return null
 
 
 func _collect_dagger_nodes(node: Node) -> void:

@@ -111,6 +111,10 @@ static func make_environment() -> Environment:
 	env.ambient_light_color = Color(0.22, 0.4, 0.42)
 	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.ssao_enabled = true
+	env.ssao_radius = 1.3
+	env.ssao_intensity = 1.75
+	env.ssao_power = 1.5
 	env.glow_enabled = true
 	env.glow_intensity = 0.85
 	env.glow_bloom = 0.05
@@ -118,6 +122,11 @@ static func make_environment() -> Environment:
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.04, 0.1, 0.11)
 	env.fog_density = 0.012
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.015
+	env.volumetric_fog_albedo = Color(0.10, 0.24, 0.28)
+	env.volumetric_fog_emission = Color(0.015, 0.04, 0.05)
+	env.volumetric_fog_length = 42.0
 	return env
 
 

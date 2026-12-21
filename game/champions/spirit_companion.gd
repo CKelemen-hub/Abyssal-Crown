@@ -11,6 +11,8 @@ const REST_OFFSET := Vector3(-0.85, 1.85, 0.75)
 const BRACE_OFFSET := Vector3(0.0, 1.6, 0.85)
 ## Merged: inside his chest.
 const MERGE_OFFSET := Vector3(0.0, 1.1, 0.0)
+## Assisting palm-to-palm Wind Sphere formation beside Susanoo's right hand.
+const PALM_ASSIST_OFFSET := Vector3(0.78, 1.28, -0.62)
 const REST_FOLLOW_SPEED := 5.0
 
 ## The body she follows. Its forward is -Z.
@@ -24,6 +26,7 @@ var _power := 0.0
 var _flare := 0.0
 var _bracing := false
 var _merged := false
+var _hold_world_left := 0.0
 var _visual: Node3D
 var _robe_material: StandardMaterial3D
 var _glow_material: StandardMaterial3D
@@ -110,7 +113,9 @@ func _process(delta: float) -> void:
 	_flare = maxf(_flare - delta * 3.0, 0.8 if _bracing else 0.0)
 	var visual_size := 0.35 if _merged else 1.0
 	_visual.scale = _visual.scale.lerp(Vector3.ONE * visual_size, 1.0 - exp(-12.0 * delta))
-	if anchor and is_instance_valid(anchor):
+	if _hold_world_left > 0.0:
+		_hold_world_left = maxf(_hold_world_left - delta, 0.0)
+	elif anchor and is_instance_valid(anchor):
 		var bob := Vector3(0.0, sin(_time * 1.6) * 0.08, 0.0)
 		var target := anchor.global_transform * offset + bob
 		global_position = global_position.lerp(target, 1.0 - exp(-follow_speed * delta))
@@ -150,6 +155,25 @@ func merge() -> void:
 	_flare = 1.0
 	offset = MERGE_OFFSET
 	follow_speed = 14.0
+
+
+## Moves right beside Susanoo's extended right palm to co-form the Phantom Wind Sphere.
+func assist_palm() -> void:
+	settle()
+	_bracing = true
+	_flare = 1.0
+	offset = PALM_ASSIST_OFFSET
+	follow_speed = 14.0
+
+
+## Holds at her current world spot during Susanoo's forward blink-jump (she stays present
+## at the launch point with follow-through rather than disappearing or merging).
+func hold_launch_spot(seconds: float = 0.75) -> void:
+	_hold_world_left = maxf(seconds, 0.1)
+	_bracing = false
+	_flare = 0.85
+	offset = REST_OFFSET
+	follow_speed = REST_FOLLOW_SPEED
 
 
 ## Back to her usual place behind his shoulder.

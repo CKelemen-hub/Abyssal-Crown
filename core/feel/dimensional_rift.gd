@@ -14,6 +14,9 @@ const NEBULA_TEX_PATH := "res://assets/vfx/textures/starry_nebula/starry_nebula_
 const WORMHOLE_GLB_PATH := "res://assets/models/vfx/5th_dimension_wormhole_animated.glb"
 const OPEN_TIME := 0.14
 const CLOSE_TIME := 0.28
+const SWALLOW_RADIUS := 0.85
+const PULL_STRENGTH := 2.65
+const SWALLOW_TIME := 0.26
 
 static var _nebula_tex: Texture2D
 static var _nebula_checked := false
@@ -34,6 +37,10 @@ var _core_flare: Node3D
 var _light: OmniLight3D
 var _arc_timer := 0.0
 var _collapse_done := false
+var _suction_enabled := true
+var _suction_delay := 0.20
+var _suction_radius := 2.4
+var _swallowed: Dictionary = {}
 
 
 static func _get_nebula_tex() -> Texture2D:
@@ -54,10 +61,13 @@ static func _get_wormhole_scene() -> PackedScene:
 
 ## Spawns a jagged spatial rift hovering at `elevation` m, oriented across `facing`.
 ## `shape_variant`: 0 = sleek needle tear, 1 = forked crack, 2 = shattered X-tear, -1 = random.
+## Applies a gentler localized black-hole pull than VoidVortex; non-boss enemies directly under
+## the crack (<= SWALLOW_RADIUS) get spiraled into the tear and disappear.
 static func spawn(parent: Node, origin: Vector3, facing: Vector3, length: float = 3.8,
 		duration: float = 3.0, violet: Color = Color(0.68, 0.22, 1.0),
 		hot: Color = Color(0.95, 0.72, 1.0), void_col: Color = Color(0.025, 0.012, 0.075, 0.98),
-		elevation: float = 1.18, shape_variant: int = -1) -> DimensionalRift:
+		elevation: float = 1.18, shape_variant: int = -1, suction_enabled: bool = true,
+		suction_delay: float = 0.20) -> DimensionalRift:
 	var fx := DimensionalRift.new()
 	fx._duration = maxf(duration, OPEN_TIME + CLOSE_TIME + 0.1)
 	fx._length = clampf(length, 1.8, 6.8)
@@ -65,6 +75,9 @@ static func spawn(parent: Node, origin: Vector3, facing: Vector3, length: float 
 	fx._shape_variant = shape_variant if shape_variant >= 0 else randi() % 3
 	fx._violet = violet
 	fx._hot = hot
+	fx._suction_enabled = suction_enabled
+	fx._suction_delay = maxf(suction_delay, 0.0)
+	fx._suction_radius = clampf(fx._length * 0.65, 2.0, 3.2)
 	parent.add_child(fx)
 	fx.global_position = origin
 	fx.rotation.y = FxKit.yaw(facing)
@@ -107,6 +120,38 @@ func _build(void_col: Color) -> void:
 
 	# 3b. Subtle 5th-dimension wormhole depth accent behind the tear (non-obstructive).
 	_add_wormhole_mesh(center + Vector3(0.0, -0.06, -0.18))
+
+	# 3c. Subtle black-hole inward-sucking shard particles so the rift visually pulls space inward.
+	if _suction_enabled:
+		var pull_parts := GPUParticles3D.new()
+		pull_parts.name = "RiftSuctionShards"
+		pull_parts.amount = 16
+		pull_parts.lifetime = 0.85
+		pull_parts.position = center
+		pull_parts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var pmat := ParticleProcessMaterial.new()
+		pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+		pmat.emission_ring_axis = Vector3.UP
+		pmat.emission_ring_radius = _suction_radius * 0.85
+		pmat.emission_ring_inner_radius = _suction_radius * 0.35
+		pmat.emission_ring_height = 0.65
+		pmat.gravity = Vector3.ZERO
+		pmat.radial_accel_min = -4.6
+		pmat.radial_accel_max = -2.4
+		pmat.orbit_velocity_min = 0.45
+		pmat.orbit_velocity_max = 0.9
+		pmat.scale_min = 0.04
+		pmat.scale_max = 0.11
+		pmat.color = _violet.lerp(_hot, 0.45)
+		pull_parts.process_material = pmat
+		var shard_m := PrismMesh.new()
+		shard_m.size = Vector3(0.32, 0.65, 0.18)
+		var smat := StandardMaterial3D.new()
+		smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		smat.albedo_color = _violet.lerp(_hot, 0.5) * 2.2
+		shard_m.material = smat
+		pull_parts.draw_pass_1 = shard_m
+		add_child(pull_parts)
 
 	# 4. 3D running violet ground lightning when the rift hovers low enough to arc to the floor.
 	if _elevation <= 1.35:
@@ -352,3 +397,59 @@ func _process(delta: float) -> void:
 
 	if _age >= _duration:
 		queue_free()
+
+
+func _physics_process(delta: float) -> void:
+	if not _suction_enabled or _age < maxf(OPEN_TIME * 0.5, _suction_delay) or _age >= _duration - CLOSE_TIME:
+		return
+	var floor_center := Vector3(global_position.x, 0.0, global_position.z)
+	var targets := MeleeArc.query(get_world_3d(), floor_center + Vector3.UP * 0.9, Vector3.FORWARD, _suction_radius, 360.0, PhysicsLayers.ENEMY)
+	for t in targets:
+		var enemy := t as Enemy
+		if enemy == null or enemy is SummonedAlly or enemy.state == Enemy.State.DEAD:
+			continue
+		if _swallowed.has(enemy.get_instance_id()):
+			continue
+		var to_center := floor_center - Vector3(enemy.global_position.x, 0.0, enemy.global_position.z)
+		var dist := to_center.length()
+		var is_boss := enemy.boss != null or enemy.tier >= EnemyArchetype.TIER_BOSS
+		# If the crack is directly on top of a non-boss enemy, suck them straight in and make them disappear!
+		if not is_boss and dist <= SWALLOW_RADIUS:
+			_swallow_enemy(enemy)
+			continue
+		# Otherwise apply a gentle black-hole tug (noticeably weaker than VoidVortex).
+		if dist > 0.15:
+			var falloff := clampf(1.0 - (dist / _suction_radius), 0.18, 1.0)
+			var resist := 0.42 if is_boss else 1.0
+			var step := to_center.normalized() * (PULL_STRENGTH * falloff * resist * delta)
+			enemy.global_position += Vector3(step.x, 0.0, step.z)
+
+
+func _swallow_enemy(enemy: Enemy) -> void:
+	_swallowed[enemy.get_instance_id()] = true
+	enemy.state = Enemy.State.DEAD
+	enemy.collision_layer = 0
+	enemy.collision_mask = 0
+	enemy.velocity = Vector3.ZERO
+	var rift_core := to_global(Vector3(0.0, _elevation, 0.0))
+	var parent := get_parent()
+	if parent:
+		BurstEffect.ring(parent, Vector3(enemy.global_position.x, 0.12, enemy.global_position.z), 1.35, _violet, 0.28)
+		TetherBeam.spawn(parent, rift_core, enemy, _violet, _hot, SWALLOW_TIME, 0.16, 0.85)
+	var tw := enemy.create_tween().set_parallel(true)
+	tw.tween_property(enemy, "global_position", rift_core, SWALLOW_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(enemy, "scale", Vector3(0.01, 0.01, 0.01), SWALLOW_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(enemy, "rotation:y", enemy.rotation.y + TAU * 1.5, SWALLOW_TIME)
+	tw.chain().tween_callback(func() -> void:
+		if not is_instance_valid(enemy):
+			return
+		enemy.visible = false
+		if parent and is_instance_valid(parent):
+			BurstEffect.ball(parent, rift_core, 0.45, _hot, 0.18)
+		# Deal lethal void damage (fills_gauge = false) so wave counters, FallenLog & SoulEssence fire cleanly.
+		var info := DamageInfo.new(99999.0, Vector3.ZERO, null)
+		info.fills_gauge = false
+		Hits.deal(enemy, info)
+		if is_instance_valid(enemy):
+			enemy.queue_free()
+	)

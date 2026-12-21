@@ -63,7 +63,9 @@ func missing_cost(slot: int) -> String:
 	var ability := abilities[slot]
 	if mana and ability.mana_cost > 0.0 and not mana.can_spend(ability.mana_cost):
 		return "Not enough mana"
-	if health and ability.health_cost_fraction > 0.0 and health.current <= 1.0:
+	if health and ability.min_health_fraction_to_cast > 0.0 and health.current < health.max_health * ability.min_health_fraction_to_cast:
+		return "Health below %d%%" % roundi(ability.min_health_fraction_to_cast * 100.0)
+	if health and (ability.health_cost_fraction > 0.0 or ability.health_cost_max_fraction > 0.0) and health.current <= 1.0:
 		return "Not enough health"
 	if ability.gauge_cost > 0.0 and (gauge == null or not gauge.can_spend(ability.gauge_cost)):
 		return "Ultimate not ready"
@@ -90,12 +92,19 @@ func release(slot: int, center: Vector3, direction: Vector3, effects_parent: Nod
 	var ctx := make_context(center, direction, effects_parent, ability.color)
 	if not _effects_check(ability, ctx).is_empty():
 		return false
-	var stacks := _pay(slot, ability)
 	var cr := clampf(charge_ratio, 0.0, 1.0)
+	var paid := _pay(slot, ability, cr)
+	var stacks: int = paid["stacks"]
+	var hp_spent: float = paid["hp_spent"]
+	ctx.charge_ratio = cr
 	ctx.size_scale = (1.0 + stacks * ability.size_per_charge) * (1.0 + cr * ability.charge_size_bonus)
 	ctx.damage_scale = (1.0 + stacks * ability.damage_per_charge) * (1.0 + cr * ability.charge_damage_bonus)
 	ctx.fills_gauge = ability.gauge_cost <= 0.0
-	ctx.on_hits = _on_hits.bind(ability)
+	var refund_box := [0.0]
+	if ability.refund_health_on_hit and hp_spent > 0.0:
+		var bonus := lerpf(ability.hit_heal_bonus_min, ability.hit_heal_bonus_max, cr)
+		refund_box[0] = hp_spent * (1.0 + bonus)
+	ctx.on_hits = _on_hits.bind(ability, refund_box)
 	for effect in ability.effects:
 		if effect:
 			effect.apply(ctx)
@@ -121,12 +130,20 @@ func _has(slot: int) -> bool:
 	return slot >= 0 and slot < abilities.size()
 
 
-## Takes every cost and starts the cooldown. Returns the number of charges spent.
-func _pay(slot: int, ability: AbilityData) -> int:
+## Takes every cost and starts the cooldown. Returns {"stacks": int, "hp_spent": float}.
+func _pay(slot: int, ability: AbilityData, charge_ratio: float = 0.0) -> Dictionary:
 	if mana and ability.mana_cost > 0.0:
 		mana.spend(ability.mana_cost)
-	if health and ability.health_cost_fraction > 0.0:
-		health.spend(health.current * ability.health_cost_fraction)
+	var hp_spent := 0.0
+	if health and (ability.health_cost_fraction > 0.0 or ability.health_cost_max_fraction > 0.0):
+		var cost_frac := ability.health_cost_fraction
+		if ability.health_cost_max_fraction > ability.health_cost_fraction:
+			cost_frac = lerpf(ability.health_cost_fraction, ability.health_cost_max_fraction, charge_ratio)
+			hp_spent = minf(health.max_health * cost_frac, maxf(health.current - 1.0, 0.0))
+		else:
+			hp_spent = minf(health.current * cost_frac, maxf(health.current - 1.0, 0.0))
+		if hp_spent > 0.0:
+			health.spend(hp_spent)
 	if gauge and ability.gauge_cost > 0.0:
 		gauge.spend(ability.gauge_cost)
 	var stacks := 0
@@ -134,7 +151,7 @@ func _pay(slot: int, ability: AbilityData) -> int:
 		stacks = int(charges.current)
 		charges.spend(float(stacks))
 	_cooldowns[slot] = ability.cooldown
-	return stacks
+	return {"stacks": stacks, "hp_spent": hp_spent}
 
 
 func _effects_check(ability: AbilityData, ctx: AbilityContext) -> String:
@@ -146,7 +163,10 @@ func _effects_check(ability: AbilityData, ctx: AbilityContext) -> String:
 	return ""
 
 
-func _on_hits(count: int, ability: AbilityData) -> void:
+func _on_hits(count: int, ability: AbilityData, refund_box: Array = [0.0]) -> void:
+	if count > 0 and health != null and refund_box.size() > 0 and float(refund_box[0]) > 0.0:
+		health.heal(float(refund_box[0]))
+		refund_box[0] = 0.0
 	hits_landed.emit(ability, count)
 
 

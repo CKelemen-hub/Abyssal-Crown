@@ -11,7 +11,8 @@
 [ext_resource type="Script" path="res://core/combat/effects/beam_effect.gd" id="s_beam"]
 [ext_resource type="Script" path="res://core/combat/effects/leap_effect.gd" id="s_leap"]
 [ext_resource type="PackedScene" path="res://assets/characters/storm/storm.glb" id="m_storm"]
-[ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/title_storm.ogv" id="v_title"]
+[ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/title_loop.ogv" id="v_title"]
+[ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/title_intro.ogv" id="v_title_intro"]
 
 [sub_resource type="Resource" id="palm_1"]
 script = ExtResource("s_step")
@@ -150,6 +151,8 @@ cooldown = 8.0
 cast_time = 0.4
 recovery = 0.6
 cast_move_factor = 0.0
+recoil_distance = 2.25
+recoil_charge_bonus = 0.65
 consumes_charges = true
 effects = Array[ExtResource("s_effect")]([SubResource("roar_beam")])
 color = Color(0.365, 0.902, 1, 1)
@@ -163,6 +166,49 @@ indicator_forward_offset = 0.6
 max_charge_time = 2.0
 charge_damage_bonus = 0.85
 charge_size_bonus = 0.65
+
+[sub_resource type="Resource" id="pvi_slam"]
+script = ExtResource("s_area")
+radius = 4.6
+damage = 26.0
+knockback = 5.5
+flash_size = 0.0
+ring_visual = false
+
+[sub_resource type="Resource" id="pvi_vortex"]
+script = ExtResource("s_vortex")
+radius = 4.6
+duration = 2.1
+tick_interval = 0.22
+tick_damage = 8.0
+forward_offset = 0.0
+vfx_id = &"phantom_vortex_impact"
+
+[sub_resource type="Resource" id="phantom_vortex_impact"]
+script = ExtResource("s_ability")
+display_name = "Phantom Vortex Impact"
+description = "Susanoo and his wife join palms to condense a roaring cyan-white wind sphere, then he blink-jumps forward and drives it into the ground, erupting into a massive vortex shockwave. Hold E to charge for greater radius and power."
+mana_cost = 35.0
+cooldown = 10.0
+cast_time = 0.32
+recovery = 0.24
+cast_move_factor = 0.0
+lunge_distance = 5.2
+lunge_time = 0.2
+consumes_charges = true
+size_per_charge = 0.2
+damage_per_charge = 0.15
+indicator_type = 2
+indicator_radius = 4.6
+indicator_forward_offset = 5.2
+max_charge_time = 1.5
+charge_damage_bonus = 0.8
+charge_size_bonus = 0.16
+effects = Array[ExtResource("s_effect")]([SubResource("pvi_slam"), SubResource("pvi_vortex")])
+color = Color(0.365, 0.902, 1, 1)
+hit_stop = 0.11
+shake = 0.78
+cast_pose = &"phantom_vortex"
 
 [sub_resource type="Resource" id="ascension_vortex"]
 script = ExtResource("s_vortex")
@@ -213,11 +259,11 @@ display_name = "Susanoo"
 title = "Storm of Kushinadahime"
 role = "Brawler · Wind & Lightning"
 description = "Slow, tough and loud. Kushinadahime channels wind into his fists; he spends it on lightning that pulls whole crowds together."
-max_health = 120.0
+max_health = 1000.0
 move_speed = 7.0
 weapon = SubResource("tempest_palm")
 dash = SubResource("gale_step")
-abilities = Array[ExtResource("s_ability")]([SubResource("spiral_tempest"), SubResource("dragons_roar")])
+abilities = Array[ExtResource("s_ability")]([SubResource("spiral_tempest"), SubResource("dragons_roar"), SubResource("phantom_vortex_impact")])
 ultimate = SubResource("twin_dragon_ascension")
 passive_name = "Kushinadahime Wind"
 passive_description = "Kushinadahime builds up to 3 Wind Charge: 1 per thunder palm that lands, 1 per Gale Step. Spiraling Tempest and Dragon's Roar Beam spend them all to grow bigger and stronger."
@@ -234,9 +280,11 @@ ui_accent = Color(0.365, 0.902, 1, 1)
 ui_on_accent = Color(0, 0.212, 0.243, 1)
 select_confirm_text = "Ascend the Storm"
 title_video = ExtResource("v_title")
+title_intro_video = ExtResource("v_title_intro")
+title_menu_rects = Array[Rect2]([Rect2(0.2161, 0.5491, 0.0859, 0.0611), Rect2(0.1896, 0.6278, 0.1375, 0.062), Rect2(0.2151, 0.7083, 0.088, 0.0648)])
 fx_colors = {
-&"wind": Color(0, 0.796, 0.902, 1),
-&"cyan": Color(0.365, 0.902, 1, 1),
-&"silver": Color(0.878, 0.886, 0.925, 1),
-&"lightning": Color(0.72, 0.86, 1, 1)
+&"wind": Color(0.08, 0.42, 0.98, 1),
+&"cyan": Color(0.14, 0.54, 1, 1),
+&"silver": Color(0.86, 0.94, 1, 1),
+&"lightning": Color(0.42, 0.64, 1, 1)
 }

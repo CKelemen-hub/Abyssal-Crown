@@ -47,13 +47,17 @@ var _ground_mat: ShaderMaterial
 var _light: OmniLight3D
 var _arc_timer := 0.0
 var _beam_ended := false
+var _anchor: Node3D
+var _direction := Vector3.FORWARD
+var _forward_offset := 0.6
 
 
 ## origin: floor point at the muzzle. direction: horizontal aim vector.
 ## length and width: beam dimensions in metres.
 static func spawn(parent: Node, origin: Vector3, direction: Vector3, length: float, width: float,
 		duration: float, ground_duration: float, color: Color, core: Color,
-		lightning: Color = Color(0.0, 0.0, 0.0, 0.0), accent: Color = Color(0.23, 0.51, 0.96)) -> SpiritBeam:
+		lightning: Color = Color(0.0, 0.0, 0.0, 0.0), accent: Color = Color(0.23, 0.51, 0.96),
+		anchor: Node3D = null, forward_offset: float = 0.6) -> SpiritBeam:
 	var fx := SpiritBeam.new()
 	fx._length = maxf(length, 1.0)
 	fx._width = maxf(width, 0.4)
@@ -62,6 +66,9 @@ static func spawn(parent: Node, origin: Vector3, direction: Vector3, length: flo
 	fx._color = color
 	fx._core = core
 	fx._lightning = lightning if lightning.a > 0.0 else core
+	fx._anchor = anchor
+	fx._direction = FxKit.flat(direction)
+	fx._forward_offset = forward_offset
 	parent.add_child(fx)
 	fx.global_position = origin
 	fx.rotation.y = FxKit.yaw(direction)
@@ -204,10 +211,10 @@ func _build_dragon_muzzle(accent: Color) -> void:
 	_dragon_head.position = Vector3(0.0, 0.0, -0.55)
 	_beam_root.add_child(_dragon_head)
 	_dragon_mat = FxKit.shader_material(SPIRIT_SHADER, {
-		"body_color": _color,
-		"edge_color": _core,
-		"accent_color": accent,
-		"energy": 1.08,
+		"body_color": Color(0.03, 0.18, 0.78),
+		"edge_color": Color(0.80, 0.92, 1.0),
+		"accent_color": Color(0.28, 0.24, 1.0),
+		"energy": 1.65,
 		"scales": 28.0,
 		"fade": 1.0,
 	})
@@ -305,6 +312,11 @@ func _process(delta: float) -> void:
 	_age += delta
 	var shoot := ease(clampf(_age / SHOOT_TIME, 0.0, 1.0), 0.35)
 	if not _beam_ended:
+		if _anchor != null and is_instance_valid(_anchor):
+			var cur_muzzle := Vector3(_anchor.global_position.x, _anchor.global_position.y, _anchor.global_position.z) + _direction * _forward_offset
+			_beam_root.position = to_local(cur_muzzle) + Vector3.UP * BEAM_HEIGHT
+			if _light:
+				_light.position = _beam_root.position + Vector3(0.0, 0.4, -_length * 0.15)
 		_helix_root.rotation.z += delta * 11.0
 		var pulse := 1.0 + 0.08 * sin(_age * 65.0)
 		_beam_root.scale = Vector3(pulse, pulse, 1.0)

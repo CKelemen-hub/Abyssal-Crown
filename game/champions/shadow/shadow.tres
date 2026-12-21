@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://core/combat/effects/summon_effect.gd" id="s_summon"]
 [ext_resource type="Script" path="res://core/combat/summon_data.gd" id="s_summon_data"]
 [ext_resource type="Script" path="res://core/combat/effects/chain_dash_effect.gd" id="s_chain"]
+[ext_resource type="Script" path="res://core/combat/effects/vortex_effect.gd" id="s_vortex"]
+[ext_resource type="Script" path="res://core/combat/effects/beam_effect.gd" id="s_beam"]
 [ext_resource type="PackedScene" path="res://assets/characters/shadow/shadow.glb" id="m_shadow"]
 [ext_resource type="PackedScene" path="res://assets/characters/cindergate/sol_brute.glb" id="m_wolf"]
 [ext_resource type="VideoStreamTheora" path="res://assets/cutscenes/shadow_ultimate.ogv" id="v_ult"]
@@ -128,8 +130,10 @@ lifesteal = 0.15
 [sub_resource type="Resource" id="crimson_pact"]
 script = ExtResource("s_ability")
 display_name = "Blood Sacrifice"
-description = "Costs 10% of current health. A crimson circle expands across the floor and yanks marked enemies inward. Then 5 s of lifesteal (15%) and haste (+35% attack speed)."
-health_cost_fraction = 0.1
+description = "Crimson ability (blocked below 10% HP). Costs 5–15% max health depending on charge. A crimson circle expands across the floor and yanks marked enemies inward. Then 5 s of lifesteal (15%) and haste (+35% attack speed)."
+health_cost_fraction = 0.05
+health_cost_max_fraction = 0.15
+min_health_fraction_to_cast = 0.1
 cooldown = 10.0
 cast_time = 0.2
 recovery = 0.2
@@ -216,6 +220,76 @@ hit_stop = 0.03
 shake = 0.25
 cast_pose = &"dagger_slam"
 
+[sub_resource type="Resource" id="void_vortex_effect"]
+script = ExtResource("s_vortex")
+radius = 3.6
+duration = 3.5
+tick_interval = 0.25
+tick_damage = 8.0
+forward_offset = 4.5
+vfx_id = &"void_vortex"
+
+[sub_resource type="Resource" id="void_vortex_ability"]
+script = ExtResource("s_ability")
+display_name = "Void Vortex"
+description = "Tears open a swirling dimensional singularity ahead that drags enemies inward and shreds them with void energy for 3.5 s. Hold E to charge for larger radius and heavier damage."
+mana_cost = 25.0
+cooldown = 8.0
+cast_time = 0.18
+recovery = 0.2
+cast_move_factor = 0.35
+effects = Array[ExtResource("s_effect")]([SubResource("void_vortex_effect")])
+color = Color(0.68, 0.2, 0.96, 1)
+hit_stop = 0.04
+shake = 0.28
+indicator_type = 2
+indicator_radius = 3.6
+indicator_forward_offset = 4.5
+max_charge_time = 1.5
+charge_damage_bonus = 0.75
+charge_size_bonus = 0.45
+
+[sub_resource type="Resource" id="crimson_slashes_effect"]
+script = ExtResource("s_beam")
+length = 9.5
+width = 3.2
+duration = 0.65
+tick_interval = 0.2
+tick_damage = 14.0
+knockback = 2.5
+forward_offset = 0.0
+ground_duration = 2.0
+ground_tick_interval = 0.45
+ground_tick_damage = 4.0
+vfx_id = &"crimson_slash"
+
+[sub_resource type="Resource" id="crimson_slashes_ability"]
+script = ExtResource("s_ability")
+display_name = "Crimson Slashes"
+description = "Crimson ability (blocked below 10% HP). Costs 5–15% max health depending on charge. Unleashes 3 sweeping crimson-and-black dimensional slashes from Veyrath's twin daggers. Hitting an enemy refunds the spent health plus 10–30% bonus healing."
+mana_cost = 0.0
+health_cost_fraction = 0.05
+health_cost_max_fraction = 0.15
+min_health_fraction_to_cast = 0.1
+refund_health_on_hit = true
+hit_heal_bonus_min = 0.1
+hit_heal_bonus_max = 0.3
+cooldown = 7.0
+cast_time = 0.16
+recovery = 0.2
+cast_move_factor = 0.35
+effects = Array[ExtResource("s_effect")]([SubResource("crimson_slashes_effect")])
+color = Color(0.92, 0.06, 0.16, 1)
+hit_stop = 0.05
+shake = 0.34
+indicator_type = 1
+indicator_length = 9.5
+indicator_width = 3.2
+indicator_forward_offset = 0.0
+max_charge_time = 1.5
+charge_damage_bonus = 0.8
+charge_size_bonus = 0.5
+
 [sub_resource type="Resource" id="severance_dash"]
 script = ExtResource("s_chain")
 max_targets = 6
@@ -255,15 +329,21 @@ display_name = "Veyrath"
 title = "The Void Ripper"
 role = "Assassin · Shadow & Blood"
 description = "Fast and fragile. Marks prey with his daggers, pays for power in his own blood, and wins it back by striking."
-max_health = 90.0
+max_health = 1000.0
 move_speed = 8.0
 weapon = SubResource("twin_fang")
 dash = SubResource("void_flicker")
-abilities = Array[ExtResource("s_ability")]([SubResource("crimson_pact"), SubResource("shadow_soldiers")])
+abilities = Array[ExtResource("s_ability")]([SubResource("crimson_pact"), SubResource("shadow_soldiers"), SubResource("void_vortex_ability"), SubResource("crimson_slashes_ability")])
 ultimate = SubResource("severance")
 passive_name = "Shadow Mark"
 passive_description = "The 4th hit of Twin Fang Combo marks enemies for 6 s. Marked enemies take +15% damage from his abilities, are pulled in by Blood Sacrifice and are the targets of Void Severance."
 bonus_vs_marked = 0.15
+has_blood_meter = true
+blood_max = 100.0
+blood_per_hit = 8.0
+blood_per_kill = 20.0
+blood_summon_hold_time = 1.5
+blood_summon_lifetime = 18.0
 model_scene = ExtResource("m_shadow")
 model_yaw_degrees = 180.0
 body_style = &"shadow"

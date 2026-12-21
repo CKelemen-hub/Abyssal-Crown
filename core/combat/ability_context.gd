@@ -14,6 +14,8 @@ var color: Color = Color.WHITE
 ## Bigger than 1 when powered up (e.g. by spending charges).
 var size_scale: float = 1.0
 var damage_scale: float = 1.0
+## Hold-to-charge progress (0.0 on quick tap -> 1.0 at full hold charge).
+var charge_ratio: float = 0.0
 var bonus_vs_marked: float = 0.0
 ## False when this ability's hits shouldn't charge the ultimate gauge (the ultimate itself).
 var fills_gauge: bool = true
@@ -76,6 +78,7 @@ func copy_at(point: Vector3) -> AbilityContext:
 	copy.color = color
 	copy.size_scale = size_scale
 	copy.damage_scale = damage_scale
+	copy.charge_ratio = charge_ratio
 	copy.bonus_vs_marked = bonus_vs_marked
 	copy.fills_gauge = fills_gauge
 	copy.on_hits = on_hits
