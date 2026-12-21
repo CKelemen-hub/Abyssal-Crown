@@ -7,7 +7,7 @@ what waits for the user). Then read the docs your task needs, and `board.md`
 before you write anything. Claude, Gemini and Codex share this folder. Update
 `CLAUDE.md` (Current state) and this index before you stop.
 
-**Current handoff C-10.** Start with [Claude's gameplay brief](../CLAUDE.md),
+**Current handoff C-11.** REF-1 published the Susanoo and Kushinadahime target reference through Git LFS; the remaining storm reference images were already tracked. Start with [Claude's gameplay brief](../CLAUDE.md),
 [Gemini's visual brief](../GEMINI.md), [Codex instructions](../AGENTS.md)
 and [current assignments](board.md). GP-01 covers victory and portal transfer.
 VIS-01 covers map designs and Google Flow keyframes for Blender cutscenes.

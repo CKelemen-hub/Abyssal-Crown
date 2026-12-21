@@ -113,7 +113,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
 ## Current state
 
-**Codex handoff C-10.** Live assets are shadow040, katana040, storm040,
+**Codex handoff C-11.** Published `art/characters/storm/reference/target_duo_front_2026-12-20.webp` through Git LFS (REF-1); the other storm reference images were already tracked. Live assets are shadow040, katana040, storm040,
 spirit040 and dragon040. The storm models use separate copies of ST-R 006
 and SP-R 018 on the gameplay rigs. Their original working directories remain
 local and paused. Open the packed v040 Blender files to edit. The historical
