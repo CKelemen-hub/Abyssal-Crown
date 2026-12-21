@@ -113,6 +113,14 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
 ## Current state
 
+**CS-02A and AN-44.** The Sovereign comic automatically plays four two-second
+beats between fades. Gameplay stays paused until the arena is visible. Esc/B
+skips. Susanoo uses a separate combat_idle clip on the live storm040 rig.
+ChampionBody installs it in a local animation library and applies the first
+frame immediately. The source GLB and other action clips remain unchanged.
+See docs/README.md for the bake and validation commands.
+Godot 4.7.2 headless passed 31/31 smoke steps, five comic scenarios and the idle test. Compatibility previews inspected.
+
 **DIR-01 · DEC-0009.** The user authorizes project work through publication.
 Codex as Game Director reviews, tests, commits and pushes to origin/main
 without further confirmation. Prior approval requests and uncommitted status

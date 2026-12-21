@@ -538,6 +538,12 @@ func _build_from_model() -> void:
 		_rig.add_child(_model_root)
 		_anim = _find_animation_player(_model_root)
 		if _anim != null:
+			if champion.body_style == &"storm" and not _anim.has_animation("combat_idle"):
+				# Keep imported clips shared while isolating the added idle to this actor.
+				var library := _anim.get_animation_library(&"").duplicate() as AnimationLibrary
+				library.add_animation(&"combat_idle", preload("res://game/champions/storm/combat_idle.tres"))
+				_anim.remove_animation_library(&"")
+				_anim.add_animation_library(&"", library)
 			for loop_clip in ["idle", "combat_idle", "katana_idle", "run", "run_katana"]:
 				if _anim.has_animation(loop_clip):
 					_anim.get_animation(loop_clip).loop_mode = Animation.LOOP_LINEAR
@@ -547,6 +553,8 @@ func _build_from_model() -> void:
 			var start_idle := "combat_idle" if _anim.has_animation("combat_idle") else "idle"
 			if _anim.has_animation(start_idle):
 				_anim.play(start_idle)
+				if champion.body_style == &"storm":
+					_anim.advance(0.0)
 	var ghost := CapsuleMesh.new()
 	ghost.radius = 0.36
 	ghost.height = 1.65

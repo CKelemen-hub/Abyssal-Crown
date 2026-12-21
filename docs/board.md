@@ -12,6 +12,8 @@ Blocked (waiting on something outside the team).
 | ID | Goal and source | Owner | Status | Paths | Acceptance |
 |---|---|---|---|---|---|
 | DIR-01 | User standing authorization | Codex (Director) | Done | Project instructions, specialist briefs, board and docs | Proceed through review and publication without repeated requests |
+| AN-44 | Susanoo relaxed combat idle | Codex (Animation) | Done, 33 samples and movement check passed | tools/storm_idle*.gd*, game/champions/storm/combat_idle.tres, game/champions/champion_body.gd, docs | Lower arms, loop and verify return from run |
+| CS-02A | Automatic manga timing and fades | Codex (Director) | Done, 5 cases passed | game/ui/boss_comic.gd, tools/comic_test.gd, README, story docs and handover | Two-second beats, pause through both transitions, skip and cleanup |
 | CS-02 | User manga pipeline and Gemini page 01 | Codex (Director) | Review, four Godot captures and five interaction checks | assets/comics/cs02/**, game/ui/boss_comic.gd*, game/hollow_abyss_run.gd (intro only), tools/comic_test.gd*, AGENTS.md, README.md, docs and handover | Shadow arena page advances, skips and releases combat |
 | QA-43 | User-requested rig and art review of ST-R and SP-R | Codex (Technical Artist) | Done, 24 pose checks | tools/duo_rig_audit.py, director handover | Compare v042 rigs, maps, animation samples and triangle limits |
 | REF-2 | Retire obsolete duo sheets after user ZIP | Codex (Director) | Review | art/characters/storm/reference/stitch_storm_*.jpg, storm/scripts/{landmarks.json,10_spirit_setup.py,08_s3_head_hair_blindfold.py}, art/reference/stitch/stitch_storm_turnaround.*, docs and handover | Verify ZIP and setup paths |

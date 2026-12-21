@@ -1,5 +1,11 @@
 # Docs index
 
+**AN-44 and CS-02A.** Susanoo uses a 3.2-second combat idle in ChampionBody.
+Rebake with `godot --headless --script res://tools/storm_idle_bake.gd` from
+the project root and check with `godot --headless --script res://tools/storm_idle_test.gd`.
+The [boss intro](story/cutscenes/01-intro-and-hollow-abyss.md) automatically
+reveals panels at two-second intervals. Use Esc or B to skip.
+
 [Standing authorization](decisions/0009-standing-authorization.md) governs project work and publication.
 
 **CS-02 · Veyrath.** [Gemini’s page manifest](../art/visual_dev/CS02/CS02_PG01_manifest.md)
