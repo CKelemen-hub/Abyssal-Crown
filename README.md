@@ -31,8 +31,9 @@ in [docs/champions.md](docs/champions.md).
 ## Manga cutscenes
 
 When Veyrath enters the Hollow Sovereign arena, combat pauses for a
-four-panel page. Click, press Enter or use the bottom gamepad button to
-advance. Esc or the right gamepad button skips to combat. Susanoo enters
+four-panel page. The arena fades out, then panels and dialogue appear automatically
+every two seconds. The clash holds for two seconds before the arena fades back in.
+Esc or the right gamepad button skips to combat. Susanoo enters
 combat directly until his page is available.
 
 ## Main characters

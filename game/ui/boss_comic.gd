@@ -2,6 +2,8 @@ extends CanvasLayer
 ## CS-02, Veyrath's Hollow Abyss page. Keep art, speech and lettering independent.
 signal finished
 
+const FADE_SECONDS := 0.32
+const BEAT_SECONDS := 2.0
 const PAGE := Vector2(1920, 1080)
 const BACKDROP := preload("res://assets/comics/cs02/CS02_PG01_bg.jpg")
 const FRAME := preload("res://assets/comics/cs02/frame_hollow_abyss_boss_v01.png")
@@ -22,7 +24,9 @@ var _was_paused := false
 var _panels: Array[Control] = []
 var _hint := Label.new()
 var _flash := ColorRect.new()
-var _motion: Tween
+var _black := ColorRect.new()
+var _timeline: Tween
+var _leaving := false
 
 
 func _ready() -> void:
@@ -31,10 +35,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_was_paused = get_tree().paused
 	get_tree().paused = true
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	add_child(black)
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_black.color = Color.BLACK
+	_black.modulate.a = 0.0
+	page.modulate.a = 0.0
+	add_child(_black)
+	_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(page)
 	page.size = PAGE
 	page.clip_contents = true
@@ -82,7 +87,17 @@ void fragment() {
 	_hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	page.add_child(_hint)
-	advance()
+	_hint.text = "Esc · B   Skip"
+	# The page and its tweens belong to this always-processing layer.
+	# Keep the arena frozen until the black backing has fully cleared.
+	_timeline = create_tween()
+	_timeline.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_timeline.tween_property(_black, "modulate:a", 1.0, FADE_SECONDS)
+	_timeline.tween_property(page, "modulate:a", 1.0, FADE_SECONDS)
+	for i in _panels.size():
+		_timeline.tween_callback(_reveal.bind(i))
+		_timeline.tween_interval(BEAT_SECONDS)
+	_timeline.tween_callback(_leave)
 
 
 func _fit() -> void:
@@ -150,44 +165,41 @@ func _input(event: InputEvent) -> void:
 		button = event.button_index
 	if button == JOY_BUTTON_B or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_finish()
-	elif button == JOY_BUTTON_A or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_right") or (
-			event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
-		get_viewport().set_input_as_handled()
-		advance()
+		_leave()
 
 
-func advance() -> void:
-	if _done:
+func _leave() -> void:
+	if _leaving:
 		return
-	if _motion:
-		_motion.kill()
-		var old := _panels[beat]
-		old.position = BOXES[beat].position if beat < 3 else Vector2.ZERO
-		old.scale = Vector2.ONE
-		old.modulate = Color.WHITE
-	beat += 1
-	if beat == 4:
-		_finish()
-		return
-	_hint.text = "%d / 4      Click · Enter · A   %s       Esc · B   Skip" % [beat + 1, "Fight" if beat == 3 else "Next"]
+	_leaving = true
+	_timeline.kill()
+	var fade := create_tween()
+	fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if page.modulate.a > 0.0:
+		fade.tween_property(page, "modulate:a", 0.0, FADE_SECONDS * page.modulate.a)
+	fade.tween_property(_black, "modulate:a", 0.0, FADE_SECONDS)
+	fade.tween_callback(_finish)
+
+
+func _reveal(index: int) -> void:
+	beat = index
 	var panel := _panels[beat]
 	panel.show()
-	_motion = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var motion := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if beat == 3:
 		for i in 3:
 			_panels[i].hide()
-		_motion.tween_property(panel, "scale", Vector2.ONE, 0.45).from(Vector2.ONE * 1.19)
-		_motion.tween_property(_flash, "color:a", 0.0, 0.22).from(0.65)
+		motion.tween_property(panel, "scale", Vector2.ONE, 0.45).from(Vector2.ONE * 1.19)
+		motion.tween_property(_flash, "color:a", 0.0, 0.22).from(0.65)
 	else:
-		_motion.tween_property(panel, "modulate:a", 1.0, 0.25).from(0.0)
+		motion.tween_property(panel, "modulate:a", 1.0, 0.25).from(0.0)
 		if beat == 1:
-			_motion.tween_property(panel, "scale", Vector2.ONE, 0.3).from(Vector2.ONE * 0.93)
+			motion.tween_property(panel, "scale", Vector2.ONE, 0.3).from(Vector2.ONE * 0.93)
 		else:
 			var offset := Vector2(0, 58) if beat == 0 else Vector2(58, 0)
-			_motion.tween_property(panel, "position", panel.position, 0.25).from(panel.position + offset)
+			motion.tween_property(panel, "position", panel.position, 0.25).from(panel.position + offset)
 	if beat == 1 or beat == 3:
-		_motion.tween_method(_shake.bind(panel, panel.position, 18.0 if beat == 3 else 4.0), 0.0, 1.0, 0.3)
+		motion.tween_method(_shake.bind(panel, panel.position, 18.0 if beat == 3 else 4.0), 0.0, 1.0, 0.3)
 
 
 func _shake(t: float, panel: Control, origin: Vector2, strength: float) -> void:

@@ -14,7 +14,7 @@
 | ID | Title | Trigger | Target Runtime | Format |
 |---|---|---|---|---|
 | `CS-01` | **Opening — The Sky Falls & Veyrath's Arrival** | Game Opening / First entry into Hollow Abyss (`trigger_hub_enter_hollow_abyss`) | **60 s** (20 s invasion + 40 s detailed fight) | Pre-rendered `.ogv` (**Google Flow** First→Last keyframes) + VO track |
-| `CS-02` | **Boss Intro — The Hollow Sovereign** | Entering Boss Arena (`trigger_ha_boss_intro`) | Variable (player-paced) | **Manga-panel dialogue page** (Godot UI over boss-room bg) + optional **Google Flow** boss awakening/loop |
+| `CS-02` | **Boss Intro — The Hollow Sovereign** | Entering Boss Arena (`trigger_ha_boss_intro`) | 8 s plus fades | **Manga-panel dialogue page** (Godot UI over boss-room bg) + optional **Google Flow** boss awakening/loop |
 | `CS-03` | **Hollow Sovereign Defeat & Frozen Alps Portal** | Boss HP reaches 0 (`trigger_ha_boss_defeat`) | Variable + 18 s beat | **Manga-panel dialogue page** + **Google Flow** portal/defeat motion clip + dual VO track |
 
 ---
@@ -43,7 +43,16 @@
 
 ---
 
-## CS-02: Boss Intro — The Hollow Sovereign (16 s)
+## CS-02: Boss Intro — The Hollow Sovereign
+
+**Live Veyrath timing (CS-02A).** Fade the arena to black and reveal the
+manga backdrop over 0.32 seconds each. Show arrival at 0 s, the Sovereign
+and his line at 2 s, Veyrath and his reply at 4 s, then the clash at 6 s.
+At 8 s fade through black back to the arena. Unpause and spawn the boss
+after the fade completes. Esc or B skips through the exit fade. Susanoo
+enters combat directly until his page is available.
+
+The earlier 16-second storyboard below is retained for reference.
 
 **Purpose:** Introduce **The Hollow Sovereign** as a Primordial Vanguard Lieutenant and frame the exact same boss encounter through each champion's motivation.
 

@@ -38,18 +38,18 @@ func _test() -> void:
 		else:
 			_check(paused and page != null and run._boss_enemy == null, "Combat began before page")
 			if page != null and mode == "read":
-				var click := InputEventMouseButton.new()
-				click.button_index = MOUSE_BUTTON_LEFT
-				_press(click)
-				var key := InputEventKey.new()
-				key.keycode = KEY_ENTER
-				_press(key)
-				var pad := InputEventJoypadButton.new()
-				pad.button_index = JOY_BUTTON_A
-				_press(pad)
-				_check(page.beat == 3 and paused, "Clash did not wait for player")
-				_press(key)
+				_check(page.beat == -1, "Expected fade before arrival")
+				await create_timer(0.9, true).timeout
+				for i in 4:
+					_check(page.beat == i and paused and run._boss_enemy == null, "Wrong beat %d" % i)
+					await create_timer(1.5, true).timeout
+					_check(page.beat == i and paused, "Short beat %d" % i)
+					if i < 3:
+						await create_timer(0.5, true).timeout
+				await create_timer(0.4, true).timeout
+				_check(paused and run._boss_enemy == null, "Combat during exit fade")
 			elif mode == "pad_skip":
+				await create_timer(1.0, true).timeout
 				var cancel := InputEventJoypadButton.new()
 				cancel.button_index = JOY_BUTTON_B
 				_press(cancel)
@@ -58,6 +58,8 @@ func _test() -> void:
 				escape.keycode = KEY_ESCAPE
 				_press(escape)
 		if mode != "exit":
+			if mode != "storm":
+				await create_timer(0.8, true).timeout
 			_check(not paused and run._boss_enemy != null, "No combat after " + mode)
 			var boss: Node = run._boss_enemy
 			await physics_frame
