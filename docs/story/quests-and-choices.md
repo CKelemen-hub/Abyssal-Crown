@@ -33,10 +33,10 @@ To preserve Hades-style combat flow without halting pacing, narrative choices ar
 
 ---
 
-## 3. Approval-Gated Gameplay Proposal: Dual Narrative-Combat Meter
+## 3. Gameplay Proposal: Dual Narrative-Combat Meter
 
 > [!IMPORTANT]
-> **APPROVAL-GATED PROPOSAL (`docs/workflow.md` Section 6):** Adding a new core HUD meter and combat resource hook requires the user's explicit approval (and a `docs/decisions/NNNN-*.md` record) before Systems Engineer or UI/UX Designer implement it.
+> Record the HUD and combat resource decision before implementation under DEC-0009.
 
 To mechanically reinforce the Dual Champion Perspective Swap during combat (especially **Beat #6**), the Story Director Bible proposes a **shared-slot champion narrative meter** rendered in the same HUD anchor (`game/ui/`) with two completely different meanings:
 
@@ -62,7 +62,7 @@ To mechanically reinforce the Dual Champion Perspective Swap during combat (espe
   - `narrative_trigger_fired(trigger_id: String)` — emitted by room/combat triggers (`trigger_ha_start_enter`, `trigger_ha_corridor_midpoint`, `trigger_ha_gauntlet_lock`, `trigger_ha_gauntlet_wave_3`, `trigger_ha_gauntlet_clear`, `trigger_ha_boss_intro`, `trigger_ha_boss_hp_50`, `trigger_ha_boss_defeat`).
   - `narrative_item_inspected(item_id: String)` — emitted on pickup/interaction for the 6 canonical beats (`item_ancient_wind_relic`, `item_primordial_essence_core`, `item_cursed_seal_orochi_scale`, `item_human_survivor_relic`, `item_abyssal_crown_fragment`, `beat_power_channel_reaction`).
   - `cutscene_requested(cutscene_id: String)` — hands off to cutscene player (`CS-01`, `CS-02`, `CS-03`), pauses enemy AI, plays shared `.ogv` + champion-matched VO audio stream, and resumes gameplay on completion or skip (`Esc` / `Space` hold).
-- **DEC-0006 Rename Pending:** Do not edit `game/champions/storm/storm.tres` (`Ryun` / `Seren` → `Susanoo` / `Kushinadahime`) until the user confirms the rename.
+- **DEC-0008:** Use Susanoo and Kushinadahime for the storm route.
 
 ### 4.2 Level Designer Handoff (`game/levels/hollow_abyss/`)
 Place non-blocking `Area3D` trigger volumes / interactables in `game/hollow_abyss.tscn` matching `R-9` rooms:

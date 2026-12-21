@@ -283,8 +283,7 @@ you, not decisions I have made.**
 - The crimson eye's fang sigil should stay **one single shape**. Several marks
   arranged in a ring would point back at the same famous design.
 
-Changing the design away from the reference needs your approval
-(workflow.md section 6), so your choice decides the shapes Stage 2 and 3 build.
+Record design changes under DEC-0009 before continuing to the next stage.
 
 ### 1.5 Proportions and scale
 
@@ -725,7 +724,7 @@ daggers.
   including the per-channel mask on `M_shadow_emissive`). An outline that can use
   smoothed normals and a per-vertex thickness stored in the mesh, ideally with
   constant screen width. Shadow effects with teal edges and violet cores,
-  without lightning, if you approve A, B or C.
+  without lightning, according to the selected option.
 - **Systems Engineer (S-07):** spring-bone motion for the coat tails and
   forelock; switching the sword between `socket_back` and `socket_hand_R` for
   the ultimate; dagger hide/dissolve timing if question 3 is (a).
@@ -881,7 +880,7 @@ All in `art/characters/shadow/previews/`:
 
 ## Stage 3a: face and hair
 
-Status: done, not a gate (Stage 4 is the next approval). File:
+Status: done, not a gate (Stage 4 is the next review). File:
 `art/characters/shadow/blender/shadow_v015.blend`. Design: the Stitch model
 picture `reference/stitch_shadow_storm_dungeon_crawler_shadow_ingame_model.jpg`
 (DEC-0005), the same design as `concept_stitch.png`.
@@ -1005,7 +1004,7 @@ All in `art/characters/shadow/previews/`:
 
 ## Stage 3b: detailed armour
 
-Status: done, not a gate (Stage 4 is the next approval). File:
+Status: done, not a gate (Stage 4 is the next review). File:
 `art/characters/shadow/blender/shadow_v023.blend`. Design reference:
 `art/characters/shadow/reference/stitch_shadow_turnaround.jpg` (primary,
 DEC-0005) and `stitch_shadow_front/back/left/right.jpg`. Stage 3a face and hair
@@ -1149,7 +1148,7 @@ All in `art/characters/shadow/previews/`:
 
 ## Stage 4: UVs, painterly materials, textures & emissive slots
 
-Status: **done — ready for Stage 4 approval gate** (before Stage 5 rigging).
+Status: **done — Stage 4 review complete** (before Stage 5 rigging).
 File: `art/characters/shadow/blender/shadow_v031.blend`. References:
 `art/characters/shadow/reference/stitch_shadow_turnaround.jpg` (DEC-0005),
 `stitch_dagger_4view.jpg`, and `stitch_dagger_infused.jpg`.

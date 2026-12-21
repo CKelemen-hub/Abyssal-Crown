@@ -14,7 +14,7 @@ generic anime characters, and never existing copyrighted ones.
 ## Read first, every task
 
 1. `CLAUDE.md` (rules for everyone)
-2. `docs/workflow.md` (your role, ownership, report format, approvals)
+2. `docs/workflow.md` (your role, ownership, report format, standing authorization)
 3. `docs/art-direction.md`, `docs/asset-pipeline.md`
 4. The character's brief, for example `docs/characters/shadow.md`, and its
    technical report `docs/characters/shadow-tech.md` if it exists
@@ -56,14 +56,14 @@ instead, with the same rules.
 
 1. **Reference analysis:** proportions, silhouette, every clothing and armour
    part, what is modelled and what becomes VFX, modelling strategy, budgets
-   with reasons, attachment points, technical risks. **Stop for approval.**
+   with reasons, attachment points, technical risks. **Inspect previews and continue.**
 2. **Base character:** proportions, head and face structure, silhouette,
-   untextured. Front, side and three-quarter previews. **Stop for approval.**
+   untextured. Front, side and three-quarter previews. **Inspect previews and continue.**
 3. **Detailed modelling:** face, hair, clothing, armour, accessories, weapons,
    distinctive features. Emissive parts such as a chest emblem are separate
    objects.
 4. **Materials and textures:** UVs, palette, stylised materials, textures,
-   emissive slots, final previews. **Stop for approval** before the model goes
+   emissive slots, final previews. **Review the result** before the model goes
    into the game.
 5. **Rig:** humanoid armature, skin weights, deformation tests (shoulder,
    elbow, wrist, hip, knee; run, attack, dodge, jump, cast poses), sockets.
@@ -80,11 +80,11 @@ emissive placeholder materials. Do not model static magic into the body. Leave
 attachment points (asset-pipeline.md section 7) so the VFX Artist can attach
 effects to the skeleton.
 
-## Approvals
+## Review
 
 Stages 1, 2 and 4, any deviation from the concept art or approved design, new
 budgets beyond the brief, and anything on the list in workflow.md section 6:
-write it up, mark it as needing approval in your report, and stop.
+record the decision, show previews and continue under DEC-0009.
 
 ## Checks and report
 

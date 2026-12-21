@@ -1,11 +1,36 @@
 # Docs index
 
+[Standing authorization](decisions/0009-standing-authorization.md) governs project work and publication.
+
+**CS-02 · Veyrath.** [Gemini’s page manifest](../art/visual_dev/CS02/CS02_PG01_manifest.md)
+drives the [Hollow Sovereign intro](../game/ui/boss_comic.gd). Keep clean
+art and frame overlays separate. Test with
+`godot --headless --path . --script res://tools/comic_test.gd` after import.
+
+**ST-R, SP-R and QA-43 · Blender review.** The v043 builds use the latest duo archive
+and Kushinadahime portrait. [Susanoo](../docs/characters/storm-rebuild.md) and
+[Kushinadahime](../docs/characters/spirit-rebuild.md) retain v042 rigs and packed maps.
+All 24 pose samples passed. Resolve material count and shader transfer before
+Godot integration. The 31/31 headless smoke pass covers v040 only. Pending
+uncommitted files include the two v043 folders, tools/duo_rig_audit.py and handovers.
+
 One place for the game's design, look and technical rules, so every agent works
 from the same picture. Read `CLAUDE.md` first: its **Current state** section is
 the handover between assistants (what is live, what is half done and uncommitted,
 what waits for the user). Then read the docs your task needs, and `board.md`
 before you write anything. Claude, Gemini and Codex share this folder. Update
 `CLAUDE.md` (Current state) and this index before you stop.
+
+**Gameplay art budget.** See [render scaling and QA](technical-standards.md)
+and [import limits](asset-pipeline.md). The [Susanoo](characters/storm-rebuild.md)
+and [Kushinadahime](characters/spirit-rebuild.md) reports link to the v042
+studies and REF-1. Their in-game models remain v040.
+
+**REF-2 · Storm duo references.** Use [Susanomodel.zip](../art/reference/stitch/Susanomodel.zip)
+for the six views, profile, face, dragon arm and spectral design. The Blender
+setup planes use [the front target](../art/characters/storm/reference/target_duo_front_2026-12-20.webp).
+Earlier turnaround filenames are historical and can be recovered from commit
+`28cd5e8`. The animation and VFX sources remain in place.
 
 **Current handoff C-11.** REF-1 published the Susanoo and Kushinadahime target reference through Git LFS; the remaining storm reference images were already tracked. Start with [Claude's gameplay brief](../CLAUDE.md),
 [Gemini's visual brief](../GEMINI.md), [Codex instructions](../AGENTS.md)
@@ -36,7 +61,7 @@ for weapon checks and [18 views](../art/characters/shadow/previews/v040_poses.pn
 | [stitch.md](stitch.md) | **Where every design comes from:** the user's Stitch project, the rules for using it, where pulls are filed, the pull log | Game Director |
 | [workflow.md](workflow.md) | Team roles, file ownership, briefs, reports, approvals | Game Director |
 | [board.md](board.md) | Live task list: who does what, which files are claimed | Game Director (QA may add bugs) |
-| [decisions/](decisions/README.md) | Numbered decision records, Proposed until the user approves | Game Director; any agent may draft one |
+| [decisions/](decisions/README.md) | Numbered decision records, Director records decisions under DEC-0009 | Game Director; any agent may draft one |
 | [game-design.md](game-design.md) | Pillars, core loop, scope, roadmap | Game Director |
 | [story/README.md](story/README.md) | Story, lore bible, cutscene scripts/prompts, dialogue, quests & player choices | Narrative Director |
 | [champions.md](champions.md) | Both champions: look, kit, numbers, canonical names (DEC-0008: Veyrath, the Void Ripper; Susanoo and Kushinadahime) | Game Director; Systems Engineer tunes numbers |
@@ -45,7 +70,7 @@ for weapon checks and [18 views](../art/characters/shadow/previews/v040_poses.pn
 | [vfx.md](vfx.md) | All 10 champion ability VFX (`core/feel/`), spawn APIs, gallery command, motion reference videos (`art/reference/vfx/*.mp4`), the 3D storm dragons (`assets/models/vfx/`) and MP4 flipbooks (`assets/vfx/flipbooks/`) | VFX Artist / Game Director |
 | [asset-library.md](asset-library.md) | Master catalog of all imported 3D models (CC0 creatures/weapons, CinderGate, Hollow Abyss props), 4K PBR texture packs, 8 Vefects Godot VFX packs, Blendkit VFX, Boss Battle Music `.ogg`s, and FantasyForge `.blend` kits | Game Director |
 | [vfx-placeholders.md](vfx-placeholders.md) | Placeholder ability VFX library for future characters and bosses (Blender procedural kit, Void Vortex first; VX-P1) | VFX Artist |
-| [art-direction.md](art-direction.md) | Style, palettes, shading, silhouettes, effect colours | Game Director, with the user's approval |
+| [art-direction.md](art-direction.md) | Style, palettes, shading, silhouettes, effect colours | Game Director |
 | [technical-standards.md](technical-standards.md) | Code style, folders, data, signals, performance, testing | Game Director |
 | [asset-pipeline.md](asset-pipeline.md) | Blender to Godot: folders, units, rig, sockets, animation, export, import | Blender Artist drafts, Game Director approves |
 | [characters/shadow.md](characters/shadow.md) | The shadow champion's model brief: what to build | Game Director |

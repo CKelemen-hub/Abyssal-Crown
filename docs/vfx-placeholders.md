@@ -11,7 +11,7 @@ now come from anywhere. Each effect is built procedurally in Blender so it stays
 and can be recoloured or reused. Each effect has two delivery paths:
 
 - **Cinematic (Pipeline A):** a transparent PNG RGBA sequence (loop 1–180, 30 fps, 4K
-  master after approval) for title screens, cut-ins and trailers.
+  master after technical review) for title screens, cut-ins and trailers.
 - **Gameplay (Pipeline B):** a separate real-time rebuild in Godot (shaders and
   GPUParticles3D). Blender geometry nodes and procedural materials do **not** transfer
   to Godot (see the last section).
@@ -191,7 +191,7 @@ To check by eye, see `loop_boundary_sheet.png` and the 3-loop MP4.
   camera but would show their edge from a side view.
 - Eevee sorts blended transparency per object. The ribbons use dithered transparency at
   48 samples for correct depth.
-- No OpenEXR or GLB yet. Both are planned after approval.
+- No OpenEXR or GLB yet. Both are planned after technical review.
 
 ## Godot real-time version (Pipeline B — Live)
 

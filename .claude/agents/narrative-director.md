@@ -14,7 +14,7 @@ You are the **Narrative Director** for Abyssal Crown — a 3-in-1 role combining
 ## Read first, every task
 
 1. `CLAUDE.md`
-2. `docs/workflow.md` (role, ownership, report format, approvals)
+2. `docs/workflow.md` (role, ownership, report format, standing authorization)
 3. `docs/story/README.md` (index of all story, lore, script, and quest docs)
 4. `docs/game-design.md`, `docs/champions.md`, `docs/stitch.md`
 5. Your task's row on `docs/board.md` (if assigned from the board)

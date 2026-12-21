@@ -2,7 +2,7 @@
 
 **Status:**
 - Stage 1 was approved on 2026-12-20 (DEC-0007).
-- Stage 2 (SW-2) is finished and waiting for approval (section 10). The user chose to finish the body now and redo the face in Stage 3.
+- Stage 2 (SW-2) is cleared for Stage 3 (section 10). The user chose to finish the body now and redo the face in Stage 3.
 
 The Shadow Wolf is what shadow's Q, Shadow Soldiers, summons (two of them) when no
 enemy fell nearby (`SummonEffect.fallback`, `soldier_wolf` in
@@ -215,7 +215,7 @@ How the game plays clips today (`core/enemies/enemy.gd`):
 7. **Gameplay words on the sheet** that the game doesn't have: "flanking leaps" and a "shadow-corrosion bleed on bite combos". The wolf has only "Shadow Bite" in `shadow.tres`. That's for the Director; the art is unaffected apart from the optional `leap` clip.
 8. The sheet's online in-game picture hasn't been pulled. Not needed for this plan.
 
-## 9. Stage 1 gate: what the user approves
+## 9. Stage 1 decisions recorded in DEC-0007
 
 1. **Size:** withers 0.85 m (or 0.75 or 0.95 m).
 2. **Budget:** target 6,000 and cap 8,000 triangles, 3 materials, textures 1024² + 512² + 512², 43 bones.
@@ -234,7 +234,7 @@ decision for the user.
 
 ## 10. Stage 2: base model (SW-2)
 
-**Status:** finished, waiting for the user's Stage 2 approval.
+**Status:** Stage 2 cleared under DEC-0009.
 
 **The user's choice on the head** (2026-12-20, option 3 of the head check): finish the body now and redo the face in Stage 3. The head is a rough block for now.
 

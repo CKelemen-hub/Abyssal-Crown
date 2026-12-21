@@ -67,6 +67,11 @@ Render and inspect visual changes in Godot or Blender. Launch the game
 for playtesting after major gameplay, VFX or room milestones. Report failed
 or skipped checks explicitly. Never reuse a previous session's test result.
 
+For major visual changes, show the user review screenshots during the work
+and link the final captures. Prefer Godot screenshots for live content. Label
+Blender studies separately. Use Gemini's current comic pages for story scenes
+and keep lettering, dialogue and timing editable in Godot.
+
 ## Hand off
 
 - Document decisions, APIs, bone names, sockets and conventions in the
@@ -75,6 +80,7 @@ or skipped checks explicitly. Never reuse a previous session's test result.
   uncommitted paths. Preserve earlier handovers and unresolved claims.
 - Review the diff. Only the Game Director commits, and only finished task
   files. Follow Git LFS conventions. Specialists never commit, branch, reset
-  or push. Push only on explicit user instruction.
+  or push. The user authorizes the Game Director to push reviewed, tested project work to
+  `origin/main` without requesting permission again. Follow DEC-0009.
 - Keep live status in the shared handover and board so all assistants read
   the same information. Update this file when the shared workflow changes.

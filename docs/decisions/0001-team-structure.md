@@ -1,5 +1,7 @@
 # 0001: Team structure, ownership and approvals
 
+> [DEC-0009](0009-standing-authorization.md) supersedes the approval and publishing rules below.
+
 Status: Accepted (requested by the user, 2026-12-19; the user may amend any part)
 Date: 2026-12-19
 Area: workflow

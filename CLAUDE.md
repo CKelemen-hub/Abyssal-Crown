@@ -66,8 +66,8 @@ task needs. Agents start with no memory of earlier work: the docs are the memory
    attachment points and new APIs go into the docs, not only into a report.
 7. **`core/` never refers to `game/`.** `core/` is the reusable kit.
 8. **Only the Game Director commits.** The project is a Git repository (branch
-   `main`, large files through Git LFS, remote `origin` on GitHub; pushing only
-   on the user's word). Specialists never commit, branch, reset or push. Rules:
+   `main`, large files through Git LFS, remote `origin` on GitHub; standing authorization for Director pushes
+   after review under DEC-0009). Specialists never commit, branch, reset or push. Rules:
    `docs/technical-standards.md`, "Version control".
 9. **Designs can come from anywhere** (changed by the user on 2026-12-20).
    Stitch pulls, spec files the user drops in the project (for example
@@ -112,6 +112,49 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
 ## Current state
+
+**DIR-01 · DEC-0009.** The user authorizes project work through publication.
+Codex as Game Director reviews, tests, commits and pushes to origin/main
+without further confirmation. Prior approval requests and uncommitted status
+notes below are historical. Keep showing major changes and respect newer
+instructions. The technical checks for replacing live character rigs still apply.
+
+**CS-02, uncommitted on e51e127.** The user switched story cutscenes to manga.
+The Veyrath boss intro uses the seven runtime copies in assets/comics/cs02,
+game/ui/boss_comic.gd and the arena entry hook in game/hollow_abyss_run.gd.
+Keep the spawn callback separate from GP-01 victory logic. No storm panels
+were supplied. The storm route retains immediate combat. Godot 4.7.2 gameplay
+smoke passed 31/31, tools/comic_test.gd passed five cases after explicit
+gamepad handling, and four Compatibility renderer captures were inspected.
+Show Godot screenshots for future major changes. Verify Forward+ on 4.8.
+
+**ST-R, SP-R and QA-43 · Blender review.** The v043 builds use the latest duo archive
+and Kushinadahime portrait. [Susanoo](docs/characters/storm-rebuild.md) and
+[Kushinadahime](docs/characters/spirit-rebuild.md) retain v042 rigs and packed maps.
+All 24 pose samples passed. Resolve material count and shader transfer before
+Godot integration. The 31/31 headless smoke pass covers v040 only. Pending
+uncommitted files include the two v043 folders, tools/duo_rig_audit.py and handovers.
+
+**PERF-01 and DOC-41, Codex, uncommitted on REF-1.** Gameplay targets
+1440p/60 with adaptive 3D scale, LOD and new burst counts. Use the
+technical standards and asset pipeline for verification and limits. Seventy
+Godot texture imports have tighter limits. Main character names are updated
+in README. Preserve runtime IDs. The v042 Blender studies supersede v041.
+Use the REF-2 archive alongside the REF-1 front target. Live GLBs remain
+v040 and original local rebuild sources stay separate. See the board for paths.
+
+Cloud QA used Godot 4.7.2 headless with vendor demos excluded. Gameplay
+import exited zero, smoke passed 31/31 and the scale, LOD and particle test
+passed. The Blossom Pond tree showed only LOD1. Verified 43 capped imports
+at 2048 and 27 at 1024 in the cache. Added the uppercase HDR LFS rule
+after an initial demo import failure. Recheck on 4.8 and profile on PS5.
+The v042 meshes are Blender studies only and are excluded from smoke.
+
+**REF-2 · Storm duo references.** Use [Susanomodel.zip](art/reference/stitch/Susanomodel.zip)
+for the six views, profile, face, dragon arm and spectral design. The Blender
+setup planes use [the front target](art/characters/storm/reference/target_duo_front_2026-12-20.webp).
+Earlier turnaround filenames are historical and can be recovered from commit
+`28cd5e8`. The animation and VFX sources remain in place.
 
 **Codex handoff C-11.** Published `art/characters/storm/reference/target_duo_front_2026-12-20.webp` through Git LFS (REF-1); the other storm reference images were already tracked. Live assets are shadow040, katana040, storm040,
 spirit040 and dragon040. The storm models use separate copies of ST-R 006
@@ -252,8 +295,8 @@ Existing game tasks and claims are unchanged.
 ### Claude's open tasks (leave these files alone)
 | Task | State | Files (claimed on `docs/board.md`) |
 |---|---|---|
-| `SW-2` Shadow Wolf, Stage 2 base model (DEC-0007) | **Waiting for the user's Stage 2 approval** (`SW-G2`). `shadow_wolf_v010.blend` has body, fur, claws, armour and flame cards, 6,630 triangles, committed. The face is a rough block, to be redone in Stage 3 (the user's choice). | `art/characters/shadow_wolf/**` (except `reference/stitch_*`), `docs/characters/shadow_wolf-tech.md` |
-| `ST-R` / `SP-R` Susanoo & Kushinadahime 4K rebuild | **In progress (uncommitted by Claude)** — untouched by Gemini. | `art/characters/storm/rebuild/**`, `art/characters/storm/spirit_rebuild/**`, `docs/characters/storm-rebuild.md`, `docs/characters/spirit-rebuild.md` |
+| `SW-2` Shadow Wolf, Stage 2 base model (DEC-0007) | **Stage 2 cleared under DEC-0009** (`SW-G2`). `shadow_wolf_v010.blend` has body, fur, claws, armour and flame cards, 6,630 triangles, committed. The face is a rough block, to be redone in Stage 3 (the user's choice). | `art/characters/shadow_wolf/**` (except `reference/stitch_*`), `docs/characters/shadow_wolf-tech.md` |
+| `ST-R` / `SP-R` Susanoo & Kushinadahime | **Codex review**. v042 studies with packed 2K maps. | `art/characters/storm/{rebuild,spirit_rebuild}/v042/`, `docs/characters/{storm,spirit}-rebuild.md` |
 
 **If an assistant stops mid-task,** its files stay uncommitted in the working tree.
 - Don't commit someone else's half-done files.
@@ -265,15 +308,15 @@ Gemini left these untracked; they belong to its own commits:
 - `assets/characters/shadow/katana_*.png`
 - several `.uid` files: `core/feel/*.gd.uid`, `game/ui/title_screen.gd.uid`, `assets/cutscenes/*.ogv.uid`
 
-### Waiting for the user
-- **`SW-G2`:** approve the Shadow Wolf Stage 2 base model (previews `art/characters/shadow_wolf/previews/stage2_v010_*.png`).
+### Authorized follow-ups
+- **`SW-G2`:** Stage 2 cleared, proceed with the Stage 3 face (previews `art/characters/shadow_wolf/previews/stage2_v010_*.png`).
 - **`N-3`:** the Shadow Wolf sheet's title in Stitch uses borrowed words.
-- **`L-3`:** move `mesh_kit.gd` to `core/levels/` (approval item).
+- **`L-3`:** move `mesh_kit.gd` to `core/levels/` (authorized).
 - **`L-5`:** delete the unused old Hollow Abyss files. **`N-4`:** keep or rename the HUD's "System" wording. **`R-12`:** rune glyphs and other Hollow Abyss designs missing from Stitch.
 - **Rule 1 note:** Susanoo and Kushinadahime are public-domain mythology (DEC-0008). "Susanoo" is also a famous technique in Naruto, so storm's designs should not borrow that look (a giant armoured spirit warrior).
 
 ### Next
-- `SW-2` gate, then Shadow Wolf Stages 3 to 6.
+- Shadow Wolf Stages 3 to 6.
 - Add Frozen Alps run checks to `tools/smoke_test.gd` and wire Map 1 victory portal → Map 2 Frozen Alps transition.
 - More on `docs/board.md`.
 

@@ -12,7 +12,7 @@ fully with keyboard, mouse and gamepad.
 ## Read first, every task
 
 1. `CLAUDE.md`
-2. `docs/workflow.md` (role, ownership, report format, approvals)
+2. `docs/workflow.md` (role, ownership, report format, standing authorization)
 3. `docs/art-direction.md` (UI section), `docs/technical-standards.md`
 4. `game/ui/ui_theme.gd` (colour tokens, fonts, spacing)
 5. Your task's row on `docs/board.md`
@@ -28,7 +28,7 @@ changes game state directly. Need a new signal? Ask Systems via your report.
 ## How you work
 
 - Use the tokens in `UiTheme`; don't hard-code new colours or fonts. New tokens
-  or a different look are art-direction changes and need approval.
+  or a different look are art-direction changes and require documented review.
 - Every screen works with mouse, keyboard and gamepad, with visible focus.
 - Text stays readable at small window sizes; don't rely on colour alone to show
   state.

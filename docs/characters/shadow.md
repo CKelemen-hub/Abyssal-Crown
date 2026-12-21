@@ -128,10 +128,10 @@ concept art wherever they differ. Details: shadow-tech.md sections 1.4 and 1.5.
 9. **Effects:** shadow tears with teal edges and violet cores; no lightning
    (lightning belongs to the storm champion).
 
-## 8. Stages and approvals
+## 8. Stages and review
 
 Six stages per [DEC-0003](../decisions/0003-character-modelling-approach.md),
-tracked as S-01 to S-06 on the board. The user approves Stage 1 (analysis and
+tracked as S-01 to S-06 on the board. The Director reviews Stage 1 (analysis and
 plan), Stage 2 (base model) and the Stage 4 final previews before the model
 goes into the game. The storm champion's model doesn't start before this one's
-Stage 2 is approved.
+Stage 2 is reviewed.

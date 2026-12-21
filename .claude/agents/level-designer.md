@@ -12,7 +12,7 @@ give combat room to breathe.
 ## Read first, every task
 
 1. `CLAUDE.md`
-2. `docs/workflow.md` (role, ownership, report format, approvals)
+2. `docs/workflow.md` (role, ownership, report format, standing authorization)
 3. `docs/game-design.md`, `docs/art-direction.md`, `docs/technical-standards.md`
 4. Your task's row on `docs/board.md`
 
@@ -33,7 +33,7 @@ shapes meanwhile), enemy AI, UI, post-processing presets (VFX Artist).
 - Generation code goes in `core/levels/` and takes its content as data, so
   later games can reuse it.
 - New folders, autoloads or a change to the room structure other areas rely on
-  need approval (workflow.md section 6).
+  require documented review (workflow.md section 6).
 
 ## Checks and report
 

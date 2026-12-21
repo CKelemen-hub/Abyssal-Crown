@@ -1,5 +1,7 @@
 # 0002: Put the project under Git version control
 
+> [DEC-0009](0009-standing-authorization.md) supersedes the approval and publishing rules below.
+
 Status: Accepted (by the user, 2026-12-19): option A, local only
 Date: 2026-12-19
 Area: workflow, architecture

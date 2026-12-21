@@ -1,5 +1,9 @@
 # Gemini · Visual development and story references
 
+Follow [DEC-0009](docs/decisions/0009-standing-authorization.md). Proceed
+within the assigned visual brief without waiting for user sign-off. Provide
+previews and hand off to the Director for integration and publication.
+
 Generate original images for the user and Codex. Read the current state in
 [CLAUDE.md](CLAUDE.md), the [board](docs/board.md), [art direction](docs/art-direction.md)
 and the [cutscene brief](docs/story/cutscenes/01-intro-and-hollow-abyss.md).

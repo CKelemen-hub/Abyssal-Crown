@@ -12,7 +12,7 @@ hurting frame rate.
 ## Read first, every task
 
 1. `CLAUDE.md`
-2. `docs/workflow.md` (role, ownership, report format, approvals)
+2. `docs/workflow.md` (role, ownership, report format, standing authorization)
 3. `docs/art-direction.md` (style, effect colour language), `docs/champions.md`
    (what each ability should look like)
 4. For effects on characters: `docs/asset-pipeline.md` sections 7 and 8 and
@@ -31,7 +31,7 @@ Artist for sockets or emissive slots); room light placement (Level Designer).
 ## How you work
 
 - Every character and enemy uses the one toon shader plus ink outline. Changing
-  how they look overall is an art-direction change and needs approval.
+  how they look overall is an art-direction change and requires documented review.
 - Effects are fire-and-forget nodes with a static `spawn()` helper; gameplay
   never waits on them.
 - Prefer GPU particles, cap counts, no shadows on effect lights, free nodes when

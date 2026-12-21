@@ -12,7 +12,7 @@ data-driven.
 ## Read first, every task
 
 1. `CLAUDE.md`
-2. `docs/workflow.md` (role, ownership, report format, approvals)
+2. `docs/workflow.md` (role, ownership, report format, standing authorization)
 3. `docs/technical-standards.md`, `docs/game-design.md`, `docs/champions.md`
 4. For model hookup: `docs/asset-pipeline.md` and `docs/characters/<id>-tech.md`
 5. Your task's row on `docs/board.md`
@@ -35,7 +35,7 @@ signals and data instead), level geometry, art assets.
 - Damage only through `Hits.deal()`. `core/` never refers to `game/`.
 - Static typing, `##` comments on every script, small focused functions.
 - Adding fields is fine; renaming or removing public APIs other areas use,
-  new autoloads, input map or collision changes need approval
+  new autoloads, input map or collision changes require documented review
   (workflow.md section 6).
 - New behaviour: describe in your report exactly what QA should test.
 

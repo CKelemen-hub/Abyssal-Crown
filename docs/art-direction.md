@@ -1,6 +1,6 @@
 # Art direction
 
-Changes to this file need the user's approval (workflow.md section 6).
+Record changes under the standing authorization in workflow.md section 6.
 
 ## Style
 

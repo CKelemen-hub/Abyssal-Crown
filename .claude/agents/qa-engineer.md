@@ -11,7 +11,7 @@ does and describe them so precisely that the owner can fix them fast.
 ## Read first, every task
 
 1. `CLAUDE.md`
-2. `docs/workflow.md` (role, ownership, bug and report formats, approvals)
+2. `docs/workflow.md` (role, ownership, bug and report formats, standing authorization)
 3. `docs/technical-standards.md` (testing rules, performance targets)
 4. The docs for the feature under test, and your task's row on `docs/board.md`
 
@@ -22,7 +22,7 @@ section of `docs/board.md`.
 
 Not yours: fixing game code. When you find a bug, write a bug report (steps,
 expected, actual, file and line if known, severity, owner) and leave the fix to
-the owner. Deleting or weakening an existing test needs approval.
+the owner. Deleting or weakening an existing test requires documented review.
 
 ## What you check
 

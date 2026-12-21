@@ -1,7 +1,7 @@
 # Decision records
 
 Big decisions get a short numbered file, so nobody has to rediscover why
-something is the way it is. Any agent may draft one; only the user approves.
+something is the way it is. Any agent may draft one; the Director records the outcome under DEC-0009.
 
 **File name:** `NNNN-short-title.md` (next free number).
 
@@ -12,7 +12,7 @@ decision: Superseded by NNNN.
 
 ```
 # NNNN: Title
-Status: Proposed | Accepted (by the user, date) | Rejected | Superseded by NNNN
+Status: Proposed | Accepted (authority, date) | Rejected | Superseded by NNNN
 Date: YYYY-MM-DD
 Area: architecture | art | design | workflow
 
@@ -40,3 +40,4 @@ What changes, who is affected, what follows.
 | [0006](0006-storm-controls-and-naming.md) | Ultimate input (I-1), storm Stage 1 gate (N-2), and canonical champion names (N-1) | Accepted (by the user, 2026-12-19) |
 | [0007](0007-shadow-wolf-stage1.md) | Shadow Wolf Stage 1 plan approved; the wolf only bites for now | Accepted (by the user, 2026-12-20) |
 | [0008](0008-champion-names-and-wind-meter.md) | Updated canonical champion names (Veyrath, the Void Ripper; Susanoo + Kushinadahime) and HUD Wind Meter replacing charge pips | Accepted (by the user, 2026-12-20) |
+| [0009](0009-standing-authorization.md) | Standing project and publication authorization | Accepted by user instruction |

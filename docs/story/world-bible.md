@@ -30,9 +30,9 @@ This is the foundational narrative and production pillar of *Abyssal Crown*:
 3. **Shared Visual Blocking, Swapped Audio & UI Lens:** Cutscenes share identical camera blocking, enemy animations, lighting, and timing. Only the champion rig/VFX, voiceover/monologue track, HUD accent palette, and item/quest framing swap based on `GameState.selected_champion` (`storm` or `shadow`).
 4. **Identical Actions, Opposing Meaning:** Clearing a room of Primordial Vanguard saves trapped human survivors — for Susanoo, it is a side-effect of urgency and compassion; for Veyrath, it is pure incidental byproduct because humans hold no essence worth taking while alien elites are feast-grade prey.
 
-> **Naming Confirmation Note (`DEC-0006` Alignment):**
+> **Canonical names (DEC-0008)**
 > - **`shadow` (`Veyrath, the Void Ripper`):** Locked canonical name per `docs/decisions/0006-storm-controls-and-naming.md` and `CLAUDE.md` Rule 1. Replaces all earlier draft placeholder titles.
-> - **`storm` (`Susanoo` + `Kushinadahime`):** Public-domain Japanese mythology specified in the user's Story Director Bible. **Approval Note:** Updating `game/champions/storm/storm.tres`, `docs/champions.md`, and `DEC-0006` from `Susanoo` / `Seren` to `Susanoo` / `Kushinadahime` requires the user's quick confirmation before Systems/UI touch code or data files.
+> - **`storm` (`Susanoo` + `Kushinadahime`):** Public-domain Japanese mythology specified in the user's Story Director Bible. DEC-0008 confirms Susanoo and Kushinadahime for all teams.
 
 ---
 

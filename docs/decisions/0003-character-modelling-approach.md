@@ -1,5 +1,7 @@
 # 0003: Characters are modelled in Blender by the Blender Artist, in six stages
 
+> [DEC-0009](0009-standing-authorization.md) supersedes the approval and publishing rules below.
+
 Status: Accepted (from the user's Blender Artist brief, 2026-12-19)
 Date: 2026-12-19
 Area: art, workflow

@@ -1,7 +1,7 @@
 # Team and workflow
 
 How the seven roles split the work, who may change which files, how tasks move,
-and what needs the user's approval. Decided in
+and how standing authorization works. Decided in
 [DEC-0001](decisions/0001-team-structure.md).
 
 ## 1. What the team really is
@@ -25,7 +25,7 @@ and what needs the user's approval. Decided in
 
 | Role | Responsible for | Delivers | Not theirs |
 |---|---|---|---|
-| **Game Director** (main session) | Talking to the user; turning requests into tasks; architecture; keeping docs and board consistent; briefing and reviewing specialists; integrating across areas; bringing proposals to the user | Board, briefs, decision records, updated docs, summaries for the user | Approval-gated decisions on its own |
+| **Game Director** (main session) | Talking to the user; turning requests into tasks; architecture; keeping docs and board consistent; briefing and reviewing specialists; integrating across areas; bringing proposals to the user | Board, briefs, decision records, updated docs, summaries for the user | Overriding explicit user instructions |
 | **Systems Engineer** | Gameplay, combat, abilities and effects, status, champion data and controller, enemy AI, progression, later saving | GDScript and `.tres` data in its paths; API notes in technical-standards.md; what QA should test | Shaders and particles (calls effect APIs only), UI layout, level geometry, art assets |
 | **Blender Artist** | Characters, weapons and props in Blender: reference analysis, modelling, sculpting, retopology, UVs, textures, materials, rigging, skin weights, animation, export to Godot | `.blend` versions, scripts, preview renders, `.glb` exports, model wrapper scenes with attachment points, technical report per character | Gameplay code, magical effects (auras, lightning, energy: those are VFX), changing approved designs |
 | **VFX Artist** | Shaders (toon, outline, dissolve, energy, swirl), particles, trails, lighting presets, post-processing, all magical effects, effects attached to character sockets | Shaders and effect scripts in `core/feel/`, effect textures, before/after screenshots, cost notes | Gameplay numbers, timing and hit logic, models |
@@ -40,7 +40,7 @@ One owner per path. Other roles read anything but write only their own paths.
 
 | Path | Owner | Notes |
 |---|---|---|
-| `AGENTS.md`, `CLAUDE.md`, `docs/**`, `project.godot`, `.claude/**` | Game Director | Specialists may draft docs for their area (see docs/README.md). `project.godot` changes are approval-gated |
+| `AGENTS.md`, `CLAUDE.md`, `docs/**`, `project.godot`, `.claude/**` | Game Director | Specialists may draft docs for their area (see docs/README.md). `project.godot` changes require Director review |
 | `core/combat/**`, `core/characters/**`, `core/input/**`, `core/physics_layers.gd`, `core/camera/**` | Systems Engineer | In `projectile.gd`, `vortex.gd` and `delayed_trigger.gd` the visual parts belong to the VFX Artist: they edit them only on a task that claims the file |
 | `game/player/**`, `game/enemies/**`, `game/champions/**` (scripts and data), `game/game_state.gd` | Systems Engineer | Includes the placeholder bodies (`champion_body.gd`, `spirit_companion.gd`) until real models replace them |
 | `core/feel/**`, `assets/vfx/**` | VFX Artist | Shaders, glow, lightning, slashes, bursts, hit-stop, damage numbers |
@@ -56,7 +56,6 @@ New paths: whoever needs one asks the Director, who adds it to this table first.
 
 ```
 Backlog → Ready → In progress → Review → Done
-                       ↘ Waiting for approval ↗
 ```
 
 **Designs can come from anywhere** (CLAUDE.md rule 9): Stitch, the user's spec
@@ -69,10 +68,9 @@ need no champion or Stitch sheet.
 2. **Brief.** The Director starts the specialist with a brief (section 5).
 3. **Work.** The specialist works only inside its claimed files and checks its
    own result (tests, renders, screenshots).
-4. **Report.** The specialist ends with a report (section 5). If it hit an
-   approval-gated choice, it drafts a decision record and stops that part.
+4. **Report.** The specialist ends with a report (section 5). Record significant decisions and continue.
 5. **Review.** The Director checks the result, and asks QA for tests where the
-   change affects gameplay or loading. Approval-gated items go to the user.
+   change affects gameplay or loading. Share results with the user.
 6. **Done.** The Director updates the board and docs and saves the work as one
    Git commit ([DEC-0002](decisions/0002-version-control.md); rules in
    technical-standards.md).
@@ -92,18 +90,18 @@ Read first: CLAUDE.md, docs/asset-pipeline.md, docs/characters/shadow.md
 You may write: art/characters/shadow/**
 Do not touch: everything else.
 Done when: concrete checks (previews rendered and inspected, counts reported…).
-Stop and report if: anything needs approval or the brief is unclear.
+Report missing inputs and continue independent work.
 ```
 
 **Report (specialist → Director), always in this shape:**
 
 ```
 ## Report: <task ID> <title>
-Status: done | blocked | needs approval
+Status: done | blocked | in progress
 Changed: every file created, edited or deleted
 Checked: tests run and results; images rendered and looked at (paths)
 Decided within my area: small choices others should know about
-Needs approval: docs/decisions/NNNN-… (or "none")
+Decisions recorded: docs/decisions/NNNN-… (or "none")
 Problems and risks:
 Docs updated:
 Suggested next tasks:
@@ -112,36 +110,18 @@ Suggested next tasks:
 **Bug report (QA → board):** ID, steps to reproduce, expected, actual, file and
 line if known, severity (blocker, major, minor), owner.
 
-## 6. What needs the user's approval
+## 6. Standing authorization
 
-Write a decision record ([decisions/README.md](decisions/README.md)), set it to
-Proposed, and wait. The Director brings it to the user.
+[DEC-0009](decisions/0009-standing-authorization.md) supersedes older approval
+steps. The user authorizes the team to proceed within assigned work, including
+design, architecture, stage transitions, implementation and cleanup. Document
+significant decisions and continue. Show screenshots for major visual changes.
+Only the Game Director commits and pushes reviewed, tested changes to
+`origin/main`. No fresh confirmation is needed for each task or push.
 
-**Architecture**
-- New autoloads, changes to `project.godot`, the input map, collision layers,
-  physics or rendering settings
-- New top-level folders, changes to the folder rules or this ownership table
-- A new core system, or changing (not just adding to) a public API other areas
-  use: `Hits.deal`, `AbilityEffect`, `ChampionData`, `Health`, signals
-- Plugins, add-ons, third-party code, MCP servers, any download, any external
-  service or account
-- Save-data formats (once saving exists)
-
-**Art and design**
-- Any change to art-direction.md: palettes, shading, outline, proportions
-- Each character's stage gates: **Stage 1** (reference analysis and plan),
-  **Stage 2** (base model previews), and the **final previews** before a model
-  replaces its placeholder in the game
-- Deviating from an approved design or reference
-- Names and titles, and anything that could borrow from existing works
-- New abilities or removing ones (tuning numbers within the design is free)
-- Big changes to the look or layout of the select screen or HUD
-
-**Destructive**
-- Deleting assets, features or tests; overwriting an approved file (keep a backup)
-
-**Free within your own area:** bug fixes, tuning numbers, refactors that keep
-public APIs, new effects within the art direction, tests.
+Keep claims separate, protect unrelated work and preserve versioned sources.
+Check dependencies before removal. If essential input is missing, identify the
+specific blocker and continue independent work. Later user instructions prevail.
 
 ## 7. Avoiding duplicated work and conflicts
 

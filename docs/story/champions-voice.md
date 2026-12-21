@@ -9,7 +9,7 @@
 
 ## 1. Storm Champion (`storm`) — Susanoo & Kushinadahime
 
-> **DEC-0006 Confirmation Flag:** Code and `docs/champions.md` currently use `Susanoo` + `Seren`. This voice bible uses the user's Story Director Bible canon (**Susanoo** & **Kushinadahime**). Confirming this rename will update `game/champions/storm/storm.tres` and UI labels; `champion_id` remains `storm`.
+> **DEC-0008:** Use Susanoo and Kushinadahime in dialogue and game data.
 
 ### 1.1 Premise & Personal Arc
 - **Who He Is:** **Susanoo**, storm-wielding warrior bound by oath and love to **Kushinadahime**.

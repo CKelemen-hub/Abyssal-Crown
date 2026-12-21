@@ -37,7 +37,7 @@ ability should mostly be a new list of existing effects.
   Charge), `StatusEffects` (marks and buffs, child node named `Status`).
 - **Collision layers** (`core/physics_layers.gd`): WORLD 1, PLAYER 2, ENEMY 4.
 - **Autoloads:** `GameInput` (input map), `HitStop` (freeze-frames), `GameState`
-  (chosen champion). Adding one is approval-gated.
+  (chosen champion). Record new autoloads in the handover.
 - **Input actions** are defined in `core/input/game_input.gd`; every action
   works on keyboard, mouse and gamepad.
 - **UI reads, never writes:** the UI listens to signals and reads data; it never
@@ -162,8 +162,21 @@ Start Room, Corridor, Gauntlet Room (octagon), Boss Arena (round).
 
 ## Performance targets
 
-- 60 fps at 1600×900 on the user's PC, with headroom for about 30 enemies and
-  their effects.
+- Target 60 fps at 2560×1440 on PS5. Keep normal play near 13–14 ms to
+  leave room under the 16.67 ms frame budget. The UI uses a 1600×900
+  logical canvas and draws at output resolution. RenderBudget caps 3D
+  at 1440p and never supersamples smaller windows. At 16:9, two half-second
+  samples below 56 fps lower the ceiling by 120 lines down to 1080p. Eight
+  samples at 59 fps or better raise it one step. At the floor the mesh LOD
+  threshold doubles and new FxKit bursts above 12 particles use 60% density
+  with a floor of 12. Combat timing, hitboxes and enemy counts stay unchanged.
+- Profile frame times on target hardware in the two dungeon maps with 30
+  enemies, summons and overlapping ultimates. Log CPU and GPU time, 99th
+  percentile frame time, draw calls and memory at each scale. Investigate
+  CPU stalls separately. Resolution changes primarily reduce GPU work.
+- Run `godot --headless --path . --script res://tools/render_budget_test.gd`
+  to test thresholds and `python tools/art_budget.py` to audit imports.
+  Real hardware measurements are still required before claiming 60 fps.
 - Characters: material and polygon budgets are proposed per character in Stage 1
   and recorded in its brief. Default guidance in asset-pipeline.md.
 - Particles: prefer GPU particles; cap the count per effect and say it in the
@@ -186,8 +199,8 @@ Start Room, Corridor, Gauntlet Room (octagon), Boss Arena (round).
 ## Version control
 
 Git ([DEC-0002](decisions/0002-version-control.md)). Branch `main`,
-remote `origin` on GitHub (connected by the user on 2026-12-19). Nothing is
-pushed without the user's word for that push.
+remote `origin` on GitHub (connected by the user on 2026-12-19). The Game Director has standing authorization
+to push reviewed changes to origin/main under DEC-0009.
 
 - **Only the Game Director commits,** after a task has been reviewed and
   accepted. Specialists never commit, branch, reset or rewrite history.
