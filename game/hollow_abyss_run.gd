@@ -7,11 +7,19 @@ extends Node3D
 ##                    two waves (spawned at its four pack spots), a heal after
 ##                    each wave, then the upgrade picker and the way east opens
 ##   4 Boss Arena     The Hollow Sovereign; beating him opens the Frozen Alps portal
+## The portal (GP-01) uses the map's RegionPortal transform. Only this run's
+## living player can enter it, once, after the boss falls; entering fires
+## GameState.region_transition_started and defers the change to the Frozen Alps.
 ## The `archive_*` names are the older ones for the gauntlet; the smoke test
 ## reads `archive_started`, so they stay.
 
 const SELECT_SCENE := "res://game/character_select.tscn"
 const THIS_SCENE := "res://game/hollow_abyss.tscn"
+const FROZEN_ALPS_SCENE := "res://game/frozen_alps.tscn"
+const REGION_ID := &"hollow_abyss"
+const FROZEN_ALPS_ID := &"frozen_alps"
+## Overlap radius around the portal disc's centre (the disc is 4.8 m across).
+const PORTAL_RADIUS := 2.2
 const BGM_GAUNTLET := "res://assets/audio/music/boss_pack/loops/1_abyssal_tyrant_loop.ogg"
 const BGM_BOSS := "res://assets/audio/music/boss_pack/loops/2_soulrend_sovereign_loop.ogg"
 
@@ -29,7 +37,15 @@ var archive_cleared := false
 var boss_started := false
 var run_over := false
 var victory := false
+## True once the Hollow Sovereign has fallen and the portal accepts the player.
+var portal_open := false
+## True from the accepted portal entry until the scene changes (or it fails).
+var transition_started := false
+## Tests replace this to observe the scene change: (path: String) -> int (Error).
+## Empty means SceneTree.change_scene_to_file.
+var change_scene_hook: Callable
 
+var _portal_area: Area3D
 var _gauntlet_enemies: Array[Enemy] = []
 var _boss_enemy: Enemy
 var _gauntlet_hint_shown := false
@@ -70,6 +86,8 @@ func _ready() -> void:
 	add_child(_bgm)
 
 	_spawn_open_world_packs()
+	_build_portal_trigger()
+	_reset_transition_guard()
 	hud.show_message("Hollow Abyss", "%s enters the Start Room.\nFollow the Corridor east to the Gauntlet Room, then face The Hollow Sovereign in the Boss Arena." % player.champion.display_name, 5.0)
 	_update_quest()
 
@@ -91,10 +109,12 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Engine.time_scale = 1.0
+		GameState.clear_inventory()
 		get_tree().change_scene_to_file(SELECT_SCENE)
 		return
 	if run_over and (event.is_action_pressed("dash") or event.is_action_pressed("ultimate")):
 		Engine.time_scale = 1.0
+		GameState.clear_inventory()
 		get_tree().change_scene_to_file(THIS_SCENE)
 
 
@@ -207,8 +227,9 @@ func _on_enemy_died(enemy: Enemy) -> void:
 		hud.clear_boss()
 		map.set_boss_sealed(false)
 		map.show_region_portal()
+		_open_portal()
 		hud.set_quest("Hollow Abyss Conquered!   Frozen Alps Gate Open")
-		hud.show_message("Region Cleared!", "THE HOLLOW SOVEREIGN FALLS!\nThe gate to the Frozen Alps opens!\nPress Space or R to run again, or Esc for champion select.", 30.0)
+		hud.show_message("Region Cleared!", "THE HOLLOW SOVEREIGN FALLS!\nThe gate to the Frozen Alps opens!\nStep into the portal, press Space or R to run again, or Esc for champion select.", 30.0)
 		return
 
 	_update_quest()
@@ -217,9 +238,87 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _on_player_died() -> void:
 	run_over = true
 	victory = false
+	_close_portal()
+	_reset_transition_guard()
 	_stop_bgm(1.0)
 	hud.set_quest("Fallen in the Hollow Abyss   Space / R to restart")
 	hud.show_message("System", "%s has fallen in the Hollow Abyss.\nPress Space or R to try again, or Esc for champion select." % player.champion.display_name, 30.0)
+
+
+# --- Region portal (GP-01) -------------------------------------------------------
+
+## A player-only overlap volume on the map's RegionPortal transform. It stays
+## off until the boss falls; try_enter_portal() does the real checks.
+func _build_portal_trigger() -> void:
+	_portal_area = Area3D.new()
+	_portal_area.name = "RegionPortalTrigger"
+	_portal_area.collision_layer = 0
+	_portal_area.collision_mask = PhysicsLayers.PLAYER
+	_portal_area.monitorable = false
+	_portal_area.monitoring = false
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = PORTAL_RADIUS
+	cylinder.height = 2.4
+	shape.shape = cylinder
+	shape.position.y = 1.2
+	_portal_area.add_child(shape)
+	var marker := map.get_node_or_null("RegionPortal") as Node3D
+	if marker:
+		marker.add_child(_portal_area)
+	else:
+		push_warning("GP-01: map has no RegionPortal marker; using REGION_PORTAL_SPOT")
+		_portal_area.position = HollowAbyssMap.REGION_PORTAL_SPOT
+		add_child(_portal_area)
+	_portal_area.body_entered.connect(_on_portal_body_entered)
+
+
+func _open_portal() -> void:
+	portal_open = true
+	if _portal_area:
+		_portal_area.set_deferred("monitoring", true)
+
+
+func _close_portal() -> void:
+	portal_open = false
+	if _portal_area:
+		_portal_area.set_deferred("monitoring", false)
+
+
+func _reset_transition_guard() -> void:
+	transition_started = false
+
+
+func _on_portal_body_entered(body: Node3D) -> void:
+	try_enter_portal(body)
+
+
+## The portal's single entry point. Accepts only this run's living player, only
+## after the boss falls, and only once; every other call returns false.
+func try_enter_portal(actor: Node) -> bool:
+	if not portal_open or transition_started:
+		return false
+	if actor == null or actor != player or not is_instance_valid(player):
+		return false
+	if player.state == Player.State.DEAD or player.health.current <= 0.0:
+		return false
+	transition_started = true
+	GameState.begin_region_transition(REGION_ID, FROZEN_ALPS_ID, player.champion.id)
+	_perform_transition.call_deferred()
+	return true
+
+
+func _perform_transition() -> void:
+	if not transition_started:
+		return
+	Engine.time_scale = 1.0
+	var err: int = ERR_FILE_NOT_FOUND
+	if ResourceLoader.exists(FROZEN_ALPS_SCENE):
+		err = change_scene_hook.call(FROZEN_ALPS_SCENE) if change_scene_hook.is_valid() else get_tree().change_scene_to_file(FROZEN_ALPS_SCENE)
+	if err != OK:
+		push_warning("GP-01: Frozen Alps transition failed (error %d); portal re-armed" % err)
+		GameState.cancel_region_transition()
+		_reset_transition_guard()
 
 
 func _play_bgm(path: String, target_db: float, fade_in: float = 0.8) -> void:

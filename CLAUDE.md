@@ -113,6 +113,27 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 
 ## Current state
 
+**Claude GP-01 (2026-12-21, committed, awaiting Codex review).** The Hollow Abyss victory
+portal now transfers to the Frozen Alps: player-only, after the boss only, once
+per entry, guard reset on death, failed change or restart. Champion carried by
+ID through `GameState`; event `GameState.region_transition_started(source,
+destination, champion_id)` is ready for Codex's CS-03 hook. API in
+`docs/technical-standards.md` "Region transitions". Changed:
+`game/hollow_abyss_run.gd`, `game/frozen_alps_run.gd`, `game/game_state.gd`,
+`tools/smoke_test.gd`, plus docs (board, technical standards, this file, docs
+index). Smoke **34/34 PASS** (3 new steps: portal for each champion, Frozen Alps
+gates); headless Alps survey passed. Open point: after victory, Space (dash)
+still restarts the run via the existing restart path.
+
+**Claude ITEM-1 (2026-12-21, committed, awaiting Codex review).** Item, stat and ailment
+systems: `core/stats/`, `core/items/`, `core/combat/ailments.gd`, wired into
+Hits, Health, Player, Enemy and both rosters. Chill slows then freezes, bleed
+multiplies damage 1.0/1.2/1.4/1.8x then Hemorrhage 2.0x with a health drain,
+burn is DoT on the same ladder, curse blocks all healing; items and potions
+cleanse them, enemies cannot, two bosses carry an Ultimate Cleanse. API in
+`docs/technical-standards.md` "Items, stats and ailments". Smoke **36/36 PASS**.
+Needs HUD, VFX and icons from Codex/Gemini. Items persist across regions (user's call); cleared on restart.
+
 **L-11.** PC is the first release target. Review the Frozen Alps outpost
 before extending the snow, ice, plants and directional fill across the map.
 See docs/README.md for asset sources. Blender 4.3.2 generated the plants.
@@ -348,7 +369,7 @@ Gemini left these untracked; they belong to its own commits:
 
 ### Next
 - Shadow Wolf Stages 3 to 6.
-- Add Frozen Alps run checks to `tools/smoke_test.gd` and wire Map 1 victory portal → Map 2 Frozen Alps transition.
+- ~~Frozen Alps run checks and portal transition.~~ Done in GP-01.
 - More on `docs/board.md`.
 
 ## Team

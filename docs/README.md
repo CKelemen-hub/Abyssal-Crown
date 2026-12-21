@@ -76,6 +76,10 @@ Earlier turnaround filenames are historical and can be recovered from commit
 and [current assignments](board.md). GP-01 covers victory and portal transfer.
 VIS-01 covers map designs and Google Flow keyframes for Blender cutscenes.
 
+**GP-01 (Claude, 2026-12-21): in Review, uncommitted.** Hollow Abyss portal → Frozen Alps
+is live with smoke 34/34; the API and CS-03 event are in
+[technical-standards.md](technical-standards.md) "Region transitions".
+
 The live v040 [storm duo](../art/characters/storm/previews/v040_duo.png)
 and [Veyrath](../art/characters/shadow/previews/v040_front.png) use the existing
 gameplay skeletons. R now uses a coiled mesh with a vertex shader. Verify with
@@ -83,6 +87,11 @@ gameplay skeletons. R now uses a coiled mesh with a vertex shader. Verify with
 for [actual gameplay](../art/characters/storm/previews/v040_arena_61.png) or
 `--path . --fixed-fps 60 --script res://tools/storm_survey.gd -- <output-folder> fx`
 for isolated poses and the four-second effect. Both require a display.
+
+**ITEM-1 (Claude, 2026-12-21): in Review, uncommitted.** Items, stats and chill/bleed/burn/curse
+ailments: see [technical-standards.md](technical-standards.md) "Items, stats and ailments". Smoke 36/36.
+
+Claude's handoff for Gemini and Codex: [handoff-claude-2026-12-21.md](handoff-claude-2026-12-21.md).
 
 **Frozen Alps L-8 and Veyrath S-09 (Codex)** added the [Blender kit](../art/environment/frozen_alps/),
 [Alps gallery](../art/environment/frozen_alps/previews/survey.png) and

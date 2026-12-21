@@ -38,7 +38,9 @@ static func make_berserker() -> EnemyArchetype:
 	a.model_scene = _load_model(BERSERKER_GLB)
 	a.basic_attack = _area_ability("Runic Greatsword Cleave", 13.0, 2.5, 0.48, 0.38, 1.35, TRUE_ICE_CYAN)
 	a.skill_1 = _area_ability("Frost Whirlwind", 18.0, 3.2, 0.55, 0.45, 4.5, FROST_GLOW)
+	a.skill_1.ailments = {Ailments.CHILL: 25.0}
 	a.skill_2 = _area_ability("Seismic Frost Slam", 24.0, 3.8, 0.70, 0.50, 7.0, TRUE_ICE_CYAN)
+	a.skill_2.ailments = {Ailments.CHILL: 35.0}
 	return a
 
 
@@ -56,7 +58,9 @@ static func make_archer() -> EnemyArchetype:
 	a.rim_color = TRUE_ICE_CYAN
 	a.model_scene = _load_model(ARCHER_GLB)
 	a.basic_attack = _bolt_ability("True-Ice Arrow", 10.0, 20.0, 14.0, 0.35, 0.30, 1.25, TRUE_ICE_CYAN)
+	a.basic_attack.ailments = {Ailments.CHILL: 12.0}
 	a.skill_1 = _bolt_ability("Prism Ricochet Shot", 15.0, 22.0, 15.0, 0.50, 0.35, 4.2, FROST_GLOW)
+	a.skill_1.ailments = {Ailments.CHILL: 20.0}
 	a.skill_2 = _vortex_ability("Frost-Tether Vault", 2.6, 2.5, 4.0, 0.45, 0.35, 6.8, TRUE_ICE_CYAN)
 	return a
 
@@ -75,8 +79,11 @@ static func make_relic_caller() -> EnemyArchetype:
 	a.rim_color = FROST_GLOW
 	a.model_scene = _load_model(RELIC_CALLER_GLB)
 	a.basic_attack = _bolt_ability("Frost-Orb Bolt", 9.0, 16.0, 13.5, 0.40, 0.35, 1.3, TRUE_ICE_CYAN)
+	a.basic_attack.ailments = {Ailments.CHILL: 12.0}
 	a.skill_1 = _bolt_ability("Censer Frost Beam", 16.0, 24.0, 16.0, 0.55, 0.40, 4.8, FROST_GLOW)
+	a.skill_1.ailments = {Ailments.CHILL: 25.0}
 	a.skill_2 = _vortex_ability("Runic Frost Ward", 3.2, 2.8, 4.5, 0.60, 0.40, 7.2, TRUE_ICE_CYAN)
+	a.skill_2.ailments = {Ailments.CHILL: 20.0}
 	return a
 
 
@@ -94,8 +101,11 @@ static func make_frost_giant() -> EnemyArchetype:
 	a.rim_color = TRUE_ICE_CYAN
 	a.model_scene = _load_model(FROST_GIANT_GLB)
 	a.basic_attack = _area_ability("Glacial Smash", 22.0, 3.4, 0.65, 0.50, 1.65, TRUE_ICE_CYAN)
+	a.basic_attack.ailments = {Ailments.CHILL: 20.0}
 	a.skill_1 = _area_ability("Permafrost Quake", 30.0, 4.6, 0.85, 0.60, 5.5, FROST_GLOW)
+	a.skill_1.ailments = {Ailments.CHILL: 40.0}
 	a.skill_2 = _vortex_ability("Blizzard Vortex", 4.0, 3.2, 6.0, 0.70, 0.50, 8.0, TRUE_ICE_CYAN)
+	a.skill_2.ailments = {Ailments.CHILL: 15.0}
 	return a
 
 
@@ -116,6 +126,8 @@ static func make_black_ice_matriarch() -> BossData:
 	b.rim_color = TRUE_ICE_CYAN
 	b.model_scene = _load_model(MATRIARCH_GLB)
 	b.archetypes = [make_berserker(), make_archer(), make_relic_caller()]
+	# Carries an Ultimate Cleanse: it breaks out of freezes and piled-up ailments.
+	b.ultimate_cleanse = true
 	return b
 
 

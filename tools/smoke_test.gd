@@ -75,8 +75,13 @@ func _ready() -> void:
 	await _run_step("enemy framework and player death", _test_enemy_framework_and_death)
 	await _run_step("shadow soldiers leave with their summoner", _test_soldiers_leave_on_death)
 	await _run_step("hollow abyss run waves", _test_hollow_abyss_run)
+	for id in [&"shadow", &"storm"]:
+		await _run_step("region portal to frozen alps (%s)" % id, _test_region_portal.bind(id))
+	await _run_step("frozen alps progression gates", _test_frozen_alps_gates)
 	await _run_step("blossom pond rim and model checks", _test_blossom_pond_and_models)
 	await _run_step("veyrath blood meter and epic/boss trophies", _test_blood_trophies)
+	await _run_step("ailment rules, stats and items", _test_ailment_rules)
+	await _run_step("ailments, items and cleanses in play", _test_items_and_ailments_in_play)
 	_finish()
 
 
@@ -1015,6 +1020,169 @@ func _test_hollow_abyss_run() -> bool:
 	return true
 
 
+# --- GP-01: Hollow Abyss victory portal -> Frozen Alps ------------------------------
+
+## Loads the Hollow Abyss for `id` with a scene-change recorder in place of the
+## real change. Returns [run, scene_changes: Array].
+func _portal_run(id: StringName, hook_result := OK) -> Array:
+	GameState.select(id)
+	GameState.cancel_region_transition()
+	var run: Node3D = load("res://game/hollow_abyss.tscn").instantiate()
+	var changes: Array = []
+	run.change_scene_hook = func(path: String) -> int:
+		changes.append(path)
+		return hook_result
+	add_child(run)
+	await _physics_frames(5)
+	return [run, changes]
+
+
+## Kills The Hollow Sovereign through the real boss path (gauntlet marked won).
+func _defeat_portal_boss(run: Node3D) -> void:
+	for e in run.alive_enemies.duplicate():
+		if is_instance_valid(e):
+			e.queue_free()
+	run.alive_enemies.clear()
+	run.archive_started = true
+	run.archive_cleared = true
+	run.map.set_boss_path_open(true)
+	run.player.global_position = HollowAbyssMap.ARENA_CENTER + Vector3(-6.0, 0.0, 0.0)
+	await _physics_frames(3)
+	var boss: Enemy = run._boss_enemy
+	if boss != null:
+		Hits.deal(boss, DamageInfo.new(99999.0, Vector3.ZERO, run.player))
+	await _wait_until(func() -> bool: return run.victory, 60)
+
+
+func _test_region_portal(id: StringName) -> bool:
+	print("-- GP-01 region portal (%s) --" % id)
+	var events: Array = []
+	var on_event := func(source: StringName, destination: StringName, champion_id: StringName) -> void:
+		events.append([source, destination, champion_id])
+	GameState.region_transition_started.connect(on_event)
+
+	# 1. Locked: no entry before the boss falls, even standing on the portal.
+	var setup: Array = await _portal_run(id)
+	var run: Node3D = setup[0]
+	var changes: Array = setup[1]
+	var portal := run.map.get_node_or_null("RegionPortal") as Node3D
+	_check(portal != null and run.get_node_or_null("Map/RegionPortal/RegionPortalTrigger") != null, "%s: the portal trigger should sit on the map's RegionPortal marker" % id)
+	_check(not run.try_enter_portal(run.player), "%s: the portal should refuse entry before The Hollow Sovereign falls" % id)
+	run.player.global_position = HollowAbyssMap.REGION_PORTAL_SPOT
+	await _physics_frames(6)
+	_check(changes.is_empty() and events.is_empty() and not run.transition_started, "%s: standing on the locked portal should not transfer" % id)
+
+	# 2. Boss defeat opens it; invalid actors are refused.
+	await _defeat_portal_boss(run)
+	_check(run.victory and run.portal_open and portal != null and portal.visible, "%s: defeating The Hollow Sovereign should open and show the portal" % id)
+	var intruder := Enemy.from_archetype(HollowAbyssRoster.make_wraith(), EnemyArchetype.TIER_NORMAL, run.player)
+	run.add_child(intruder)
+	var stray := CharacterBody3D.new()
+	stray.collision_layer = PhysicsLayers.PLAYER
+	run.add_child(stray)
+	_check(not run.try_enter_portal(intruder) and not run.try_enter_portal(stray) and not run.try_enter_portal(null),
+		"%s: enemies, other player-layer bodies (companions, summons) and null should be refused" % id)
+	intruder.queue_free()
+	stray.queue_free()
+
+	# 3. Two callbacks in the same frame: exactly one transfer.
+	var first: bool = run.try_enter_portal(run.player)
+	var second: bool = run.try_enter_portal(run.player)
+	run._on_portal_body_entered(run.player)
+	await _physics_frames(3)
+	_check(first and not second, "%s: the first portal callback should be accepted and the second refused" % id)
+	_check(changes.size() == 1 and changes[0] == run.FROZEN_ALPS_SCENE, "%s: one deferred change to the Frozen Alps scene (got %s)" % [id, str(changes)])
+	_check(events.size() == 1 and events[0] == [&"hollow_abyss", &"frozen_alps", id], "%s: one transition event with source, destination and champion ID (got %s)" % [id, str(events)])
+	_check(GameState.champion.id == id, "%s: GameState should keep the champion for the next region" % id)
+
+	# 4. Arrival: the Frozen Alps reads the transition once and starts at the waypoint.
+	var alps: Node3D = load("res://game/frozen_alps.tscn").instantiate()
+	add_child(alps)
+	await _physics_frames(5)
+	var p: Vector3 = alps.player.global_position
+	var waypoint := FrozenAlpsMap.ENTRY_CENTER + Vector3(0.0, 0.0, 0.4)
+	var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 3.0, PhysicsLayers.WORLD)
+	var floor_hit := alps.get_world_3d().direct_space_state.intersect_ray(ray)
+	_check(alps.arrived_from == &"hollow_abyss" and alps.player.champion.id == id, "%s: the Frozen Alps should know the player came from the Hollow Abyss with the same champion" % id)
+	_check(_flat_distance(p, waypoint) <= 2.5 and not floor_hit.is_empty() and not FrozenAlpsMap.in_gauntlet_trigger(p) and not FrozenAlpsMap.in_boss_arena(p),
+		"%s: arrival should be on the floor at the outpost waypoint, outside every encounter trigger (at %s)" % [id, str(p)])
+	_check(GameState.arrival_source.is_empty(), "%s: the arrival should be consumed once" % id)
+	alps.queue_free()
+	run.queue_free()
+	await _physics_frames(3)
+
+	# 5. Restart, then the overlap path.
+	setup = await _portal_run(id)
+	run = setup[0]
+	changes = setup[1]
+	_check(not run.portal_open and not run.transition_started, "%s: a restarted run should start with the portal locked and the guard reset" % id)
+	await _defeat_portal_boss(run)
+	await _physics_frames(2)
+	run.player.global_position = HollowAbyssMap.REGION_PORTAL_SPOT
+	var walked_in := await _wait_until(func() -> bool: return changes.size() == 1, 30)
+	await _physics_frames(6)
+	_check(walked_in and changes.size() == 1, "%s: walking onto the open portal should transfer exactly once (changes %d)" % [id, changes.size()])
+	run.queue_free()
+	await _physics_frames(3)
+
+	# 6. A failed scene change re-arms the portal; player death locks it again.
+	setup = await _portal_run(id, ERR_CANT_OPEN)
+	run = setup[0]
+	changes = setup[1]
+	await _defeat_portal_boss(run)
+	var failed_ok: bool = run.try_enter_portal(run.player)
+	await _physics_frames(2)
+	_check(failed_ok and changes.size() == 1 and not run.transition_started and GameState.arrival_source.is_empty(), "%s: a failed scene change should reset the guard and drop the pending arrival" % id)
+	Hits.deal(run.player, DamageInfo.new(999999.0, Vector3.ZERO, run))
+	var died := await _wait_until(func() -> bool: return run.player.state == Player.State.DEAD, 60)
+	_check(died and not run.portal_open and not run.transition_started and not run.try_enter_portal(run.player), "%s: a dead player should not enter, and death should lock the portal and reset the guard" % id)
+
+	GameState.region_transition_started.disconnect(on_event)
+	GameState.cancel_region_transition()
+	run.queue_free()
+	await _physics_frames(3)
+	return true
+
+
+func _test_frozen_alps_gates() -> bool:
+	print("-- GP-01 frozen alps progression gates --")
+	GameState.select(&"storm")
+	GameState.cancel_region_transition()
+	var run: Node3D = load("res://game/frozen_alps.tscn").instantiate()
+	add_child(run)
+	await _physics_frames(5)
+	_check(run.arrived_from.is_empty(), "opening the Frozen Alps directly (F shortcut) should not count as a portal arrival")
+	_check(not run.gauntlet_started and not run.boss_started, "the Frozen Alps should start with no encounter running")
+	# The boss must not start before the gauntlet is won.
+	run.player.global_position = FrozenAlpsMap.BOSS_SPAWN
+	await _physics_frames(5)
+	_check(not run.boss_started, "the Black-Ice Citadel boss should stay locked until the gauntlet is cleared")
+	run.player.global_position = FrozenAlpsMap.GAUNTLET_CENTER
+	await _physics_frames(5)
+	_check(run.gauntlet_started and run.gauntlet_wave == 1, "the gauntlet trigger should seal the courtyard and start Wave 1")
+	for e in run._gauntlet_enemies.duplicate():
+		Hits.deal(e, DamageInfo.new(99999.0, Vector3.ZERO, run.player))
+	var w2 := await _wait_until(func() -> bool: return run.gauntlet_wave == 2 and not run._gauntlet_enemies.is_empty(), 150)
+	_check(w2 and not run.gauntlet_cleared, "clearing Wave 1 should spawn Wave 2 without opening the citadel")
+	for e in run._gauntlet_enemies.duplicate():
+		Hits.deal(e, DamageInfo.new(99999.0, Vector3.ZERO, run.player))
+	var cleared := await _wait_until(func() -> bool: return run.gauntlet_cleared, 150)
+	_check(cleared, "clearing Wave 2 should open the path to the Black-Ice Citadel")
+	for child in run.get_children():
+		if child is UpgradePicker:
+			child.queue_free()
+	get_tree().paused = false
+	run.player.global_position = FrozenAlpsMap.BOSS_SPAWN + Vector3(-6.0, 0.0, 0.0)
+	await _physics_frames(5)
+	_check(run.boss_started and run._boss_enemy != null, "entering the citadel after the gauntlet should start the Black-Ice Matriarch")
+	Hits.deal(run._boss_enemy, DamageInfo.new(99999.0, Vector3.ZERO, run.player))
+	var won := await _wait_until(func() -> bool: return run.victory, 60)
+	_check(won and run.run_over, "defeating the Black-Ice Matriarch should clear the Frozen Alps")
+	run.queue_free()
+	await _physics_frames(3)
+	return true
+
+
 func _test_blossom_pond_and_models() -> bool:
 	print("-- blossom pond rim & model checks (Q-1 / S-08 / E-2) --")
 	_check(BlossomPond.POND_RADIUS > 10.0 and BlossomPond.DUMMY_SPOTS.size() == 5, "BlossomPond room API constants should be defined (radius %.1f, %d dummy spots)" % [BlossomPond.POND_RADIUS, BlossomPond.DUMMY_SPOTS.size()])
@@ -1171,6 +1339,237 @@ func _test_blood_trophies() -> bool:
 
 
 ## Waits until `condition` is true, at most `max_frames` physics frames. Returns it.
+# --- Ailments, stats and items (ITEM-1) ---------------------------------------------
+
+## The pure rules: no scene needed.
+func _test_ailment_rules() -> bool:
+	print("-- ailment rules, stats and items --")
+	# Chill slows, then freezes at 100, then thaws with a short immunity.
+	var a := Ailments.new()
+	_check(is_equal_approx(a.speed_multiplier(), 1.0), "no chill should not slow")
+	a.add(Ailments.CHILL, 50.0)
+	_check(is_equal_approx(a.speed_multiplier(), 0.7), "50 chill should slow to 0.7 (is %.2f)" % a.speed_multiplier())
+	a.add(Ailments.CHILL, 80.0)
+	_check(a.is_frozen() and a.speed_multiplier() == 0.0, "100 chill should freeze")
+	a.tick(Ailments.FREEZE_TIME + 0.1)
+	_check(not a.is_frozen() and a.buildup(Ailments.CHILL) == 0.0, "the freeze should thaw and reset chill")
+	_check(a.add(Ailments.CHILL, 50.0) == 0.0, "a thawed target should be immune to chill for a while")
+	a.tick(Ailments.THAW_IMMUNITY + 0.1)
+	_check(a.add(Ailments.CHILL, 10.0) > 0.0, "chill should work again after the thaw immunity")
+
+	# Bleed: 1.0x, 1.2x, 1.4x, 1.8x, then 2.0x with a health drain that never fades.
+	var b := Ailments.new()
+	var expected := {10.0: 1.0, 25.0: 1.2, 50.0: 1.4, 75.0: 1.8, 100.0: 2.0}
+	for amount in expected:
+		b = Ailments.new()
+		b.add(Ailments.BLEED, amount)
+		_check(is_equal_approx(b.damage_taken_multiplier(), expected[amount]), "%d bleed should be %.1fx (is %.2f)" % [amount, expected[amount], b.damage_taken_multiplier()])
+	_check(is_equal_approx(b.damage_per_second(1000.0), 30.0), "hemorrhage should drain 3%% max health a second (is %.1f)" % b.damage_per_second(1000.0))
+	b.tick(60.0)
+	_check(b.buildup(Ailments.BLEED) >= 100.0, "hemorrhage should not fade by itself")
+	var partial := Ailments.new()
+	partial.add(Ailments.BLEED, 60.0)
+	_check(partial.damage_per_second(1000.0) == 0.0, "below full buildup bleed only multiplies damage")
+	partial.tick(Ailments.DECAY_DELAY + 4.0)
+	_check(partial.buildup(Ailments.BLEED) < 60.0, "partial bleed should fade")
+
+	# Burn: damage over time up the same ladder, never fading at 100.
+	var burn := Ailments.new()
+	burn.add(Ailments.BURN, 30.0)
+	var low := burn.damage_per_second(1000.0)
+	burn.add(Ailments.BURN, 70.0)
+	_check(burn.damage_per_second(1000.0) > low * 1.5, "full burn should hurt much more than light burn")
+	burn.tick(60.0)
+	_check(burn.is_terminal(Ailments.BURN), "inferno should not fade by itself")
+
+	# Curse: heals fade, then none at all while cursed.
+	var curse := Ailments.new()
+	curse.add(Ailments.CURSE, 50.0)
+	_check(is_equal_approx(curse.heal_multiplier(), 0.75), "50 curse should cut healing to 75%%")
+	curse.add(Ailments.CURSE, 60.0)
+	_check(curse.is_cursed() and curse.heal_multiplier() == 0.0, "100 curse should block all healing")
+	curse.tick(Ailments.CURSE_TIME + 0.1)
+	_check(not curse.is_cursed() and curse.heal_multiplier() == 1.0, "a curse should wear off")
+
+	# Cleanse: only for fighters that allow it, unless forced.
+	var fixed := Ailments.new()
+	fixed.cleansable = false
+	fixed.add(Ailments.BURN, 60.0)
+	_check(fixed.cleanse([Ailments.BURN]).is_empty() and fixed.buildup(Ailments.BURN) > 0.0, "enemy ailments must not be cleansable")
+	_check(not fixed.cleanse([], true).is_empty() and not fixed.any_active(), "a forced (boss) cleanse should remove everything")
+	var scaled := Ailments.new()
+	scaled.buildup_scale = 0.5
+	scaled.add(Ailments.CHILL, 100.0)
+	_check(is_equal_approx(scaled.buildup(Ailments.CHILL), 50.0), "boss buildup scale should halve buildup")
+
+	# Stats: (base + flat) * (1 + percent), resistances capped.
+	var sheet := StatSheet.new()
+	sheet.add_source(&"item:a", [StatModifier.add(Stat.MAX_HEALTH, 50.0), StatModifier.percent(Stat.MAX_HEALTH, 0.10)])
+	_check(is_equal_approx(sheet.value(Stat.MAX_HEALTH, 1000.0), 1155.0), "stat math should be (1000+50)*1.1 (is %.1f)" % sheet.value(Stat.MAX_HEALTH, 1000.0))
+	sheet.add_source(&"item:b", [StatModifier.add(Stat.BURN_RESIST, 2.0)])
+	_check(is_equal_approx(sheet.value(Stat.BURN_RESIST, 0.0), Stat.MAX_RESIST), "resistance should cap at 90%%")
+	sheet.remove_source(&"item:a")
+	_check(is_equal_approx(sheet.value(Stat.MAX_HEALTH, 1000.0), 1000.0), "removing a source should remove its stats")
+	sheet.free()
+
+	# The library: every item is valid and names are unique.
+	var seen := {}
+	for item in ItemLibrary.all():
+		_check(not seen.has(item.id) and not item.display_name.is_empty(), "item ids must be unique and named (%s)" % item.id)
+		seen[item.id] = true
+		_check(not item.is_equipment() or not item.modifiers.is_empty(), "equipment should give at least one stat (%s)" % item.id)
+	_check(ItemLibrary.find(&"ultimate_cleanse") != null and ItemLibrary.find(&"ice_elixir") != null and ItemLibrary.find(&"immune_potion") != null, "the cleanse items should exist")
+	return true
+
+
+## Players and enemies in the training room.
+func _test_items_and_ailments_in_play() -> bool:
+	print("-- ailments, items and cleanses in play --")
+	GameState.select(&"shadow")
+	GameState.clear_inventory()
+	var main: Node3D = load("res://game/main.tscn").instantiate()
+	add_child(main)
+	await _physics_frames(5)
+	var player: Player = main.player
+	player.set_process_input(false)
+	var base_hp := player.health.max_health
+	var inv := player.inventory
+
+	# Equipment changes stats and pools; unequipping restores them.
+	inv.add_item(&"vital_signet")
+	_check(inv.equip(&"vital_signet"), "equipping from the bag should work")
+	_check(is_equal_approx(player.health.max_health, base_hp * 1.1), "a +10%% max health ring should raise max health (is %.1f)" % player.health.max_health)
+	_check(player.health.regen_per_second > 0.0, "the ring should give health regen")
+	inv.add_item(&"swiftgrip_bracer")
+	inv.equip(&"swiftgrip_bracer")
+	_check(player.stats.multiplier(Stat.ATTACK_SPEED) > 1.1, "a bracer should raise attack speed")
+	inv.add_item(&"thrifty_sigil")
+	inv.equip(&"thrifty_sigil")
+	var probe := AbilityData.new()
+	probe.mana_cost = 100.0
+	_check(is_equal_approx(player.caster.mana_cost_of(probe), 85.0), "a thrifty sigil should cut mana costs by 15%%")
+	inv.unequip(&"vital_signet")
+	_check(is_equal_approx(player.health.max_health, base_hp), "unequipping should restore max health (is %.1f)" % player.health.max_health)
+	_check(not inv.add_item(&"swiftgrip_bracer"), "an item already worn can't be picked up twice")
+
+	# Chill slows the player, then freezes in place.
+	var walk := player._move_speed()
+	player.status.add_buildup(Ailments.CHILL, 50.0)
+	_check(player._move_speed() < walk * 0.75, "chill should slow movement")
+	player.status.add_buildup(Ailments.CHILL, 60.0)
+	_check(player.status.is_frozen() and player._move_speed() == 0.0, "100 chill should freeze the player")
+	await _physics_frames(3)
+	_check(player.velocity.x == 0.0 and player.velocity.z == 0.0, "a frozen player should not move")
+	player.status.cleanse([Ailments.CHILL])
+	_check(not player.status.is_frozen(), "a player's freeze can be cleansed")
+
+	# Burn drains health until an Ice Elixir puts it out.
+	player.health.heal(1.0)
+	var before := player.health.current
+	player.status.add_buildup(Ailments.BURN, 100.0)
+	await _physics_frames(70)
+	_check(player.health.current < before - 5.0, "burning should drain health (%.1f -> %.1f)" % [before, player.health.current])
+	inv.add_item(&"ice_elixir")
+	_check(inv.use(&"ice_elixir"), "an Ice Elixir should be usable")
+	_check(not player.status.ailments.is_active(Ailments.BURN), "an Ice Elixir should cleanse burn, even an Inferno")
+	_check(player.status.add_buildup(Ailments.BURN, 50.0) == 0.0, "an Ice Elixir should leave brief burn immunity")
+
+	# Curse blocks every kind of healing until the Immune Potion.
+	player.health.current = player.health.max_health * 0.5
+	player.status.add_buildup(Ailments.CURSE, 100.0)
+	var cursed_hp := player.health.current
+	player.health.heal(100.0)
+	_check(is_equal_approx(player.health.current, cursed_hp), "a cursed player must not heal")
+	inv.add_item(&"healing_draught")
+	_check(not inv.use(&"healing_draught"), "a healing draught should be refused while cursed")
+	_check(inv.count_of(&"healing_draught") == 1, "a refused potion should not be used up")
+	await _physics_frames(30)
+	_check(is_equal_approx(player.health.current, cursed_hp), "a cursed player must not regenerate")
+	inv.add_item(&"immune_potion")
+	_check(inv.use(&"immune_potion") and not player.status.ailments.is_cursed(), "the Immune Potion should break a curse")
+	_check(inv.use(&"healing_draught") and player.health.current > cursed_hp, "healing should work once the curse is gone")
+
+	# The Ultimate Cleanse wipes everything, even Hemorrhage and a freeze.
+	player.status.add_buildup(Ailments.BLEED, 100.0)
+	player.status.add_buildup(Ailments.CHILL, 100.0)
+	inv.add_item(&"ultimate_cleanse")
+	_check(inv.use(&"ultimate_cleanse") and not player.status.ailments.any_active() and not player.status.is_frozen(), "the Ultimate Cleanse should remove every ailment")
+
+	# Enemies: ailments land through hits, bleed multiplies damage, nothing cleanses.
+	var grunt := Enemy.from_archetype(HollowAbyssRoster.make_juggernaut(), EnemyArchetype.TIER_NORMAL, null)
+	main.add_child(grunt)
+	grunt.global_position = Vector3(0.0, 0.0, -6.0)
+	await _physics_frames(2)
+	grunt.health.adjust_max(1000.0)
+	var hit := DamageInfo.new(10.0, Vector3.ZERO, player)
+	hit.ailments = {Ailments.BLEED: 50.0}
+	var hp := grunt.health.current
+	Hits.deal(grunt, hit)
+	_check(grunt.status.ailments.buildup(Ailments.BLEED) >= 50.0, "a hit carrying bleed should build bleed on the enemy")
+	var second := DamageInfo.new(10.0, Vector3.ZERO, player)
+	Hits.deal(grunt, second)
+	_check(is_equal_approx(hp - grunt.health.current, 10.0 + 14.0), "a bleeding enemy should take 1.4x (took %.1f)" % (hp - grunt.health.current))
+	_check(grunt.status.cleanse([Ailments.BLEED]).is_empty(), "an ordinary enemy cannot cleanse")
+	var chill_hit := DamageInfo.new(1.0, Vector3.ZERO, player)
+	chill_hit.ailments = {Ailments.CHILL: 100.0}
+	Hits.deal(grunt, chill_hit)
+	await _physics_frames(2)
+	_check(grunt.status.is_frozen() and grunt.velocity.x == 0.0 and grunt.velocity.z == 0.0, "a frozen enemy should stand still")
+
+	# A boss with an Ultimate Cleanse breaks free; one without stays frozen.
+	var boss := Enemy.from_boss(HollowAbyssRoster.make_hollow_sovereign(), null)
+	main.add_child(boss)
+	boss.global_position = Vector3(6.0, 0.0, -6.0)
+	await _physics_frames(2)
+	var cleansed := [0]
+	boss.ultimate_cleanse_used.connect(func(_e: Enemy) -> void: cleansed[0] += 1)
+	for i in 3:
+		var freeze := DamageInfo.new(1.0, Vector3.ZERO, player)
+		freeze.ailments = {Ailments.CHILL: 100.0}
+		Hits.deal(boss, freeze)
+	await _physics_frames(3)
+	_check(cleansed[0] == 1 and not boss.status.is_frozen(), "a boss with an Ultimate Cleanse should break out of a freeze")
+	var plain_boss_data := HollowAbyssRoster.make_hollow_sovereign()
+	plain_boss_data.ultimate_cleanse = false
+	var plain := Enemy.from_boss(plain_boss_data, null)
+	main.add_child(plain)
+	plain.global_position = Vector3(-6.0, 0.0, -6.0)
+	await _physics_frames(2)
+	for i in 3:
+		var freeze2 := DamageInfo.new(1.0, Vector3.ZERO, player)
+		freeze2.ailments = {Ailments.CHILL: 100.0}
+		Hits.deal(plain, freeze2)
+	await _physics_frames(3)
+	_check(plain.status.is_frozen(), "a boss without the cleanse should stay frozen")
+
+	# Enemy abilities carry ailments for the player to suffer.
+	var wraith := HollowAbyssRoster.make_wraith()
+	_check(wraith.basic_attack.ailments.has(Ailments.CURSE), "wraiths should curse")
+	_check(FrozenAlpsRoster.make_berserker().skill_1.ailments.has(Ailments.CHILL), "frozen alps enemies should chill")
+
+	# Items follow the hero into the next region and are gone after a restart.
+	inv.add_item(&"healing_draught", 2)
+	inv.equip(&"swiftgrip_bracer")
+	main.queue_free()
+	await _physics_frames(5)
+	var next: Node3D = load("res://game/main.tscn").instantiate()
+	add_child(next)
+	await _physics_frames(5)
+	var again: Player = next.player
+	_check(again.inventory.is_equipped(&"swiftgrip_bracer") and again.inventory.count_of(&"healing_draught") == 2, "worn items and potions should carry to the next scene")
+	_check(again.stats.multiplier(Stat.ATTACK_SPEED) > 1.1, "carried equipment should still give its stats")
+	GameState.clear_inventory()
+	next.queue_free()
+	await _physics_frames(5)
+	var fresh: Node3D = load("res://game/main.tscn").instantiate()
+	add_child(fresh)
+	await _physics_frames(5)
+	_check(fresh.player.inventory.bag_items().is_empty() and fresh.player.inventory.equipped().is_empty(), "a restart should start with an empty inventory")
+	fresh.queue_free()
+	await _physics_frames(5)
+	return true
+
+
 func _wait_until(condition: Callable, max_frames: int) -> bool:
 	for i in max_frames:
 		if condition.call():

@@ -41,3 +41,12 @@ func gain(amount: float) -> void:
 		return
 	current = minf(current + amount, max_mana)
 	changed.emit(current, max_mana)
+
+
+## Raises or lowers the maximum (items, skill nodes). A higher max also fills the new space.
+func adjust_max(delta: float) -> void:
+	if is_zero_approx(delta):
+		return
+	max_mana = maxf(max_mana + delta, 0.0)
+	current = clampf(current + maxf(delta, 0.0), 0.0, max_mana)
+	changed.emit(current, max_mana)

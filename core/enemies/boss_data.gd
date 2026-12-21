@@ -19,6 +19,15 @@ extends Resource
 @export var archetypes: Array[EnemyArchetype] = []
 @export var extra_abilities: Array[AbilityData] = []
 
+@export_group("Ailments")
+## Takes this share of ailment buildup (0.5 = half). Freezes also last that much shorter.
+@export_range(0.0, 1.0) var ailment_buildup_scale: float = 0.5
+## Carries an Ultimate Cleanse: wipes every ailment off itself, even a freeze, when
+## ailments pile up (severity, see Ailments.severity()) or it is frozen.
+@export var ultimate_cleanse: bool = false
+@export var cleanse_severity: float = 1.5
+@export var cleanse_cooldown: float = 20.0
+
 @export_group("Look")
 ## Optional real 3D boss model (.glb / .tscn). Null uses the grey-box capsule stand-in.
 @export var model_scene: PackedScene

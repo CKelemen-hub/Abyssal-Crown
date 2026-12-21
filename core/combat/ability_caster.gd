@@ -17,6 +17,8 @@ var health: Health
 var charges: Mana
 ## Ultimate gauge. Abilities with a gauge_cost can't be used without it.
 var gauge: Mana
+## Optional stats: item and skill cost reductions (Stat.MANA_COST, Stat.HEALTH_COST).
+var stats: StatSheet
 var target_mask: int = PhysicsLayers.ENEMY
 ## Extra damage all of the owner's abilities deal to marked targets (0.15 = +15%).
 var bonus_vs_marked: float = 0.0
@@ -61,7 +63,7 @@ func missing_cost(slot: int) -> String:
 	if not _has(slot):
 		return "No ability"
 	var ability := abilities[slot]
-	if mana and ability.mana_cost > 0.0 and not mana.can_spend(ability.mana_cost):
+	if mana and ability.mana_cost > 0.0 and not mana.can_spend(mana_cost_of(ability)):
 		return "Not enough mana"
 	if health and ability.min_health_fraction_to_cast > 0.0 and health.current < health.max_health * ability.min_health_fraction_to_cast:
 		return "Health below %d%%" % roundi(ability.min_health_fraction_to_cast * 100.0)
@@ -100,6 +102,7 @@ func release(slot: int, center: Vector3, direction: Vector3, effects_parent: Nod
 	ctx.size_scale = (1.0 + stacks * ability.size_per_charge) * (1.0 + cr * ability.charge_size_bonus)
 	ctx.damage_scale = (1.0 + stacks * ability.damage_per_charge) * (1.0 + cr * ability.charge_damage_bonus)
 	ctx.fills_gauge = ability.gauge_cost <= 0.0
+	ctx.ailments = ability.ailments
 	var refund_box := [0.0]
 	if ability.refund_health_on_hit and hp_spent > 0.0:
 		var bonus := lerpf(ability.hit_heal_bonus_min, ability.hit_heal_bonus_max, cr)
@@ -126,6 +129,15 @@ func make_context(center: Vector3, direction: Vector3, effects_parent: Node, col
 	return ctx
 
 
+## Mana an ability really costs after the owner's cost stats.
+func mana_cost_of(ability: AbilityData) -> float:
+	return ability.mana_cost * (stats.multiplier(Stat.MANA_COST) if stats else 1.0)
+
+
+func _health_cost_mult() -> float:
+	return stats.multiplier(Stat.HEALTH_COST) if stats else 1.0
+
+
 func _has(slot: int) -> bool:
 	return slot >= 0 and slot < abilities.size()
 
@@ -133,14 +145,15 @@ func _has(slot: int) -> bool:
 ## Takes every cost and starts the cooldown. Returns {"stacks": int, "hp_spent": float}.
 func _pay(slot: int, ability: AbilityData, charge_ratio: float = 0.0) -> Dictionary:
 	if mana and ability.mana_cost > 0.0:
-		mana.spend(ability.mana_cost)
+		mana.spend(mana_cost_of(ability))
 	var hp_spent := 0.0
 	if health and (ability.health_cost_fraction > 0.0 or ability.health_cost_max_fraction > 0.0):
 		var cost_frac := ability.health_cost_fraction
 		if ability.health_cost_max_fraction > ability.health_cost_fraction:
-			cost_frac = lerpf(ability.health_cost_fraction, ability.health_cost_max_fraction, charge_ratio)
+			cost_frac = lerpf(ability.health_cost_fraction, ability.health_cost_max_fraction, charge_ratio) * _health_cost_mult()
 			hp_spent = minf(health.max_health * cost_frac, maxf(health.current - 1.0, 0.0))
 		else:
+			cost_frac *= _health_cost_mult()
 			hp_spent = minf(health.current * cost_frac, maxf(health.current - 1.0, 0.0))
 		if hp_spent > 0.0:
 			health.spend(hp_spent)

@@ -33,9 +33,24 @@ func take_damage(info: DamageInfo) -> bool:
 	return true
 
 
+## Health per second. Set from the fighter's Stats. Cursed fighters get none.
+var regen_per_second: float = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	if regen_per_second > 0.0 and current < max_health:
+		heal(regen_per_second * delta)
+
+
+## Every kind of healing goes through here, so a curse blocks them all.
 func heal(amount: float) -> void:
 	if is_dead or amount <= 0.0:
 		return
+	var status := StatusEffects.of(get_parent())
+	if status:
+		amount *= status.heal_multiplier()
+		if amount <= 0.0:
+			return
 	current = minf(current + amount, max_health)
 	healed.emit(amount)
 	changed.emit(current, max_health)
@@ -46,6 +61,19 @@ func spend(amount: float) -> void:
 	if is_dead or amount <= 0.0:
 		return
 	current = maxf(current - amount, minf(current, 1.0))
+	changed.emit(current, max_health)
+
+
+## Raises or lowers max health (items, skill nodes). A higher max also fills the
+## new space; a lower max trims current health down to fit.
+func adjust_max(delta: float) -> void:
+	if is_zero_approx(delta):
+		return
+	max_health = maxf(max_health + delta, 1.0)
+	if not is_dead:
+		current = clampf(current + maxf(delta, 0.0), 0.0, max_health)
+		if current <= 0.0:
+			current = 1.0
 	changed.emit(current, max_health)
 
 

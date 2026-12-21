@@ -9,6 +9,7 @@ extends Node3D
 
 const SELECT_SCENE := "res://game/character_select.tscn"
 const THIS_SCENE := "res://game/frozen_alps.tscn"
+const REGION_ID := &"frozen_alps"
 const GAUNTLET_MUSIC := "res://assets/audio/music/boss_pack/loops/4_ruinlord_ascendant_loop.ogg"
 const BOSS_MUSIC := "res://assets/audio/music/boss_pack/loops/5_the_unseen_monarch_loop.ogg"
 
@@ -24,13 +25,16 @@ var gauntlet_cleared := false
 var boss_started := false
 var run_over := false
 var victory := false
-
+## The region the player came from through a portal (GP-01), &"" when the run
+## was opened directly (the F shortcut, a restart).
+var arrived_from: StringName = &""
 var _gauntlet_enemies: Array[Enemy] = []
 var _boss_enemy: Enemy
 var _music_player: AudioStreamPlayer
 
 
 func _ready() -> void:
+	arrived_from = GameState.consume_arrival(REGION_ID)
 	var env := WorldEnvironment.new()
 	env.environment = FrozenAlpsMap.make_environment()
 	add_child(env)
@@ -84,10 +88,12 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Engine.time_scale = 1.0
+		GameState.clear_inventory()
 		get_tree().change_scene_to_file(SELECT_SCENE)
 		return
 	if run_over and (event.is_action_pressed("dash") or event.is_action_pressed("ultimate")):
 		Engine.time_scale = 1.0
+		GameState.clear_inventory()
 		get_tree().change_scene_to_file(THIS_SCENE)
 
 

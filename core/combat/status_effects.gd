@@ -12,6 +12,12 @@ const MARK_FILL := Color(0.05, 0.05, 0.08, 0.5)
 const MARK_INNER := Color(0.88, 0.11, 0.28, 0.5)
 const MARK_RADIUS := 1.25
 
+## Chill, bleed, burn and curse on this fighter. See Ailments for the rules.
+var ailments := Ailments.new()
+## Seconds between burn / hemorrhage damage ticks.
+const AILMENT_TICK := 0.5
+var _tick_left := AILMENT_TICK
+
 var _mark_left := 0.0
 var _buffs := {}
 var _time := 0.0
@@ -26,8 +32,14 @@ static func of(node: Object) -> StatusEffects:
 	return (node as Node).get_node_or_null("Status") as StatusEffects
 
 
+func _ready() -> void:
+	ailments.changed.connect(func() -> void: changed.emit())
+
+
 func _physics_process(delta: float) -> void:
 	_time += delta
+	ailments.tick(delta)
+	_tick_ailment_damage(delta)
 	if _mark_left > 0.0:
 		_mark_left = maxf(_mark_left - delta, 0.0)
 		if _mark_left == 0.0:
@@ -95,6 +107,62 @@ func active_buffs() -> Array:
 	for id in _buffs:
 		list.append([String(id), _buffs[id]["time"]])
 	return list
+
+
+# --- Ailments (chill, bleed, burn, curse) ------------------------------------------
+
+## Builds up an ailment on this fighter. Resistance comes from the fighter's Stats.
+## Returns the buildup that went in.
+func add_buildup(kind: StringName, amount: float) -> float:
+	var stats := StatSheet.of(get_parent())
+	var resist := stats.value(Stat.resist_for(kind), 0.0) if stats else 0.0
+	return ailments.add(kind, amount, resist)
+
+
+## Removes ailments (all if `kinds` is empty). Ordinary enemies refuse unless `force`.
+func cleanse(kinds: Array = [], force: bool = false) -> Array:
+	return ailments.cleanse(kinds, force)
+
+
+## Everything, even on unremovable fighters: a boss's Ultimate Cleanse.
+func ultimate_cleanse() -> Array:
+	return ailments.cleanse([], true)
+
+
+func is_frozen() -> bool:
+	return ailments.is_frozen()
+
+
+## Movement and attack-speed factor from chill (0 while frozen).
+func ailment_speed_multiplier() -> float:
+	return ailments.speed_multiplier()
+
+
+## Healing factor from curse (0 while cursed). Health.heal() applies it.
+func heal_multiplier() -> float:
+	return ailments.heal_multiplier()
+
+
+func damage_taken_multiplier() -> float:
+	return ailments.damage_taken_multiplier()
+
+
+func _tick_ailment_damage(delta: float) -> void:
+	_tick_left -= delta
+	if _tick_left > 0.0:
+		return
+	_tick_left += AILMENT_TICK
+	var body := get_parent()
+	var health := Health.of(body)
+	if health == null or health.is_dead:
+		return
+	var per_second := ailments.damage_per_second(health.max_health)
+	if per_second <= 0.0:
+		return
+	var info := DamageInfo.new(per_second * AILMENT_TICK, Vector3.ZERO, null)
+	info.is_ailment_tick = true
+	info.fills_gauge = false
+	Hits.deal(body, info)
 
 
 # --- Visuals: a sigil under marked targets, an aura ring while buffed ----------

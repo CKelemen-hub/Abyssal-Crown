@@ -53,6 +53,11 @@ var ultimate_gauge: Mana
 ## The ultimate's slot in `caster` (-1 without one). Slots below it are champion.abilities.
 var ultimate_slot := -1
 var status: StatusEffects
+## Item and skill stat changes (child "Stats") and what the hero carries (child "Inventory").
+var stats: StatSheet
+var inventory: Inventory
+## How much of each pool/rate stat has already been applied (see _apply_stats).
+var _stat_bonus := {}
 var caster: AbilityCaster
 var body: ChampionBody
 var state: State = State.MOVE
@@ -114,6 +119,13 @@ func _ready() -> void:
 	collision_layer = PhysicsLayers.PLAYER
 	collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY
 
+	stats = StatSheet.new()
+	stats.name = "Stats"
+	add_child(stats)
+	inventory = Inventory.new()
+	inventory.name = "Inventory"
+	add_child(inventory)
+
 	health = Health.new()
 	health.name = "Health"
 	health.max_health = champion.max_health
@@ -160,6 +172,12 @@ func _ready() -> void:
 	caster.target_mask = PhysicsLayers.ENEMY
 	caster.bonus_vs_marked = champion.bonus_vs_marked
 	add_child(caster)
+	caster.stats = stats
+	stats.changed.connect(_apply_stats)
+	# Items follow the hero between regions (GameState keeps plain ids and counts).
+	inventory.import_data(GameState.inventory_data)
+	inventory.bag_changed.connect(_save_inventory)
+	inventory.equipment_changed.connect(_save_inventory)
 	caster.hits_landed.connect(_on_ability_hits)
 	caster.hold_changed.connect(_on_hold_changed)
 	caster.vfx_handler = _on_effect_vfx
@@ -218,6 +236,11 @@ func _physics_process(delta: float) -> void:
 	_process_blood_and_essence(delta)
 	_read_buttons()
 
+	# Frozen solid: no moving, attacking, casting or dashing until the ice breaks.
+	if status.is_frozen():
+		_thaw_wait(delta)
+		return
+
 	if _katana_stance_left > 0.0:
 		_katana_stance_left = maxf(_katana_stance_left - delta, 0.0)
 		if _katana_stance_left <= 0.0:
@@ -259,6 +282,23 @@ func _physics_process(delta: float) -> void:
 	body.rotation.y = lerp_angle(body.rotation.y, target_yaw, 1.0 - exp(-25.0 * delta))
 
 
+## One frame of being frozen: drop whatever was happening, hang in place, keep falling.
+func _thaw_wait(delta: float) -> void:
+	_attack_buffer = 0.0
+	_dash_buffer = 0.0
+	_spell_buffer = 0.0
+	if state == State.ATTACK or state == State.CAST or state == State.DASH:
+		state = State.MOVE
+		body.end_pose()
+	_set_horizontal_velocity(Vector3.ZERO)
+	body.set_moving(false)
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= GRAVITY * delta
+	move_and_slide()
+
+
 func _read_buttons() -> void:
 	if Input.is_action_just_pressed("attack"):
 		_attack_buffer = input_buffer_time
@@ -279,8 +319,44 @@ func _can_dash() -> bool:
 	return _dash_buffer > 0.0 and _dash_cooldown_left <= 0.0 and champion.dash != null
 
 
+func _save_inventory() -> void:
+	GameState.inventory_data = inventory.export_data()
+
+
 func _attack_speed() -> float:
-	return BASE_ATTACK_SPEED * status.attack_speed_multiplier()
+	return BASE_ATTACK_SPEED * status.attack_speed_multiplier() * stats.multiplier(Stat.ATTACK_SPEED) \
+		* maxf(status.ailment_speed_multiplier(), 0.05)
+
+
+## Walking speed after items and chill.
+func _move_speed() -> float:
+	return champion.move_speed * stats.multiplier(Stat.MOVE_SPEED) * status.ailment_speed_multiplier()
+
+
+## Pushes item and skill stats into the pools. Only the change since last time is
+## applied, so upgrades that edit a pool directly (the upgrade picker) are kept.
+func _apply_stats() -> void:
+	var pools := {
+		Stat.MAX_HEALTH: health, Stat.MAX_MANA: mana, Stat.MAX_WIND: charges, Stat.MAX_BLOOD: blood,
+	}
+	var bases := {
+		Stat.MAX_HEALTH: champion.max_health, Stat.MAX_MANA: champion.max_mana,
+		Stat.MAX_WIND: float(champion.max_charges), Stat.MAX_BLOOD: champion.blood_max,
+	}
+	for stat in pools:
+		if pools[stat] == null:
+			continue
+		var bonus: float = stats.value(stat, bases[stat]) - bases[stat]
+		var delta: float = bonus - float(_stat_bonus.get(stat, 0.0))
+		_stat_bonus[stat] = bonus
+		if stat == Stat.MAX_HEALTH:
+			health.adjust_max(delta)
+		else:
+			(pools[stat] as Mana).adjust_max(delta)
+	var regen_bonus := stats.value(Stat.MANA_REGEN, 0.0)
+	mana.regen_per_second += regen_bonus - float(_stat_bonus.get(Stat.MANA_REGEN, 0.0))
+	_stat_bonus[Stat.MANA_REGEN] = regen_bonus
+	health.regen_per_second = stats.value(Stat.HEALTH_REGEN, 0.0)
 
 
 # --- Moving ------------------------------------------------------------------
@@ -320,7 +396,7 @@ func _set_horizontal_velocity(value: Vector3) -> void:
 func _process_move(delta: float) -> void:
 	var move_dir := _get_move_input()
 	body.set_moving(move_dir.length() > 0.1)
-	_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * champion.move_speed, acceleration * delta))
+	_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * _move_speed(), acceleration * delta))
 	if move_dir.length() > 0.1:
 		facing = move_dir.normalized()
 	if _can_dash():
@@ -417,7 +493,7 @@ func _land_hit(step: AttackStep) -> void:
 		Sfx.play(self, "res://assets/audio/sfx/hit_impact.wav", -5.0)
 		mana.gain(champion.mana_on_hit * hits)
 		if charges and step.charge_gain > 0:
-			charges.gain(float(step.charge_gain))
+			charges.gain(float(step.charge_gain) * stats.multiplier(Stat.WIND_GAIN))
 		HitStop.stop(step.hit_stop)
 		if camera:
 			camera.add_shake(step.shake)
@@ -535,7 +611,7 @@ func _process_cast(delta: float) -> void:
 	elif ability.cast_move_factor <= 0.0:
 		_set_horizontal_velocity(Vector3.ZERO)
 	else:
-		_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * champion.move_speed * ability.cast_move_factor, acceleration * delta))
+		_set_horizontal_velocity(Vector3(velocity.x, 0.0, velocity.z).move_toward(move_dir * _move_speed() * ability.cast_move_factor, acceleration * delta))
 
 	# Check Dash BEFORE lunge/release so E + Space ("Instant Vortex") triggers reliably at any point during channel!
 	if _can_dash():
@@ -700,10 +776,10 @@ func _on_damage_dealt(target: Node, info: DamageInfo) -> void:
 	if ultimate_gauge and info.fills_gauge and champion.damage_per_gauge_point > 0.0:
 		ultimate_gauge.gain(info.amount / champion.damage_per_gauge_point)
 	if blood != null and info.fills_gauge:
-		blood.gain(champion.blood_per_hit)
+		blood.gain(champion.blood_per_hit * stats.multiplier(Stat.BLOOD_GAIN))
 		var target_hp := target.get_node_or_null("Health") as Health if target else null
 		if target_hp != null and target_hp.current <= 0.0:
-			blood.gain(champion.blood_per_kill)
+			blood.gain(champion.blood_per_kill * stats.multiplier(Stat.BLOOD_GAIN))
 
 
 # --- Blood meter: Hold Q to absorb slain Epic/Boss life force or summon equipped trophy ---
@@ -906,7 +982,7 @@ func _start_dash(move_dir: Vector3) -> void:
 		ctx.on_hits = _on_dash_hits
 		dash.start_effect.apply(ctx)
 	if charges and dash.charge_gain > 0:
-		charges.gain(float(dash.charge_gain))
+		charges.gain(float(dash.charge_gain) * stats.multiplier(Stat.WIND_GAIN))
 
 
 ## How long the dash's start effect waits before going off (the remnant's 0.6 s).
@@ -931,7 +1007,7 @@ func _end_dash() -> void:
 	state = State.MOVE
 	health.invulnerable = false
 	collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY
-	_set_horizontal_velocity(_dash_dir * champion.move_speed)
+	_set_horizontal_velocity(_dash_dir * _move_speed())
 	if _pending_instant_vortex_slot >= 0:
 		var slot := _pending_instant_vortex_slot
 		_pending_instant_vortex_slot = -1

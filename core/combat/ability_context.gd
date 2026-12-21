@@ -19,6 +19,8 @@ var charge_ratio: float = 0.0
 var bonus_vs_marked: float = 0.0
 ## False when this ability's hits shouldn't charge the ultimate gauge (the ultimate itself).
 var fills_gauge: bool = true
+## Ailment buildup each hit carries (from AbilityData.ailments).
+var ailments: Dictionary = {}
 ## Called with the number of targets hit.
 var on_hits: Callable
 ## Called with true when an effect takes over the caster's movement (a chain dash,
@@ -38,6 +40,7 @@ func make_damage(amount: float, knockback: Vector3) -> DamageInfo:
 	var info := DamageInfo.new(amount * damage_scale, knockback, source)
 	info.bonus_vs_marked = bonus_vs_marked
 	info.fills_gauge = fills_gauge
+	info.ailments = ailments
 	return info
 
 
@@ -81,6 +84,7 @@ func copy_at(point: Vector3) -> AbilityContext:
 	copy.charge_ratio = charge_ratio
 	copy.bonus_vs_marked = bonus_vs_marked
 	copy.fills_gauge = fills_gauge
+	copy.ailments = ailments
 	copy.on_hits = on_hits
 	copy.on_hold = on_hold
 	copy.vfx = vfx

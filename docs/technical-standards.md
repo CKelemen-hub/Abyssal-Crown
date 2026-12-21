@@ -160,6 +160,76 @@ Start Room, Corridor, Gauntlet Room (octagon), Boss Arena (round).
   about 28 m long, octagon 11 m centre to wall, arena radius 15.2 m. The rune glyphs are
   generated shapes, not Stitch runes.
 
+## Region transitions (GP-01, 2026-12-21)
+
+- **Hollow Abyss portal:** `HollowAbyssRun` adds a player-only `Area3D`
+  (`RegionPortalTrigger`, mask `PLAYER`, radius `PORTAL_RADIUS` 2.2 m) under the
+  map's `RegionPortal` marker. It monitors only after The Hollow Sovereign falls
+  (`portal_open`). Every entry goes through `try_enter_portal(actor) -> bool`:
+  only this run's living player, once (`transition_started` guard). The guard
+  resets on player death, on a failed scene change and on restart (a fresh
+  scene). The scene change is deferred; tests replace it with
+  `change_scene_hook: Callable (path) -> int`.
+- **Run persistence:** only the champion (by ID) and the arrival source cross
+  regions, through `GameState`. Health, upgrades and live nodes are rebuilt by
+  the destination run; trophies already live in `GameState`.
+- **API:** `GameState.begin_region_transition(source, destination, champion_id)`,
+  `cancel_region_transition()`, `consume_arrival(destination) -> StringName`.
+  Region IDs: `&"hollow_abyss"`, `&"frozen_alps"`. `FrozenAlpsRun.arrived_from`
+  is the source or `&""` (F shortcut, restart). The player arrives at
+  `FrozenAlpsMap.PLAYER_SPAWN` (the outpost waypoint).
+- **Event for cinematics (CS-03):** `GameState.region_transition_started(source,
+  destination, champion_id)` fires once per accepted entry, before the deferred
+  change. Gameplay never waits on it, so it works with no cinematic assets.
+
+## Items, stats and ailments (ITEM-1, 2026-12-21)
+
+Reusable kit code in `core/stats/`, `core/items/` and `core/combat/ailments.gd`.
+No UI: the HUD listens to the signals and calls the methods below.
+
+**Stats** (`Stat` ids, `StatModifier`, `StatSheet` child node `Stats`). Final value
+is `(base + flat) * (1 + percent)`. Every change is filed under a source id
+(`item:<id>`, `potion:<id>`, and later `skill:<id>` for skill tree nodes), so
+`add_source(id, modifiers, duration=0)` / `remove_source(id)` is all a skill tree
+needs. Tune numbers in data later. Stats: max health / mana / wind / blood,
+health and mana regen, attack speed, move speed, damage, wind and blood gain,
+mana cost, health cost, buildup power, lifesteal, and one resist per ailment (cap 90%).
+Wired into the player (`Player._apply_stats`, `_move_speed`, `_attack_speed`),
+`AbilityCaster.stats` (costs), `Hits.deal` (damage, lifesteal, buildup power).
+
+**Items** (`ItemData`, `ItemLibrary`, `Inventory` child node `Inventory`).
+Slots: amulet 1, ring 2, bracer 1, boots 1, consumables. `add_item`, `equip`,
+`unequip`, `can_use`/`use`, `export_data`/`import_data` (plain ids and counts).
+Signals: `bag_changed`, `equipment_changed`, `item_used`, `use_refused(item, reason)`.
+Catalogue: 14 pieces of equipment, 10 consumables (see `ItemLibrary`). Items persist across
+regions (user's decision): the player saves `Inventory.export_data()` into
+`GameState.inventory_data` on every change and reloads it on spawn. A run restart or
+leaving to the select screen calls `GameState.clear_inventory()`. Potion buffs,
+health and ailments are not kept. This extends the run persistence rules below.
+
+**Ailments** (`Ailments`, owned as `StatusEffects.ailments`). Hits add buildup
+0..100: `DamageInfo.ailments` (set from `AbilityData.ailments`, so enemy abilities
+and player abilities use the same field), scaled by the attacker's
+`BUILDUP_POWER` and cut by the target's resist stat.
+- Chill: slows move and attack speed up to 60%, freezes at 100 for 2.5 s, 4 s immune after.
+- Bleed: damage taken 1.0x / 1.2x / 1.4x / 1.8x at 0 / 25 / 50 / 75 buildup; at 100
+  Hemorrhage is 2.0x and drains 3% max health a second until death or cleanse.
+- Burn: damage over time up the same ladder; 100 is Inferno (never fades).
+- Curse: healing cut up to 50% as it builds; at 100 you are cursed for 20 s: no
+  `Health.heal()` of any kind (regen, lifesteal, potions, refunds).
+- All constants are at the top of `ailments.gd`. Partial buildup fades after 2.5 s.
+- Cleanse: `StatusEffects.cleanse(kinds)`. Ordinary enemies are not cleansable.
+  Bosses take half buildup (`BossData.ailment_buildup_scale`) and can carry an
+  Ultimate Cleanse (`BossData.ultimate_cleanse`): it breaks a freeze or clears piled-up
+  ailments, 20 s cooldown, signal `Enemy.ultimate_cleanse_used(enemy)` for VFX.
+  Hollow Sovereign and Black-Ice Matriarch have it.
+- Items that cleanse: Ice Elixir (burn), Thawing Draught (chill), Clotting Salve
+  (bleed), Immune Potion (curse), Ultimate Cleanse (everything incl. Hemorrhage/Inferno).
+- Presentation hooks for Codex: `StatusEffects.changed`, `ailments.snapshot()`
+  (plain data per active ailment), `frozen_changed`, `cursed_changed`, `cleansed`.
+- Enemy data: wraiths curse, revenants bleed, juggernaut's Abyssal Quake burns,
+  every Frozen Alps enemy chills. These are placeholders to rebalance.
+
 ## Performance targets
 
 - Target 60 fps at 2560×1440 on PS5. Keep normal play near 13–14 ms to

@@ -34,6 +34,7 @@ static func make_juggernaut() -> EnemyArchetype:
 	a.model_scene = _load_model(JUGGERNAUT_GLB)
 	a.basic_attack = _area_ability("Heavy Slam", 12.0, 2.4, 0.5, 0.4, 1.4, ABYSS_TEAL)
 	a.skill_1 = _area_ability("Abyssal Quake", 18.0, 3.6, 0.65, 0.5, 4.5, ABYSS_MIASMA)
+	a.skill_1.ailments = {Ailments.BURN: 25.0}
 	a.skill_2 = _vortex_ability("Gravity Crush", 3.8, 2.2, 5.0, 0.7, 0.5, 7.5, ABYSS_VIOLET)
 	return a
 
@@ -52,8 +53,10 @@ static func make_revenant() -> EnemyArchetype:
 	a.rim_color = ABYSS_VIOLET
 	a.model_scene = _load_model(REVENANT_GLB)
 	a.basic_attack = _area_ability("Spectral Slash", 10.0, 2.2, 0.35, 0.3, 1.1, ABYSS_TEAL)
+	a.basic_attack.ailments = {Ailments.BLEED: 12.0}
 	a.skill_1 = _bolt_ability("Rift Wave", 14.0, 18.0, 10.0, 0.45, 0.35, 4.0, ABYSS_VIOLET)
 	a.skill_2 = _area_ability("Soul Cleave", 20.0, 3.2, 0.55, 0.4, 6.5, ABYSS_MIASMA)
+	a.skill_2.ailments = {Ailments.BLEED: 25.0}
 	return a
 
 
@@ -71,8 +74,11 @@ static func make_wraith() -> EnemyArchetype:
 	a.rim_color = ABYSS_MIASMA
 	a.model_scene = _load_model(WRAITH_GLB)
 	a.basic_attack = _bolt_ability("Miasma Bolt", 9.0, 16.0, 13.0, 0.4, 0.35, 1.3, ABYSS_MIASMA)
+	a.basic_attack.ailments = {Ailments.CURSE: 14.0}
 	a.skill_1 = _bolt_ability("Soul Lance", 15.0, 22.0, 15.0, 0.55, 0.4, 4.5, ABYSS_TEAL)
+	a.skill_1.ailments = {Ailments.CURSE: 22.0}
 	a.skill_2 = _vortex_ability("Miasma Pool", 3.0, 2.5, 4.0, 0.6, 0.4, 7.0, ABYSS_MIASMA)
+	a.skill_2.ailments = {Ailments.CURSE: 30.0}
 	return a
 
 
@@ -91,6 +97,8 @@ static func make_hollow_sovereign() -> BossData:
 	b.rim_color = ABYSS_MIASMA
 	b.model_scene = _load_model(SOVEREIGN_GLB)
 	b.archetypes = [make_juggernaut(), make_revenant(), make_wraith()]
+	# Carries an Ultimate Cleanse: it shakes off freezes and piled-up ailments.
+	b.ultimate_cleanse = true
 	return b
 
 

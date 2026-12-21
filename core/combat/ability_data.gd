@@ -24,6 +24,11 @@ extends Resource
 @export var gauge_cost: float = 0.0
 @export var cooldown: float = 1.0
 
+@export_group("Ailments")
+## Buildup every hit of this ability adds, e.g. {&"burn": 30.0, &"chill": 15.0}.
+## Kinds: Ailments.CHILL, BLEED, BURN, CURSE. Enemies and bosses use it too.
+@export var ailments: Dictionary = {}
+
 @export_group("Timing")
 ## Charge time before it goes off.
 @export var cast_time: float = 0.1

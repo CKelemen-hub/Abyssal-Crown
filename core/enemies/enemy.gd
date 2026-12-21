@@ -7,6 +7,8 @@ extends CharacterBody3D
 
 signal died(enemy: Enemy)
 signal attack_started(enemy: Enemy, ability: AbilityData)
+## A boss wiped every ailment off itself (Ultimate Cleanse). For VFX and sound.
+signal ultimate_cleanse_used(enemy: Enemy)
 
 enum State { IDLE, CHASE, WINDUP, RECOVER, DEAD }
 
@@ -41,6 +43,7 @@ var _aggro_range := 16.0
 var _preferred_range := 2.4
 var _attack_cooldown := 1.2
 var _cooldown_left := 0.4
+var _cleanse_left := 0.0
 var _state_time := 0.0
 var _active_slot := -1
 var _active_ability: AbilityData
@@ -136,6 +139,10 @@ func _ready() -> void:
 
 	status = StatusEffects.new()
 	status.name = "Status"
+	# Ordinary enemies cannot shake off ailments; bosses take less and may carry a cleanse.
+	status.ailments.cleansable = false
+	if boss != null:
+		status.ailments.buildup_scale = boss.ailment_buildup_scale
 	add_child(status)
 
 	caster = AbilityCaster.new()
@@ -154,8 +161,17 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
-	_state_time += delta
-	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_cleanse_left = maxf(_cleanse_left - delta, 0.0)
+	_try_ultimate_cleanse()
+	if status.is_frozen():
+		_frozen_hold(delta)
+		return
+	# Chill slows everything the enemy does: walking, windups, recovery, cooldowns.
+	var slow := status.ailment_speed_multiplier()
+	if _anim != null:
+		_anim.speed_scale = maxf(slow, 0.2)
+	_state_time += delta * slow
+	_cooldown_left = maxf(_cooldown_left - delta * slow, 0.0)
 	_knockback = _knockback.move_toward(Vector3.ZERO, Hits.KNOCKBACK_DECEL * delta)
 
 	match state:
@@ -178,6 +194,38 @@ func _physics_process(delta: float) -> void:
 		var yaw := atan2(-facing.x, -facing.z)
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, yaw, 1.0 - exp(-14.0 * delta))
 	_update_anim()
+
+
+## Frozen: stuck in place (an attack in progress is lost), animation stopped, still falls.
+func _frozen_hold(delta: float) -> void:
+	if state == State.WINDUP or state == State.RECOVER:
+		_hide_telegraph()
+		state = State.CHASE
+		_state_time = 0.0
+	if _anim != null:
+		_anim.speed_scale = 0.0
+	_knockback = _knockback.move_toward(Vector3.ZERO, Hits.KNOCKBACK_DECEL * delta)
+	velocity.x = 0.0
+	velocity.z = 0.0
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= GRAVITY * delta
+	move_and_slide()
+
+
+## Bosses with an Ultimate Cleanse wipe every ailment (even a freeze) off themselves.
+func _try_ultimate_cleanse() -> void:
+	if boss == null or not boss.ultimate_cleanse or _cleanse_left > 0.0:
+		return
+	var ailments := status.ailments
+	if not (ailments.is_frozen() or ailments.severity() >= boss.cleanse_severity):
+		return
+	status.ultimate_cleanse()
+	for kind in Ailments.ALL:
+		ailments.grant_immunity(kind, 3.0)
+	_cleanse_left = boss.cleanse_cooldown
+	ultimate_cleanse_used.emit(self)
 
 
 func _has_living_target() -> bool:
@@ -217,7 +265,7 @@ func _process_chase(_delta: float) -> void:
 
 	var desired := Vector3.ZERO
 	if dist > _preferred_range * 0.85:
-		desired = facing * _move_speed
+		desired = facing * _move_speed * status.ailment_speed_multiplier()
 	velocity.x = desired.x + _knockback.x
 	velocity.z = desired.z + _knockback.z
 

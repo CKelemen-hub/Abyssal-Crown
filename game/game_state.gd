@@ -4,6 +4,10 @@ extends Node
 ## Autoload: reach it from anywhere as GameState.
 
 signal trophies_changed
+## Fired once when a region portal starts moving the player to the next region
+## (GP-01). Plain data only, so a cinematic hook (CS-03) can listen across the
+## scene change. Gameplay never waits on a listener.
+signal region_transition_started(source: StringName, destination: StringName, champion_id: StringName)
 
 const CHAMPIONS: Array[ChampionData] = [
 	preload("res://game/champions/shadow/shadow.tres"),
@@ -15,6 +19,15 @@ var champion: ChampionData = CHAMPIONS[0]
 ## Absorbed T2 Epic monsters & Bosses kept across rooms for Veyrath's Blood Summon.
 var absorbed_trophies: Array[TrophyEntry] = []
 var equipped_trophy_id: StringName = &""
+
+## The region transition in flight: set by begin_region_transition(), read once
+## by the destination run through consume_arrival(). Empty when none.
+## What the hero carries and wears (Inventory.export_data()). Kept across regions,
+## cleared when a run ends or restarts.
+var inventory_data: Dictionary = {}
+
+var arrival_source: StringName = &""
+var arrival_destination: StringName = &""
 
 
 func select(id: StringName) -> void:
@@ -70,6 +83,34 @@ func has_trophy(id: StringName) -> bool:
 		if t.id == id:
 			return true
 	return false
+
+
+## Starts a region transition: keeps the champion by ID, remembers where the
+## player came from and fires region_transition_started. Run state that is not
+## kept here (health, upgrades, live nodes) is rebuilt by the destination run.
+func begin_region_transition(source: StringName, destination: StringName, champion_id: StringName) -> void:
+	select(champion_id)
+	arrival_source = source
+	arrival_destination = destination
+	region_transition_started.emit(source, destination, champion.id)
+
+
+## Drops a transition that did not happen (the scene change failed).
+func cancel_region_transition() -> void:
+	arrival_source = &""
+	arrival_destination = &""
+
+
+## Returns the region the player arrived from if the pending transition targets
+## `destination`, else &"". Always clears the pending transition.
+func consume_arrival(destination: StringName) -> StringName:
+	var source := arrival_source if arrival_destination == destination else &""
+	cancel_region_transition()
+	return source
+
+
+func clear_inventory() -> void:
+	inventory_data = {}
 
 
 func clear_trophies() -> void:
