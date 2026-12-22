@@ -1,4 +1,23 @@
-# Team and workflow
+# UE5 team workflow
+
+Read the [board](board.md) and [port plan](unreal.md), fetch main, check
+the working tree and claim paths before writing. Retain DEC-0009 authorization.
+Report changes and verification to the Director for integration and publication.
+
+## 3. Who may write where
+
+- Codex directs production and owns project setup, integration, maps, art,
+  animation, UI, VFX, QA and publication. Assign specialists disjoint paths.
+- Claude owns claimed gameplay C++ and algorithm tests inside
+  Unreal/Source/AbyssalCrown, plus technical handoffs. Preserve presentation.
+- Gemini owns assigned source art under art/visual_dev. Keep gameplay and
+  Unreal packages with their production owners.
+- One writer per map or binary asset. Preserve paused claims. Show previews
+  for large visual changes. Keep the reference game intact.
+
+## Historical Godot reference
+
+The following material preserves the 389bc1c handoff. Its engine commands, assignments and path rules are retired for production.
 
 How the seven roles split the work, who may change which files, how tasks move,
 and how standing authorization works. Decided in

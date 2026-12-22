@@ -34,3 +34,22 @@ export_credentials.cfg
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Unreal Engine generated output. Keep Config, Build inputs and Content tracked.
+/Unreal/Binaries/
+/Unreal/DerivedDataCache/
+/Unreal/Intermediate/
+/Unreal/Saved/
+/Unreal/Plugins/**/Binaries/
+/Unreal/Plugins/**/Intermediate/
+/Unreal/.vs/
+/Unreal/.idea/
+/Unreal/.vscode/
+/Unreal/*.sln
+/Unreal/*.slnx
+/Unreal/*.vcxproj*
+/Unreal/*.xcworkspace/
+/Unreal/Content/Developers/
+/Unreal/Content/Collections/
+/Unreal/Content/LocalOnly/
+/Unreal/.codex/config.toml

@@ -41,3 +41,4 @@ What changes, who is affected, what follows.
 | [0007](0007-shadow-wolf-stage1.md) | Shadow Wolf Stage 1 plan approved; the wolf only bites for now | Accepted (by the user, 2026-12-20) |
 | [0008](0008-champion-names-and-wind-meter.md) | Updated canonical champion names (Veyrath, the Void Ripper; Susanoo + Kushinadahime) and HUD Wind Meter replacing charge pips | Accepted (by the user, 2026-12-20) |
 | [0009](0009-standing-authorization.md) | Standing project and publication authorization | Accepted by user instruction |
+| [0010](0010-unreal-engine-5.md) | UE5 production migration, Windows PC first | Accepted by user instruction |

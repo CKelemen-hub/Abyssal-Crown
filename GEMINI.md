@@ -10,7 +10,7 @@ and the [cutscene brief](docs/story/cutscenes/01-intro-and-hollow-abyss.md).
 Follow the newest user references first. Use the latest character turnarounds
 and v040 renders for continuity. Preserve earlier work and record the source
 of each design. Work under `art/visual_dev/<task>/`. Leave gameplay, production
-models, Godot files and story canon to their owners.
+models, Unreal Engine 5 files and story canon to their owners.
 
 ## VIS-01 · Frozen Alps and the Hollow Sovereign exit
 
@@ -38,11 +38,11 @@ prompts. Never label a placeholder as a finished frame.
    Plan shared environment shots and separate champion inserts. After CS-03,
    use the same method for CS-01 and CS-02. Flag missing story decisions.
 
-## Manga-panel dialogue cutscenes (Gemini stills → Godot)
+## Manga-panel dialogue cutscenes (Gemini stills → Unreal Engine 5)
 
 Use manga/manhwa panel pages for character interactions, dialogue, and
 arrival/reaction beats. Do not send panel slides or speech bubbles through Google
-Flow; Godot animates panel reveals, dimming/halftone framing, dialogue bubbles,
+Flow; Unreal Engine 5 animates panel reveals, dimming/halftone framing, dialogue bubbles,
 and room transitions natively so text stays sharp and player-controlled.
 
 - **Art style:** Grim Gothic *Solo Leveling*-style realism—sharp ink linework,
@@ -50,7 +50,7 @@ and room transitions natively so text stays sharp and player-controlled.
   matching the environment concepts. Never use childish, cute, or mobile-game
   anime rendering.
 - **Backgrounds & pages:** Deliver one clean 16:9 location background per room
-  or scene (e.g., Hollow Abyss boss room). Godot dims/vignettes it with a
+  or scene (e.g., Hollow Abyss boss room). Unreal Engine 5 dims/vignettes it with a
   halftone frame while panels are active. Moving to a new room swaps the
   background and starts a fresh page of panels.
 - **Panels:** Deliver separate, clean panel PNGs sized to their composition
@@ -59,7 +59,7 @@ and room transitions natively so text stays sharp and player-controlled.
   action beats (e.g., hero arriving on the left, then the menacing boss).
 - **Panel frames (three tiers):**
   - *Normal interactions & transitions:* Clean square white-card manga boxes
-    rendered natively in Godot.
+    rendered natively in Unreal Engine 5.
   - *Special events & boss encounters:* Custom map-themed border frames saved
     separately as transparent overlays (e.g., Hollow Abyss: cracked obsidian,
     brushed-ink torn edges, dripping green-cyan venom/ichor, broken melted
@@ -70,7 +70,7 @@ and room transitions natively so text stays sharp and player-controlled.
     showing the clash right before combat starts, framed with an irregular,
     non-square silhouette (e.g., Hollow Abyss: spectral green-cyan fire roaring
     around and burning the border away). Keep the clash art clean so SFX text
-    layers on top in Godot or as a separate overlay.
+    layers on top in Unreal Engine 5 or as a separate overlay.
 - **Action SFX (no dialogue needed during clashes):** Use bold comic/manhwa
   onomatopoeia over clash panels instead of speech bubbles:
   - Metallic clash: `CLANG!`, `CLANK!`, `TING!`, `SHING!`, `KRRANG!`
@@ -123,5 +123,5 @@ camera jumps, weapon swaps and text.
 The user generates the clips in Google Flow. Keep returned originals under
 `art/cutscenes/flow/CS03/` with matching shot IDs. Codex uses those clips for
 timing and blocking, rebuilds camera and character motion in Blender, checks
-contacts and continuity, and renders a Godot preview. Flow is the user's
+contacts and continuity, and renders a Unreal Engine 5 preview. Flow is the user's
 current choice wherever older briefs name a different generator.

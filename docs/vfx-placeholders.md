@@ -1,5 +1,7 @@
 # Placeholder ability VFX library
 
+> UE5 production follows [the migration plan](unreal.md). Preserve the design and use Godot details only for parity.
+
 Owner: VFX Artist. Board task `VX-P1`. Specification: `DarkFantasy_VFX_Agent_Specification.md`
 (project root).
 

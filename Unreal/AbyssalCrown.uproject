@@ -1,0 +1,16 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "",
+    "Category": "Games",
+    "Description": "Abyssal Crown - PC action roguelite",
+    "Modules": [
+        { "Name": "AbyssalCrown", "Type": "Runtime", "LoadingPhase": "Default" }
+    ],
+    "Plugins": [
+        { "Name": "EnhancedInput", "Enabled": true },
+        { "Name": "Niagara", "Enabled": true },
+        { "Name": "ModelContextProtocol", "Enabled": true, "Optional": true, "TargetAllowList": ["Editor"] },
+        { "Name": "AllToolsets", "Enabled": true, "Optional": true, "TargetAllowList": ["Editor"] }
+    ],
+    "TargetPlatforms": ["Windows"]
+}

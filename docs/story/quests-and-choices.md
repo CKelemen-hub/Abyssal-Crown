@@ -1,5 +1,7 @@
 # Quests, Narrative Choices & Gameplay/UI Handoffs
 
+> UE5 production follows [the migration plan](../unreal.md). Preserve the design and use Godot details only for parity.
+
 > **Status:** Production Spec v1.0 (2026-12-20).
 > **Owner:** Narrative Director (`docs/story/`).
 > **Scope:** Connects the Dual-Lens Story Director Bible directly to Godot gameplay systems (`core/`, `game/`), level triggers (`game/levels/hollow_abyss/`), and System UI (`game/ui/`).

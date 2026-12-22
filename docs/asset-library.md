@@ -1,5 +1,7 @@
 # Master Asset Library (`assets/`, `Vefects/`, `art/`)
 
+> UE5 production follows [the migration plan](unreal.md). Preserve the design and use Godot details only for parity.
+
 One index of every 3D model, 4K PBR texture pack, Godot VFX pack, Blendkit effect, Blender source kit, and audio pack available in the project so every agent can combine them cleanly when building abilities, enemies, bosses, and rooms.
 
 ---

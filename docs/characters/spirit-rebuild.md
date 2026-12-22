@@ -1,5 +1,7 @@
 # Kushinadahime · v043 Blender review
 
+> UE5 production follows [the migration plan](../unreal.md). Preserve the design and use Godot details only for parity.
+
 [Packed model](../../art/characters/storm/spirit_rebuild/v043/spirit_v043.blend) · [Front](../../art/characters/storm/spirit_rebuild/v043/front.png) · [Portrait](../../art/characters/storm/spirit_rebuild/v043/face.png) · [Builder](../../art/characters/storm/spirit_rebuild/v043/build.py)
 
 The [portrait](../../art/reference/stitch/kushinadahime_face_close_up.jpeg) guides the cyan eyes, brows, lips and hair ornament. The [spectral sheet](../../art/reference/stitch/Susanomodel.zip) guides the new curls and clothing detail. The evaluated mesh totals 22,700 triangles. The packed 2K maps,

@@ -1,5 +1,7 @@
 # Cutscenes 01: Opening Intro & Hollow Abyss
 
+> UE5 production follows [the migration plan](../../unreal.md). Preserve the design and use Godot details only for parity.
+
 > **Status:** Production Script v2.1 (2026-12-21 — split pipeline: **Google Flow** for motion beats/loops/map intros/events; **manga-panel dialogue pages** rendered natively in Godot for character interactions and dialogue).
 > **Owner:** Narrative Director (`docs/story/cutscenes/`).
 > **Visual Target:** Grim Gothic *Solo Leveling*-style realism (sharp ink linework, dramatic chiaroscuro lighting, heavy shadows, moody dark-fantasy palette — zero childish or cute mobile-game anime rendering).

@@ -1,5 +1,7 @@
 # Shadow champion: technical report
 
+> UE5 production follows [the migration plan](../unreal.md). Preserve the design and use Godot details only for parity.
+
 ## C-10 · Live v040
 
 Run Blender in background with `art/characters/shadow/scripts/25_chisel.py`

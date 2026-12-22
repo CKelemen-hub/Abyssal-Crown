@@ -4,17 +4,18 @@ The user assigns Codex the Game Director and 3D production roles. Claude
 handles gameplay code and algorithms only. Gemini makes visual development
 assets under [GEMINI.md](GEMINI.md). The user supplies Google Flow clips.
 Match those clips with actual Blender cameras, rigs, lighting and animation.
-Preserve originals, track shot IDs and render previews before Godot integration.
+Preserve originals, track shot IDs and render previews before UE5 integration.
 Review gameplay and art together. Keep paused rebuild sources untouched.
 
-This repository contains a top-down 3D action roguelite built with Godot 4.8,
-GDScript and Forward+. Use Blender 5.3 for 3D art. Keep the painterly
-dark-fantasy anime style and the reusable systems in `core/`.
+Production uses UE5, C++ and Blueprints for Windows PC first. Read
+[DEC-0010](docs/decisions/0010-unreal-engine-5.md) and [the port guide](docs/unreal.md).
+Keep the Godot project intact for parity checks. Historical instructions in
+the handovers are reference material only.
 
 ## Start every task
 
 1. Read [CLAUDE.md](CLAUDE.md), including Golden rules, Current state and
-   unfinished work. Follow the shared rules even when they refer to Claude.
+   unfinished work. Respect the gameplay-only scope of Claude assignments.
 2. Read [the docs index](docs/README.md) and the documents it assigns to
    the task. Check [workflow section 3](docs/workflow.md) for path ownership
    and [technical standards](docs/technical-standards.md) for code and Git.
@@ -31,7 +32,7 @@ dark-fantasy anime style and the reusable systems in `core/`.
 - Respect role ownership and open claims, including work paused mid-task.
   Check shared files again before editing. Preserve other contributors' changes.
   If claims conflict, report the overlap and continue independent work.
-- Follow CLAUDE.md rule 4 for routine milestones, design decisions, previews
+- Follow DEC-0009 for routine milestones, design decisions, previews
   and implementation. Proceed without extra project approval rounds. Respect
   explicit user limits, tool permissions and the separate Git rules below.
 - The user's newest instructions take priority. For looks, descriptions and
@@ -41,36 +42,20 @@ dark-fantasy anime style and the reusable systems in `core/`.
 - Use original names, silhouettes and designs. Keep borrowed mood references
   in briefs or reference files. Follow DEC-0008 for Veyrath (`shadow`),
   Susanoo (`storm`) and Kushinadahime (`spirit`).
-- Never reference `game/` from `core/`. Keep game content in `game/`,
-  Blender sources and previews in `art/`, imports in `assets/` and QA in
-  `tools/`. Follow [the asset pipeline](docs/asset-pipeline.md) for exports.
+- Keep production under Unreal/, reusable sources under art/ and the existing
+  reference game intact. Follow [the asset pipeline](docs/asset-pipeline.md).
 
 ## Verify from the repository root
 
-Use the console build and paths in CLAUDE.md under Commands. In PowerShell,
-assign those paths to `$godot` and `$blender`. The Godot parent directory
-really does end in `.exe`.
-
-```powershell
-# After changing imported assets
-& $godot --headless --path . --import
-# Smoke test, success requires exit code 0
-& $godot --headless --path . res://tools/smoke_test.tscn
-# Windowed tour with a chosen output directory
-& $godot --path . res://tools/showcase.tscn -- $outputDir
-# Run a Blender script on a source file
-& $blender --background $blendFile --python $script
-```
-
-Run the smoke test before declaring completion and before any commit.
-Render and inspect visual changes in Godot or Blender. Launch the game
-for playtesting after major gameplay, VFX or room milestones. Report failed
-or skipped checks explicitly. Never reuse a previous session's test result.
+Use [the Windows build guide](README.md) and [UE tests](docs/unreal.md).
+Run relevant tests and inspect visual work in Unreal or Blender. Record any
+missing tools or unexecuted tests. Run reference smoke when comparing the
+Godot baseline. Its results cannot certify an Unreal build.
 
 For major visual changes, show the user review screenshots during the work
-and link the final captures. Prefer Godot screenshots for live content. Label
+and link the final captures. Prefer Unreal screenshots for live content. Label
 Blender studies separately. Use Gemini's current comic pages for story scenes
-and keep lettering, dialogue and timing editable in Godot.
+and keep lettering, dialogue and timing editable in UMG.
 
 ## Hand off
 

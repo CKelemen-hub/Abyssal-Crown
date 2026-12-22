@@ -1,5 +1,7 @@
 # Susanoo · v043 Blender review
 
+> UE5 production follows [the migration plan](../unreal.md). Preserve the design and use Godot details only for parity.
+
 [Packed model](../../art/characters/storm/rebuild/v043/storm_v043.blend) · [Front](../../art/characters/storm/rebuild/v043/front.png) · [Portrait](../../art/characters/storm/rebuild/v043/face.png) · [Builder](../../art/characters/storm/rebuild/v043/build.py)
 
 The blindfold, layered hair, jaw, coat, arm scales and vambrace were revised using the [face and dragon-arm sheets](../../art/reference/stitch/Susanomodel.zip). The evaluated mesh totals 48,072 triangles. The packed 2K maps,

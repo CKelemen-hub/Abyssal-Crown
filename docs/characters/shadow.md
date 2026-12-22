@@ -1,5 +1,7 @@
 # Shadow champion: model brief
 
+> UE5 production follows [the migration plan](../unreal.md). Preserve the design and use Godot details only for parity.
+
 What the Blender Artist builds for the first playable champion. The technical
 results (counts, bones, sockets, clips) go in `shadow-tech.md`, written by the
 Blender Artist from Stage 1 on.

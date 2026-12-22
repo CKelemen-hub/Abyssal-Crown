@@ -1,5 +1,7 @@
 # Storm champion: technical report
 
+> UE5 production follows [the migration plan](../unreal.md). Preserve the design and use Godot details only for parity.
+
 **REF-2 · Storm duo references.** Use [Susanomodel.zip](../../art/reference/stitch/Susanomodel.zip)
 for the six views, profile, face, dragon arm and spectral design. The Blender
 setup planes use [the front target](../../art/characters/storm/reference/target_duo_front_2026-12-20.webp).

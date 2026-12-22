@@ -1,5 +1,7 @@
 # Art direction
 
+> UE5 production follows [the migration plan](unreal.md). Preserve the design and use Godot details only for parity.
+
 Record changes under the standing authorization in workflow.md section 6.
 
 ## Style

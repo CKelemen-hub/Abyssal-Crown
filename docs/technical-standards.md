@@ -1,5 +1,17 @@
 # Technical standards
 
+Follow the [UE5 production plan](unreal.md). Use C++ with Unreal naming,
+reflection and lifetime conventions. Keep rules testable without a viewport.
+Expose designer-facing parameters to Blueprints. Separate editor modules from
+the runtime target. Keep asset references valid through cooking. Do not
+couple production to Godot classes or resource paths. UE checks include
+Win64 Editor and Game builds, scoped automation and PIE. Record actual
+results and unavailable checks separately. Use LFS for binary packages.
+
+## Historical Godot reference
+
+The following material preserves the 389bc1c handoff. Its engine commands, assignments and path rules are retired for production.
+
 ## Engine and language
 
 - Godot 4.8, Forward+ renderer, GDScript only.

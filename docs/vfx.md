@@ -1,5 +1,7 @@
 # Effects (VFX) catalogue
 
+> UE5 production follows [the migration plan](unreal.md). Preserve the design and use Godot details only for parity.
+
 Draft by the VFX Artist (task VX-1), for the Game Director to review. One entry
 per Stitch ability effect: the class in `core/feel/`, its spawn call, the moment
 in the ability that should call it, and how long it lasts. The Systems Engineer

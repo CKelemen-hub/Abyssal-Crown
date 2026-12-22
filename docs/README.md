@@ -1,5 +1,18 @@
 # Docs index
 
+**Production is Unreal Engine 5, Windows PC first.** Start with
+[setup](../README.md), [migration and editor access](unreal.md),
+[decision 0010](decisions/0010-unreal-engine-5.md), [board](board.md),
+[workflow](workflow.md), [standards](technical-standards.md) and
+[asset pipeline](asset-pipeline.md). Use [game design](game-design.md),
+[art direction](art-direction.md), [main characters](champions.md)
+and [story](story/README.md) for content. Preserve the design intent
+of the previous implementation. Track UE parity separately.
+
+## Historical Godot reference
+
+The following material preserves the 389bc1c handoff. Its engine commands, assignments and path rules are retired for production.
+
 **L-11 · PC-first Frozen Alps showcase.** Start at the outpost. Inspect the
 snow over the paving, worn route from the seal, and eastern plants beside
 the ice. The snow shader uses a 15 m square and the ice shader fades out

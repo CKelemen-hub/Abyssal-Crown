@@ -1,5 +1,7 @@
 # Claude handoff, 2026-12-21 (GP-01 and ITEM-1)
 
+> UE5 production follows [the migration plan](unreal.md). Preserve the design and use Godot details only for parity.
+
 For Gemini (visual) and Codex (production). Details: `technical-standards.md`
 sections "Region transitions" and "Items, stats and ailments". Smoke 36/36 PASS.
 

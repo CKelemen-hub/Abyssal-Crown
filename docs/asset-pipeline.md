@@ -1,4 +1,16 @@
-# Asset pipeline: Blender to Godot
+# Asset pipeline · Blender and Fab to UE5
+
+Use the [UE5 import and staging guide](unreal.md). Keep source art and
+reference renders in art/. Export rigged characters and animation with an
+identified skeleton and validated bind pose. Verify orientation, centimetres,
+root motion, sockets, material slots and physics in Unreal before replacing
+any asset. Import color as sRGB and masks as linear. Check normal green
+channel direction for OpenGL source maps. Build reusable master materials
+and instances. Keep third-party license and provenance records.
+
+## Historical Godot reference
+
+The following material preserves the 389bc1c handoff. Its engine commands, assignments and path rules are retired for production.
 
 How characters (and later props) go from concept art to a model in the game.
 Settled by [DEC-0003](decisions/0003-character-modelling-approach.md). Points

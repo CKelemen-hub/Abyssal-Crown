@@ -1,5 +1,7 @@
 # Champions: design and build plan
 
+> UE5 production follows [the migration plan](unreal.md). Preserve the design and use Godot details only for parity.
+
 Draft 1, 2026-12-19. Two selectable playable champions, each with its own look,
 elements, combat style and abilities, in one shared painterly 3D dark-fantasy
 anime style. Every number here is a starting point to tune by playing.

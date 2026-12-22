@@ -1,4 +1,34 @@
-# Abyssal Crown: rules for every Claude session and agent
+# Abyssal Crown · Claude gameplay handoff
+
+## Current state
+
+UE-00 establishes the UE5 project and PC build workflow. The game is still
+playable in the Godot reference at 389bc1c. GP-01 and ITEM-1 are included
+in that baseline. Their UE implementations remain open. Preserve the earlier
+handoffs and paused asset work.
+
+## Golden rules
+
+Claude owns gameplay code, algorithms and tests only. Read AGENTS.md,
+docs/README.md, docs/unreal.md and docs/board.md. Use claimed C++ paths under
+Unreal/Source/AbyssalCrown. Expose events and data to Codex for presentation.
+Keep code independent of maps, assets, UI and VFX. Follow DEC-0009 and DEC-0010.
+Leave integration, project config and commits to the Director.
+
+The Godot reference passed 36 smoke steps in 4.7.2. PowerShell target selection
+and failure handling passed against a simulated installation. Windows UE5
+compilation and a local MCP query remain unverified. Project and handoff
+changes are included in UE-00.
+
+## Commands
+
+Follow README.md from the repository root. Report actual Win64 build,
+Unreal Automation and PIE results or explicit gaps. Prior smoke results
+are for the reference only.
+
+## Historical Godot reference
+
+The following material preserves the 389bc1c handoff. Its engine commands, assignments and path rules are retired for production.
 
 ## Claude assignment from the user
 
@@ -35,7 +65,7 @@ Built so its systems can be reused as a kit for later games.
 **Before any task:** read this file, then `docs/README.md` to find the docs your
 task needs. Agents start with no memory of earlier work: the docs are the memory.
 
-## Golden rules
+## Historical rules
 
 1. **Our own characters and names.** Nothing from existing works goes into code,
    assets, file or folder names, art prompts or production docs: no names,
@@ -79,7 +109,7 @@ task needs. Agents start with no memory of earlier work: the docs are the memory
    bosses, with no champion or colour palette required. Rule 1 still applies.
    Stitch rules and folders: `docs/stitch.md`.
 
-## Commands
+## Godot commands
 
 Godot (console build, use it for everything scripted):
 `C:\Users\Raiki\Downloads\Claude\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe`
@@ -111,7 +141,7 @@ Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`
 | `docs/` | Design, standards, workflow, task board (`docs/board.md`), VFX catalogue (`docs/vfx.md`), decisions |
 | `.agents/` | Antigravity project skills (including `stitch-pull` for read-only Stitch pulls) |
 
-## Current state
+## Godot state at handoff
 
 **Claude GP-01 (2026-12-21, committed, awaiting Codex review).** The Hollow Abyss victory
 portal now transfers to the Frozen Alps: player-only, after the boss only, once

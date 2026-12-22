@@ -7,11 +7,26 @@ add rows to Bugs.
 Statuses: Backlog · Ready · In progress · Review · Done ·
 Blocked (waiting on something outside the team).
 
-## Current assignments
+## Unreal Engine 5 production
 
 | ID | Goal and source | Owner | Status | Paths | Acceptance |
 |---|---|---|---|---|---|
-| DIR-01 | User standing authorization | Codex (Director) | Done | Project instructions, specialist briefs, board and docs | Proceed through review and publication without repeated requests |
+| UE-00 | UE5 production migration foundation | Codex Director | Done, native build pending | Unreal project, Git settings, team docs | Structure and simulated build dispatch checked. Godot reference 36/36 |
+| UE-01 | Local Win64 bring-up | Codex Director | Ready | Unreal project and Config | Confirm installed UE minor, editor and game builds, load Entry, test local MCP if available |
+| UE-02 | Top-down playable controller | Claude gameplay | Ready | Unreal/Source/AbyssalCrown/Player and Tests/Player | Camera, movement, idle and dash with keyboard and controller. Integrate after UE-01 |
+| UE-03 | Frozen Alps and Susanoo | Codex art and level team | Ready | Unreal/Content/AbyssalCrown/Maps, Environments and Characters | Import validated assets, confirm Frostscape dependencies, match outpost camera and rig |
+| UE-04 | Combat, AI and run systems | Claude gameplay | Backlog | Unreal/Source/AbyssalCrown/Gameplay and Tests/Gameplay | Three abilities and encounter first, then full kits, progression, GP-01 and ITEM-1 per port plan |
+| UE-05 | HUD, effects and manga | Codex presentation | Backlog | Unreal/Content/AbyssalCrown/UI, FX, Cinematics | Input-safe two-second sequence, inventory and status feedback |
+| UE-06 | Shipping parity | Codex QA | Backlog | Unreal automation and PC build report | Check both heroes, zones, progression, cooked build and performance |
+
+See [port acceptance](unreal.md). Standing authorization and existing creative
+work remain active. Retain paused claims. Earlier engine-specific tasks below
+are history and parity inputs, with no automatic UE completion credit.
+
+## Godot baseline and prior handoffs
+
+| ID | Goal and source | Owner | Status | Paths | Acceptance |
+|---|---|---|---|---|---|
 | L-11 | PC first, Frozen Alps outpost showcase | Codex director and five specialists | Done, PC outpost study rendered and 31 smoke steps passed | game/levels/frozen_alps/**, art/environment/frozen_alps/build_tundra.py, assets/models/frozen_alps/tundra*, assets/environment/pbr/frozen_alps/snow_height*, README.md, director docs | Review materials, plants, dressing, light and gameplay |
 | L-10 | Shared material on every solid alpine ice surface | Codex | Done, 42 surfaces verified | game/levels/frozen_alps/*.gd, tools/alps_survey.gd, director docs | Check every imported ice surface and procedural batch |
 | L-9 | Frozen Alps natural ice and Hollow Abyss atmospheric scenery | Codex (director, level art, QA) | Done, Godot stills inspected, routes and 31 smoke steps passed | game/levels/frozen_alps/**, game/levels/hollow_abyss/**, director docs | Compare ice, corridor and arena in Godot and verify routes and smoke suite |

@@ -1,5 +1,7 @@
 # Shadow Wolf: technical report (`shadow_wolf`)
 
+> UE5 production follows [the migration plan](../unreal.md). Preserve the design and use Godot details only for parity.
+
 **Status:**
 - Stage 1 was approved on 2026-12-20 (DEC-0007).
 - Stage 2 (SW-2) is cleared for Stage 3 (section 10). The user chose to finish the body now and redo the face in Stage 3.
