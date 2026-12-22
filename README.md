@@ -1,3 +1,12 @@
+> **Production moved to [CKelemen-hub/Abyssal-Crown-UE5](https://github.com/CKelemen-hub/Abyssal-Crown-UE5) on main.**
+> This checkout, including its Unreal/ prototype, is historical. Stop here before editing. The instructions below are archived.
+>
+> On the production PC, open `C:\Users\Boss\Documents\Unreal Projects\MyProject` as the workspace. In that folder, check `git remote get-url origin` points to CKelemen-hub/Abyssal-Crown-UE5 and run `git status -sb`. On clean main run `git pull --ff-only origin main` and `git lfs pull`. Preserve any local work. Never pull the new repository into the old checkout.
+>
+> Elsewhere, use Git LFS and `git clone https://github.com/CKelemen-hub/Abyssal-Crown-UE5.git` in a separate directory. If access fails, request access to the private repository before continuing.
+>
+> Read the new [README](https://github.com/CKelemen-hub/Abyssal-Crown-UE5/blob/main/README.md) and your current guide. [Claude](https://github.com/CKelemen-hub/Abyssal-Crown-UE5/blob/main/CLAUDE.md) leads gameplay and tests. [Gemini](https://github.com/CKelemen-hub/Abyssal-Crown-UE5/blob/main/GEMINI.md) leads visual development. Codex coordinates integration. All three may edit designs and 3D models directly in UE5.
+
 # Abyssal Crown
 
 A PC-first, top-down dark fantasy action roguelite in **Unreal Engine 5**.
